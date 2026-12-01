@@ -1,8 +1,18 @@
-TOI VS TON CERVEAU — « 3 h du matin »   (écran : 3H DU MATIN)
-CERVEAU: [whispering, mischievous] Psst. T'es réveillé ?
-TOI: [sleepy, annoyed] …Il est trois heures du matin.
-CERVEAU: [excited] Tu te souviens quand le serveur t'a dit « bon appétit »… et que t'as répondu « toi aussi » ?
-TOI: [exasperated] C'était il y a six ans !
-CERVEAU: [cheerful] Bonne nuit !
+TOI VS TON CERVEAU — « 3 h du matin » (version 25 s)   (écran : 3H DU MATIN)
+Ordre : C1 T1 C2 T2 C3 T3 C4 T4 C5
+
+=== VOIX CERVEAU (un seul fichier, répliques dans l'ordre, séparées par une pause) ===
+C1 [whispering, mischievous] Psst. T'es réveillé ?
+C2 [excited] Tu te souviens quand le serveur t'a dit « bon appétit »… et que t'as répondu « toi aussi » ?
+C3 [mischievous] Et la fois où t'as fait coucou à quelqu'un… qui faisait coucou à la personne derrière toi ?
+C4 [delighted] Et en CM2, quand t'as appelé la maîtresse « maman » ?
+C5 [cheerful] Bonne nuit !
+
+=== VOIX TOI (un seul fichier, répliques dans l'ordre, séparées par une pause) ===
+T1 [sleepy, annoyed] …Il est trois heures du matin.
+T2 [exasperated] C'était il y a six ans !
+T3 [groaning] Arrête…
+T4 [desperate] Pourquoi tu me fais ça ?!
+
 (texte à l'écran) La nuit, plus rien ne distrait ton cerveau… alors il ressort les souvenirs chargés d'émotion.
 (texte à l'écran) ET TOI, IL TE RESSORT QUOI ?
