@@ -16,9 +16,11 @@ import numpy as np, subprocess
 from multiprocessing import Pool
 
 WORK = os.path.join(HERE, '..', 'work', 's1')
-N.WORK = WORK; N.DUR = DUR = 24.6; FPS = 30
+N.WORK = WORK; FPS = 30
 TL = json.load(open(os.path.join(WORK, 'timeline.json')))          # [réplique, début, fin]
 PINK = '#F2A0C0'
+N.DUR = DUR = round(TL[-1][2] + 4.2, 2)
+T = {k: (s, e) for k, s, e in TL}
 
 
 def speaker(t):
@@ -35,9 +37,21 @@ for w in WORDS:
     w[3] = False
 N.WORDS = WORDS
 X.WORDS = []
+def wt(word, after=0.0):
+    for w in WORDS:
+        if w[0] == word and w[1] >= after: return w[1]
+    raise KeyError(word)
+
+
+M2 = wt('LE', T['C2'][0]) - 0.05; B2 = wt('BON', M2); A2 = wt('TOI', B2)
+M3 = wt("T'AS", T['C3'][0]) - 0.05; F3 = wt('DERRIÈRE', M3)
+M4 = wt('CM2', T['C4'][0]) - 0.08; MA4 = wt('MAMAN', M4)
+OFF = T['C5'][1] + 0.1; FACT = T['C5'][1] + 0.4; QUEST = T['C5'][1] + 1.9
 CH = []
 for k, s, e in TL:                                               # blocs coupés aux changements de réplique
-    ws = [w for w in WORDS if s - 0.1 <= w[1] < e + 0.1]
+    ws = [w for w in WORDS if s - 0.1 <= w[1] < e + 0.1 or (k == 'T3' and s <= w[1] < e + 0.45)]
+    for w in ws:                                                 # on recale les mots sur la réplique (whisper décale parfois)
+        if w[1] < s or w[1] > e - 0.25: w[1] = s + 0.02
     cur = []
     for i, w in enumerate(ws):
         cur.append(w)
@@ -116,6 +130,18 @@ def bed(cv, t, y=1500):
     for k in range(5): cv.drawLine(120 + k * 200, y + 60, 160 + k * 200, y + 500, P('#3E4C88', 255, stroke=16))
 
 
+def memory(cv, t, M, mood, draw_mem):
+    """Avant M : le cerveau parle dans la chambre. À M : une bulle de pensée sort de sa tête et grandit jusqu'à remplir l'écran (le souvenir)."""
+    bedroom(cv, t); brain_char(cv, PX, 1150, 300, t, mood, talk=speaker(t) == 'C')
+    if t < M: return
+    u = ease_out(clamp((t - M) / 0.4)); r = 60 + 2300 * u
+    cl = skia.Path().addCircle(PX, 900, r * 0.62)
+    for k in range(10):
+        g = k * math.pi / 5; cl = skia.Op(cl, skia.Path().addCircle(PX + math.cos(g) * r * 0.55, 900 + math.sin(g) * r * 0.55, r * 0.4), skia.PathOp.kUnion_PathOp)
+    cv.save(); cv.clipPath(cl, doAntiAlias=True); draw_mem(cv, t, t - M); cv.restore()
+    if u < 1: cv.drawPath(cl, P(OUT, 255, stroke=14)); cv.drawPath(cl, P(CREAM, 255, stroke=6))
+
+
 def flash_frame(cv, t, lt, tag):
     """Cadre « souvenir » : bord ondulé, teinte chaude, étiquette."""
     cv.drawRect(BIG, P('#F0C890', 26))
@@ -145,20 +171,20 @@ def s_t1(cv, t, lt):
 
 
 def s_c2(cv, t, lt):
-    """C2 « …le serveur t'a dit bon appétit… et t'as répondu toi aussi » : souvenir au restaurant."""
-    if lt < 0.9:
-        bedroom(cv, t); brain_char(cv, PX, 1150, 300, t, 'happy', talk=True); return
-    banded_sky(cv, ['#5A3A2A', '#6A4430', '#7A4E36', '#8A583C', '#9A6242', '#AA6C48'], -600, 2000, t)
-    opath(cv, rect(-50, 1350, W + 100, 70, 10), '#8A5A3A', 8)                 # table
-    for k in range(2): opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(200 + k * 0, 1300, 420, 1360)), '#F4EEE2', 5)
-    figure(cv, 820, 1420, 230, '#F4EEE2'); opath(cv, rect(740, 1000, 160, 40, 6), OUT, 3)  # serveur
-    actor(cv, t, 300, 1050, 150, 'happy' if lt < 3.4 else 'cringe', talk=2.85 < lt < 3.4, look=(0.9, 0), pulse=clamp(1 - abs(lt - 3.0) / 0.3))
-    u1 = pop(lt, 0.95, 0.3); u2 = pop(lt, 2.85, 0.3)
-    if u1 > 0:
-        cv.save(); cv.translate(760, 1010); cv.scale(u1, u1); opath(cv, rect(-230, -70, 460, 140, 60), '#F4EEE2', 7); label(cv, 0, 24, 'BON APPÉTIT', 62, INK); cv.restore()
-    if u2 > 0:
-        cv.save(); cv.translate(330, 1560); cv.scale(u2, u2); opath(cv, rect(-200, -70, 400, 140, 60), GOLD, 7); label(cv, 0, 24, 'TOI AUSSI', 64, INK); cv.restore()
-    flash_frame(cv, t, lt, 'IL Y A 6 ANS')
+    """C2 « Tu te souviens quand | le serveur t'a dit bon appétit… et que t'as répondu toi aussi ? »"""
+    def mem(cv, t, mt):
+        banded_sky(cv, ['#5A3A2A', '#6A4430', '#7A4E36', '#8A583C', '#9A6242', '#AA6C48'], -600, 2000, t)
+        opath(cv, rect(-50, 1350, W + 100, 70, 10), '#8A5A3A', 8)
+        opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(200, 1300, 420, 1360)), '#F4EEE2', 5)
+        figure(cv, 820, 1420, 230, '#F4EEE2'); opath(cv, rect(740, 1000, 160, 40, 6), OUT, 3)
+        actor(cv, t, 300, 1050, 150, 'happy' if t < A2 + 0.55 else 'cringe', talk=A2 <= t < A2 + 0.55, look=(0.9, 0), pulse=clamp(1 - abs(t - A2 - 0.15) / 0.3))
+        u1 = pop(t, B2, 0.3); u2 = pop(t, A2, 0.3)
+        if u1 > 0:
+            cv.save(); cv.translate(760, 1010); cv.scale(u1, u1); opath(cv, rect(-230, -70, 460, 140, 60), '#F4EEE2', 7); label(cv, 0, 24, 'BON APPÉTIT', 62, INK); cv.restore()
+        if u2 > 0:
+            cv.save(); cv.translate(330, 1560); cv.scale(u2, u2); opath(cv, rect(-200, -70, 400, 140, 60), GOLD, 7); label(cv, 0, 24, 'TOI AUSSI', 64, INK); cv.restore()
+        flash_frame(cv, t, mt, 'IL Y A 6 ANS')
+    memory(cv, t, M2, 'happy', mem)
 
 
 def s_t2(cv, t, lt):
@@ -169,19 +195,19 @@ def s_t2(cv, t, lt):
 
 
 def s_c3(cv, t, lt):
-    """C3 « la fois où t'as fait coucou à quelqu'un… qui faisait coucou derrière toi » : souvenir dans la rue."""
-    if lt < 0.4:
-        bedroom(cv, t); brain_char(cv, PX, 1150, 300, t, 'evil', talk=True); return
-    banded_sky(cv, ['#3A4A6A', '#46587A', '#52668A', '#5E749A', '#6A82AA', '#7690BA'], -600, 2000, t)
-    cv.drawRect(skia.Rect.MakeLTRB(-100, 1500, W + 100, H + 100), P('#3A3A4A'))
-    figure(cv, 250, 1500, 130, '#E0B890')                                      # l'inconnu qui fait coucou
-    wav = 30 * math.sin(t * 12)
-    cv.drawLine(285, 1330, 330 + wav, 1230, P(OUT, 255, stroke=20)); cv.drawLine(285, 1330, 330 + wav, 1230, P('#E0B890', 255, stroke=12))
-    figure(cv, 900, 1560, 130, '#8FC8C0')                                      # la personne derrière
-    froze = lt > 2.3
-    actor(cv, t, 560, 1250, 130, 'cringe' if froze else 'happy', look=(-1, 0), arms=None if froze else 'wave', tilt=8 if froze else 0)
-    if froze: qmark(cv, 700, 980, 140, 10, GOLD)
-    flash_frame(cv, t, lt, 'IL Y A 3 ANS')
+    """C3 « Et la fois où | t'as fait coucou à quelqu'un… qui faisait coucou à la personne derrière toi ? »"""
+    def mem(cv, t, mt):
+        banded_sky(cv, ['#3A4A6A', '#46587A', '#52668A', '#5E749A', '#6A82AA', '#7690BA'], -600, 2000, t)
+        cv.drawRect(skia.Rect.MakeLTRB(-100, 1500, W + 100, H + 100), P('#3A3A4A'))
+        figure(cv, 250, 1500, 130, '#E0B890')
+        wav = 30 * math.sin(t * 12)
+        cv.drawLine(285, 1330, 330 + wav, 1230, P(OUT, 255, stroke=20)); cv.drawLine(285, 1330, 330 + wav, 1230, P('#E0B890', 255, stroke=12))
+        figure(cv, 900, 1560, 130, '#8FC8C0')
+        froze = t > F3
+        actor(cv, t, 560, 1250, 130, 'cringe' if froze else 'happy', look=(-1, 0), arms=None if froze else 'wave', tilt=8 if froze else 0, pulse=clamp(1 - abs(t - F3 - 0.1) / 0.25))
+        if froze: qmark(cv, 700, 980, 140 * pop(t, F3, 0.3), 10, GOLD)
+        flash_frame(cv, t, mt, 'IL Y A 3 ANS')
+    memory(cv, t, M3, 'evil', mem)
 
 
 def s_t3(cv, t, lt):
@@ -195,21 +221,20 @@ def s_t3(cv, t, lt):
 
 
 def s_c4(cv, t, lt):
-    """C4 « en CM2, quand t'as appelé la maîtresse maman » : souvenir à l'école."""
-    if lt < 0.4:
-        bedroom(cv, t); brain_char(cv, PX, 1150, 300, t, 'evil', talk=True); return
-    cv.drawRect(BIG, P('#E8DCC0'))
-    opath(cv, rect(110, 380, 860, 420, 20), '#2E4A3A', 12)                     # tableau
-    label(cv, PX, 620, '2 + 2 = 4', 90, CREAM)
-    figure(cv, 900, 1180, 160, '#C86A8A')                                      # la maîtresse
-    for k in range(5):                                                         # la classe qui rit
-        x = 120 + k * 160; figure(cv, x, 1800, 80, ['#8FC8C0', '#E0B890', '#D89AAE', '#C8A8D8', '#A8C8E0'][k])
-        if lt > 2.2: label(cv, x, 1660 - 10 * abs(math.sin(t * 10 + k)), 'HA', 40, INK)
-    actor(cv, t, 360, 1300, 110, 'shock' if lt > 1.95 else 'happy', talk=1.6 < lt < 1.95, look=(1, -0.3), arms='reach')
-    u = pop(lt, 1.6, 0.3)
-    if u > 0:
-        cv.save(); cv.translate(420, 980); cv.scale(u, u); opath(cv, rect(-170, -70, 340, 140, 60), GOLD, 7); label(cv, 0, 24, 'MAMAN !', 70, INK); cv.restore()
-    flash_frame(cv, t, lt, 'CM2')
+    """C4 « Et en | CM2, quand t'as appelé la maîtresse maman ? »"""
+    def mem(cv, t, mt):
+        cv.drawRect(BIG, P('#E8DCC0'))
+        opath(cv, rect(110, 380, 860, 420, 20), '#2E4A3A', 12); label(cv, PX, 620, '2 + 2 = 4', 90, CREAM)
+        figure(cv, 900, 1180, 160, '#C86A8A')
+        for k in range(5):
+            x = 120 + k * 160; figure(cv, x, 1800, 80, ['#8FC8C0', '#E0B890', '#D89AAE', '#C8A8D8', '#A8C8E0'][k])
+            if t > MA4 + 0.4: label(cv, x, 1660 - 10 * abs(math.sin(t * 10 + k)), 'HA', 40, INK)
+        actor(cv, t, 360, 1300, 110, 'shock' if t > MA4 + 0.4 else 'happy', talk=MA4 <= t < MA4 + 0.4, look=(1, -0.3), arms='reach', pulse=clamp(1 - abs(t - MA4 - 0.45) / 0.25))
+        u = pop(t, MA4, 0.3)
+        if u > 0:
+            cv.save(); cv.translate(420, 980); cv.scale(u, u); opath(cv, rect(-170, -70, 340, 140, 60), GOLD, 7); label(cv, 0, 24, 'MAMAN !', 70, INK); cv.restore()
+        flash_frame(cv, t, mt, 'CM2')
+    memory(cv, t, M4, 'evil', mem)
 
 
 def s_t4(cv, t, lt):
@@ -225,23 +250,23 @@ def s_c5(cv, t, lt):
     """C5 « Bonne nuit ! » : le cerveau, ravi, coupe la lumière… et le fait s'affiche."""
     bedroom(cv, t, dark=1.0)
     brain_char(cv, PX, 1150, 300, t, 'happy', talk=speaker(t) == 'C', look=(0, 0.2))
-    if lt > 0.9:
-        a = clamp((lt - 0.9) / 0.3); cv.drawRect(BIG, P('#000000', int(200 * a)))
-    if lt > 1.2:                                                 # fait + question
-        a = clamp((lt - 1.2) / 0.4)
+    if t > OFF:
+        a = clamp((t - OFF) / 0.3); cv.drawRect(BIG, P('#000000', int(200 * a)))
+    if t > FACT:                                                 # fait + question
+        a = clamp((t - FACT) / 0.4)
         opath(cv, rect(80, 820, 920, 420, 40), '#F4EEE2', 8) if a > 0 else None
         for i, l in enumerate(('La nuit, plus rien ne distrait', 'ton cerveau… alors il ressort', 'les souvenirs chargés', "d'émotion.")):
             label(cv, PX, 920 + i * 85, l, 56, INK, int(255 * a))
-    if lt > 2.6:
-        u = pop(lt, 2.6, 0.4); cv.save(); cv.translate(PX, 1480); cv.scale(u, u); cv.rotate(-3)
+    if t > QUEST:
+        u = pop(t, QUEST, 0.4); cv.save(); cv.translate(PX, 1480); cv.scale(u, u); cv.rotate(-3)
         opath(cv, rect(-460, -130, 920, 260, 40), GOLD, 9); label(cv, 0, -10, 'ET TOI, IL TE', 84, INK); label(cv, 0, 90, 'RESSORT QUOI ?', 84, INK); cv.restore()
 
 
 SC_FNS = {'C1': s_c1, 'T1': s_t1, 'C2': s_c2, 'T2': s_t2, 'C3': s_c3, 'T3': s_t3, 'C4': s_c4, 'T4': s_t4, 'C5': s_c5}
 DIRS_SEQ = [None, 'pan_r', 'pan_l', 'pan_r', 'pan_l', 'pan_d', 'pan_u', 'pan_r', 'pan_l']
-SCENES = [(0.0 if i == 0 else s - 0.1, SC_FNS[k], DIRS_SEQ[i]) for i, (k, s, e) in enumerate(TL)]
+SCENES = [(0.0 if i == 0 else (TL[i - 1][2] + s) / 2, SC_FNS[k], DIRS_SEQ[i]) for i, (k, s, e) in enumerate(TL)]
 N.SCENES = SCENES; PO.SCENES = SCENES
-N.TW = 0.16; TW = 0.16; PO.TW = 0.16
+N.TW = 0.2; TW = 0.2; PO.TW = 0.2
 _ds = TA._ds; N.draw_scene = _ds
 
 
@@ -257,15 +282,14 @@ def hook_title(cv, t):
     cv.restore()
 
 
-T = {k: (s, e) for k, s, e in TL}
 EVENTS = [(0.0, 'whoosh', 0.3)] + [(k * 1.0, 'click', 0.25) for k in range(4)]          # tic-tac de la nuit
 for s0, _, kind in SCENES[1:]:
     if kind: EVENTS.append((s0 - TW + 0.03, 'whoosh', 0.4))
 EVENTS += [(T['T1'][0] + 0.1, 'beep', 0.5), (T['T1'][0] + 0.6, 'beep', 0.5),
-           (T['C2'][0] + 0.85, 'rise', 0.5), (T['C2'][0] + 0.95, 'pop', 0.6), (T['C2'][0] + 2.85, 'pop', 0.8), (T['C2'][0] + 3.3, 'boing', 0.6),
-           (T['T2'][0], 'impact', 0.5), (T['C3'][0] + 0.35, 'rise', 0.5), (T['C3'][0] + 2.3, 'powerdown', 0.6), (T['C3'][0] + 2.35, 'pop', 0.6),
-           (T['T3'][0], 'blink', 0.5), (T['C4'][0] + 0.35, 'rise', 0.5), (T['C4'][0] + 1.6, 'pop', 0.9), (T['C4'][0] + 2.2, 'sparkle', 0.5),
-           (T['T4'][0], 'impact', 0.9), (T['C5'][0] + 0.9, 'click', 0.9), (T['C5'][0] + 1.25, 'ding', 0.5), (T['C5'][0] + 2.6, 'pop', 0.8)]
+           (M2, 'rise', 0.5), (B2, 'pop', 0.6), (A2, 'pop', 0.8), (A2 + 0.5, 'boing', 0.6),
+           (T['T2'][0], 'impact', 0.5), (M3, 'rise', 0.5), (F3, 'powerdown', 0.6), (F3 + 0.05, 'pop', 0.6),
+           (T['T3'][0], 'blink', 0.5), (M4, 'rise', 0.5), (MA4, 'pop', 0.9), (MA4 + 0.4, 'sparkle', 0.5),
+           (T['T4'][0], 'impact', 0.9), (OFF, 'click', 0.9), (FACT, 'ding', 0.5), (QUEST, 'pop', 0.8)]
 
 
 def frame(fi):
