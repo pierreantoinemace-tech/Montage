@@ -11,6 +11,7 @@ from nez import (W, H, SC, OW_, OH_, PX, PY, HERO, OTHER, FONT, clamp, back, her
 from tache import BGS, INK
 from porte import label
 from video import figure
+from acteur import actor
 import numpy as np, subprocess
 from multiprocessing import Pool
 
@@ -129,7 +130,7 @@ def flash_frame(cv, t, lt, tag):
 def s_c1(cv, t, lt):
     """C1 « Psst. T'es réveillé ? » : le cerveau penché au-dessus du perso endormi."""
     bedroom(cv, t); bed(cv, t)
-    hero(cv, t, 310, 1310, 150, 'closed', look=(0, 0))
+    actor(cv, t, 310, 1310, 150, 'asleep')
     bed_cover = skia.Path(); bed_cover.moveTo(40, 1540); bed_cover.cubicTo(300, 1470, 700, 1560, 1040, 1510); bed_cover.lineTo(1040, 2100); bed_cover.lineTo(40, 2100); bed_cover.close()
     opath(cv, bed_cover, '#4A5A9A', 10)
     brain_char(cv, 680, 1080, 170, t, 'mischief', talk=speaker(t) == 'C', look=(-0.8, 0.5))
@@ -139,7 +140,7 @@ def s_c1(cv, t, lt):
 def s_t1(cv, t, lt):
     """T1 « Il est trois heures du matin » : gros plan, yeux ouverts dans le noir, réveil 03:00."""
     bedroom(cv, t)
-    hero(cv, t, PX, 1250, 330, 'lidded', look=(0.6, -0.2))
+    actor(cv, t, PX, 1250, 330, 'sleepy' if lt < 0.4 else 'angry', talk=speaker(t) == 'T', look=(0.6, -0.2), tilt=-4)
     clock(cv, 830, 1720, 150, t)
 
 
@@ -151,7 +152,7 @@ def s_c2(cv, t, lt):
     opath(cv, rect(-50, 1350, W + 100, 70, 10), '#8A5A3A', 8)                 # table
     for k in range(2): opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(200 + k * 0, 1300, 420, 1360)), '#F4EEE2', 5)
     figure(cv, 820, 1420, 230, '#F4EEE2'); opath(cv, rect(740, 1000, 160, 40, 6), OUT, 3)  # serveur
-    hero(cv, t, 300, 1050, 150, 'open', look=(0.9, 0))
+    actor(cv, t, 300, 1050, 150, 'happy' if lt < 3.4 else 'cringe', talk=2.85 < lt < 3.4, look=(0.9, 0), pulse=clamp(1 - abs(lt - 3.0) / 0.3))
     u1 = pop(lt, 0.95, 0.3); u2 = pop(lt, 2.85, 0.3)
     if u1 > 0:
         cv.save(); cv.translate(760, 1010); cv.scale(u1, u1); opath(cv, rect(-230, -70, 460, 140, 60), '#F4EEE2', 7); label(cv, 0, 24, 'BON APPÉTIT', 62, INK); cv.restore()
@@ -163,7 +164,7 @@ def s_c2(cv, t, lt):
 def s_t2(cv, t, lt):
     """T2 « C'était il y a six ans ! » : il se redresse, exaspéré, bras en l'air."""
     bedroom(cv, t)
-    hero(cv, t, PX, 1280, 260, 'open', look=(-0.3, -0.4), arms='open')
+    actor(cv, t, PX, 1280, 260, 'angry', talk=speaker(t) == 'T', look=(-0.3, -0.4), arms='open', pulse=clamp(1 - lt / 0.3))
     clock(cv, 840, 1760, 120, t, '03:01')
 
 
@@ -178,7 +179,7 @@ def s_c3(cv, t, lt):
     cv.drawLine(285, 1330, 330 + wav, 1230, P(OUT, 255, stroke=20)); cv.drawLine(285, 1330, 330 + wav, 1230, P('#E0B890', 255, stroke=12))
     figure(cv, 900, 1560, 130, '#8FC8C0')                                      # la personne derrière
     froze = lt > 2.3
-    hero(cv, t, 560, 1250, 130, 'open', look=(-1, 0), arms=None if froze else 'wave')
+    actor(cv, t, 560, 1250, 130, 'cringe' if froze else 'happy', look=(-1, 0), arms=None if froze else 'wave', tilt=8 if froze else 0)
     if froze: qmark(cv, 700, 980, 140, 10, GOLD)
     flash_frame(cv, t, lt, 'IL Y A 3 ANS')
 
@@ -186,7 +187,8 @@ def s_c3(cv, t, lt):
 def s_t3(cv, t, lt):
     """T3 « Arrête… » : il se cache sous la couette."""
     bedroom(cv, t); bed(cv, t, 1300)
-    cov = skia.Path(); cov.moveTo(40, 1240); cov.cubicTo(250, 1000, 600, 1050, 1040, 1250); cov.lineTo(1040, 2100); cov.lineTo(40, 2100); cov.close()
+    actor(cv, t, PX - 40, 1110, 170, 'cringe', talk=speaker(t) == 'T', tilt=-10)
+    cov = skia.Path(); cov.moveTo(40, 1260); cov.cubicTo(250, 1250, 600, 1230, 1040, 1270); cov.lineTo(1040, 2100); cov.lineTo(40, 2100); cov.close()
     opath(cv, cov, '#4A5A9A', 10)
     for k in range(3): cv.drawLine(400 + k * 40, 1120, 420 + k * 40, 1170, P(OUT, 255, stroke=8))
     sh = 6 * math.sin(t * 40); cv.translate(sh, 0)
@@ -203,7 +205,7 @@ def s_c4(cv, t, lt):
     for k in range(5):                                                         # la classe qui rit
         x = 120 + k * 160; figure(cv, x, 1800, 80, ['#8FC8C0', '#E0B890', '#D89AAE', '#C8A8D8', '#A8C8E0'][k])
         if lt > 2.2: label(cv, x, 1660 - 10 * abs(math.sin(t * 10 + k)), 'HA', 40, INK)
-    hero(cv, t, 360, 1300, 110, 'open', look=(1, -0.3), arms='reach')
+    actor(cv, t, 360, 1300, 110, 'shock' if lt > 1.95 else 'happy', talk=1.6 < lt < 1.95, look=(1, -0.3), arms='reach')
     u = pop(lt, 1.6, 0.3)
     if u > 0:
         cv.save(); cv.translate(420, 980); cv.scale(u, u); opath(cv, rect(-170, -70, 340, 140, 60), GOLD, 7); label(cv, 0, 24, 'MAMAN !', 70, INK); cv.restore()
@@ -214,7 +216,7 @@ def s_t4(cv, t, lt):
     """T4 « Pourquoi tu me fais ça ?! » : gros plan qui tremble."""
     bedroom(cv, t)
     sh = 14 * math.sin(t * 50)
-    hero(cv, t, PX + sh, 1250, 360, 'open', look=(0, -0.6))
+    actor(cv, t, PX + sh, 1250, 360, 'scream', talk=speaker(t) == 'T', look=(0, -0.6), pulse=clamp(1 - lt / 0.25))
     for k in range(10):
         g = k * math.pi / 5 + t; cv.drawLine(PX + math.cos(g) * 520, 1100 + math.sin(g) * 620, PX + math.cos(g) * 640, 1100 + math.sin(g) * 760, P(CREAM, 200, stroke=10))
 
