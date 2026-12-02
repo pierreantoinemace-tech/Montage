@@ -14,21 +14,40 @@ import numpy as np, subprocess
 from multiprocessing import Pool
 
 WORK = os.path.join(HERE, '..', '..', 'cerveau', 'work', 'e1')
-N.WORK = WORK; N.DUR = DUR = 33.4; FPS = 30
+N.WORK = WORK; FPS = 30
 N.KEYS = {'LAC', 'STATUES', 'NATRON', 'TANZANIE', 'SALÉE', 'ALCALINE', 'BRÛLE', 'SOIXANTE', 'DEGRÉS', 'POURRISSENT', 'SEL', 'FIGE',
           'TOUJOURS', 'PIERRE', 'ROUGE', 'MILLIARDS', 'POISON', 'FOU', 'MILLIONS', 'FLAMANTS', 'ROSES', 'PETITS', 'PRÉDATEUR'}
-FIX = {'STATUT': 'STATUES', 'FIGENT': 'FIGE', '60': 'SOIXANTE', 'LEUR': 'LEURS', 'PETIT': 'PETITS', 'MICRO-ORGANISMES': 'MICRO-ORGANISMES'}
+FIX = {'STATUT': 'STATUES', 'STATUTS': 'STATUES', 'FIGENT': 'FIGE', '60': 'SOIXANTE', 'LEUR': 'LEURS', 'PETIT': 'PETITS', 'MICRO-ORGANISMES': 'MICRO-ORGANISMES'}
 WORDS = []
 for w in N.load_words():
-    if w[1] > 29.6: continue                                     # hallucination de fin de transcription
+    if w[1] > 26.6: continue                                     # hallucination de fin de transcription
     if w[0] == 'EN' and WORDS and WORDS[-1][0] == 'FLAMMES': continue
     if w[0] == 'ROSE' and WORDS and WORDS[-1][0] == 'FLAMMES':
         WORDS[-1][0] = 'FLAMANTS'; w[0] = 'ROSES'
     w[0] = FIX.get(w[0], w[0]); w[3] = w[0] in N.KEYS; WORDS.append(w)
 N.WORDS = WORDS
 X.WORDS = [(w, s, k) for w, s, e, k, b in WORDS]
-N.CHUNKS = [c for c in N.make_chunks() if 2.5 <= c[0] < 29.3]
-STAMP = 29.35
+
+
+def _w(word, after=0.0):
+    for w in WORDS:
+        if w[0] == word and w[1] >= after: return w
+    raise KeyError(word)
+
+
+A = {}
+A['carte'] = _w("C'EST")[1]; A['brule'] = _w('SON')[1]; A['temp'] = _w('ET', _w('PEAU')[1])[1]; A['oiseau'] = _w('LES', A['temp'] + 1)[1]
+A['fige'] = _w('LE', A['oiseau'])[1]; A['statues'] = _w('COMME')[1]; A['micro'] = _w('ET', A['statues'])[1]; A['flamants'] = _w('MAIS')[1]
+A['pred'] = _w('PARCE')[1]
+BRULE = _w('BRÛLE')[1] + 0.2; TAP = _w('STATUES', A['statues'])[1]; POISON = _w('POISON')[1]; PRED = _w('PRÉDATEUR')[1]
+STAMP = _w('SUIVRE')[2] + 0.15
+N.DUR = DUR = round(STAMP + 4.3, 2)
+N.CHUNKS = [c for c in N.make_chunks() if A['carte'] - 0.2 <= c[0] < STAMP]
+TW = 0.14
+
+
+def S0(k): return A[k] - TW
+
 
 RED = ['#7A1A1E', '#A4262A', '#C83A30', '#DE5A36', '#EC7E44', '#F4A256']
 SKY = ['#1E7A8C', '#2A92A0', '#46AAB0', '#6CC0BC', '#9AD4C4', '#C8E4CC']
@@ -141,7 +160,7 @@ def s_carte(cv, t, lt):
     if lt > 0.8:
         a = int(255 * clamp((lt - 0.8) / 0.3))
         opath(cv, rect(PX - 270, 1640, 540, 120, 30), '#F4EEE2', 7); label(cv, PX, 1720, 'TANZANIE', 70, '#1A1426', a)
-    actor(cv, t, 860, 1660, 100, 'happy', look=(-0.8, -0.8), arms='reach')
+    actor(cv, t, 860, 1505, 100, 'happy', look=(-0.8, -0.8), arms='reach', legs=True)
 
 
 def s_brule(cv, t, lt):
@@ -149,11 +168,12 @@ def s_brule(cv, t, lt):
     lake(cv, t, 1050)
     sh = skia.Path(); sh.moveTo(-100, 1380); sh.cubicTo(250, 1340, 420, 1420, 520, 1520); sh.lineTo(520, 2200); sh.lineTo(-100, 2200); sh.close()
     opath(cv, sh, '#E8DCC4', 8)
-    jump = ease_out(clamp((lt - 1.9) / 0.3)); hx = 330 - 110 * jump
-    actor(cv, t, hx, 1300 - 40 * math.sin(math.pi * jump), 150, 'shock' if lt > 1.9 else 'neutral', look=(1, 0.6) if lt < 1.9 else (0.8, 0.2),
-          arms='reach' if lt < 1.9 else 'open', pulse=clamp(1 - abs(lt - 2.0) / 0.25), tilt=-12 * jump)
-    if lt < 1.9:                                                 # le bâton, de la main jusque dans l'eau, qui fond par le bout
-        melt = clamp((lt - 0.7) / 1.2)
+    J = BRULE - S0('brule')
+    jump = ease_out(clamp((lt - J) / 0.3)); hx = 330 - 110 * jump
+    actor(cv, t, hx, 1347 - 40 * math.sin(math.pi * jump), 150, 'shock' if lt > J else 'neutral', look=(1, 0.6) if lt < J else (0.8, 0.2),
+          arms='reach' if lt < J else 'open', pulse=clamp(1 - abs(lt - J - 0.1) / 0.25), tilt=-12 * jump, legs=True, walk=1.0 if 0 < lt - J < 0.3 else 0.0)
+    if lt < J:                                                 # le bâton, de la main jusque dans l'eau, qui fond par le bout
+        melt = clamp((lt - 0.4) / max(0.3, J - 0.4))
         x0, y0 = hx + 1.75 * 150, 1300 + 0.45 * 150; x1, y1 = 720 - 60 * melt, 1560 - 40 * melt
         cv.drawLine(x0, y0, x1, y1, P(OUT, 255, stroke=26)); cv.drawLine(x0, y0, x1, y1, P('#9A6A3A', 255, stroke=16))
         if lt > 0.6:
@@ -186,7 +206,7 @@ def s_temp(cv, t, lt):
     for k in range(6):
         u = (t * 1.3 + k / 6) % 1; cv.drawCircle(720 + k * 35, 1560 - u * 220, 10 + 20 * u, P('#FFFFFF', int(140 * (1 - u))))
     label(cv, 800, 1420, f'{int(25 + 35 * cook)} °C', 130, '#FFD23A')
-    actor(cv, t, 300, 1330, 150, 'cringe', look=(1, 0.5), arms='wave')
+    actor(cv, t, 300, 1347, 150, 'cringe', look=(1, 0.5), arms='wave', legs=True)
     for k in range(3):                                           # gouttes de sueur
         u = (t * 1.2 + k / 3) % 1; circle(cv, 200 + k * 90, 1100 + u * 250, 14, '#9FE0FF', int(255 * (1 - u)))
 
@@ -197,7 +217,7 @@ def s_oiseau(cv, t, lt):
     shore = skia.Path(); shore.moveTo(-100, 1450); shore.cubicTo(300, 1380, 700, 1480, 1200, 1400); shore.lineTo(1200, 2200); shore.lineTo(-100, 2200); shore.close()
     opath(cv, shore, '#E8DCC4', 8)
     cv.save(); cv.translate(PX, 1560); cv.rotate(-80); flamingo(cv, 0, 0, 220, t, col=mix(PINKF, '#E8E2D6', 0.3)); cv.restore()
-    actor(cv, t, 860, 1650, 110, 'sad', look=(-0.8, 0.4))
+    actor(cv, t, 860, 1473, 110, 'sad', look=(-0.8, 0.4), legs=True)
 
 
 def s_fige(cv, t, lt):
@@ -219,11 +239,12 @@ def s_statues(cv, t, lt):
     opath(cv, shore, '#E8DCC4', 8)
     for k, (x, sc_) in enumerate(((150, 130), (430, 160), (900, 120))):
         flamingo(cv, x, 1480, sc_, t, stone=True, flip=-1 if k % 2 else 1)
-    x = 560 + 140 * ease_out(clamp(lt / 0.7))
-    tap = lt > 0.8
-    actor(cv, t, x, 1240, 150, 'shock' if tap else 'neutral', look=(1, 0) if tap else (0.6, 0.2), arms='reach' if tap else None, pulse=clamp(1 - abs(lt - 0.9) / 0.2))
+    TP = TAP - S0('statues')
+    x = 520 + 180 * ease_out(clamp(lt / max(0.3, TP)))
+    tap = lt > TP
+    actor(cv, t, x, 1347, 150, 'shock' if tap else 'neutral', look=(1, 0) if tap else (0.6, 0.2), arms='reach' if tap else None, pulse=clamp(1 - abs(lt - TP - 0.1) / 0.2), legs=True, walk=0.0 if tap else 1.0)
     if tap:
-        u = pop(lt, 0.85, 0.25); cv.save(); cv.translate(820, 1000); cv.scale(u, u); cv.rotate(-10); label(cv, 0, 0, 'TOC TOC', 80, '#FFD23A'); cv.restore()
+        u = pop(lt, TP + 0.05, 0.25); cv.save(); cv.translate(820, 1000); cv.scale(u, u); cv.rotate(-10); label(cv, 0, 0, 'TOC TOC', 80, '#FFD23A'); cv.restore()
 
 
 def s_microbes(cv, t, lt):
@@ -243,9 +264,10 @@ def s_microbes(cv, t, lt):
         cv.restore()
     cv.restore()
     cv.drawCircle(cx, cy, r, P(OUT, 255, stroke=40)); cv.drawCircle(cx, cy, r, P('#8A8AA0', 255, stroke=24))
-    actor(cv, t, 870, 1700, 100, 'shock', look=(-0.7, -0.9))
-    if lt > 4.6:
-        u = pop(lt, 4.6, 0.4); cv.save(); cv.translate(PX, 1760); cv.scale(u, u)
+    actor(cv, t, 870, 1505, 100, 'shock', look=(-0.7, -0.9), legs=True)
+    PZ = POISON - S0('micro')
+    if lt > PZ:
+        u = pop(lt, PZ, 0.4); cv.save(); cv.translate(PX, 1760); cv.scale(u, u)
         opath(cv, rect(-200, -60, 400, 120, 30), '#1A1426', 6); label(cv, 0, 22, '☠ POISON'.replace('☠ ', ''), 64, '#7AE8A0'); cv.restore()
 
 
@@ -266,7 +288,7 @@ def s_flamants(cv, t, lt):
             u = pop(lt, 2.0 + k * 0.15, 0.3); cv.save(); cv.translate(x, y - 40); cv.scale(u, u)
             opath(cv, skia.Path().addCircle(0, 0, 34), '#D8D4CC', 4); circle(cv, 12, -6, 5, OUT); cv.restore()
     for k in range(3): flamingo(cv, 200 + k * 330, 1820, 130, t, flip=-1 if k % 2 else 1)
-    if lt < 5: actor(cv, t, 540, 1650, 130, 'shock' if lt < 1.5 else 'happy', look=(0.2, -1.0), arms='open', tilt=4 * math.sin(t * 2))
+    if lt < 5: actor(cv, t, 540, 1410, 130, 'shock' if lt < 1.5 else 'happy', look=(0.2, -1.0), arms='open', tilt=4 * math.sin(t * 2), legs=True)
 
 
 def s_predateur(cv, t, lt):
@@ -274,7 +296,8 @@ def s_predateur(cv, t, lt):
     lake(cv, t, 1250)
     shore = skia.Path(); shore.moveTo(-100, 1300); shore.lineTo(380, 1300); shore.cubicTo(420, 1500, 300, 1800, 250, 2200); shore.lineTo(-100, 2200); shore.close()
     opath(cv, shore, '#C8A878', 8)
-    back_ = clamp((lt - 1.2) / 0.6); x = 230 + 120 * ease_out(clamp(lt / 1.0)) - 160 * back_
+    PR = PRED - S0('pred')
+    back_ = clamp((lt - PR) / 0.6); x = 230 + 120 * ease_out(clamp(lt / 1.0)) - 160 * back_
     cv.save(); cv.translate(x, 1420); cv.scale(-1 if back_ > 0.5 else 1, 1)
     fur = '#B08A5A'; dk = '#6A4A2A'
     for k, (lx, ln) in enumerate(((-110, 150), (-70, 150), (70, 190), (110, 190))):            # pattes (avant plus longues)
@@ -290,7 +313,7 @@ def s_predateur(cv, t, lt):
     if back_ > 0.2: label(cv, 0, -230, '!', 120, '#E8304A')
     cv.restore()
     for k in range(4): flamingo(cv, 620 + k * 120, 1380 + 30 * (k % 2), 90, t, flip=-1)
-    actor(cv, t, 800, 1640, 120, 'smug', look=(-1, 0), arms='wave' if lt > 1.3 else None)
+    actor(cv, t, 800, 1442, 120, 'smug', look=(-1, 0), arms='wave' if lt > PR + 0.1 else None, legs=True)
 
 
 from PIL import Image as _Img
@@ -318,16 +341,21 @@ def s_final(cv, t, lt):
         cv.drawRoundRect(skia.Rect.MakeLTRB(-410, -120, 410, 120), 20, 20, P('#E8304A', aa, stroke=8))
         label(cv, 0, -10, 'ÇA EXISTE', 120, '#FF4A5A', aa); label(cv, 0, 95, 'VRAIMENT', 120, '#FF4A5A', aa)
         cv.restore()
+    q = pop(lt, 2.0, 0.4)
+    if q > 0:
+        cv.save(); cv.translate(PX, 1620); cv.scale(q, q); cv.rotate(-2)
+        opath(cv, rect(-460, -120, 920, 240, 40), GOLD, 9); label(cv, 0, -10, 'TU Y METTRAIS', 84, '#1A1426'); label(cv, 0, 85, 'UN PIED ?', 84, '#1A1426')
+        cv.restore()
 
 
 def bt(word, after, dflt): return wt(word, after) - 0.3 if wt(word, after) > after else dflt
 
 
-SCENES = [(0.0, s_hook, None), (2.55, s_carte, 'pan_r'), (4.65, s_brule, 'pan_d'), (7.9, s_temp, 'pan_u'), (10.0, s_oiseau, 'pan_l'),
-          (12.2, s_fige, 'pan_d'), (15.1, s_statues, 'pan_r'), (16.5, s_microbes, 'pan_d'), (21.7, s_flamants, 'pan_u'),
-          (26.55, s_predateur, 'pan_l'), (STAMP, s_final, 'cut')]
+SCENES = [(0.0, s_hook, None), (S0('carte'), s_carte, 'pan_r'), (S0('brule'), s_brule, 'pan_d'), (S0('temp'), s_temp, 'pan_u'),
+          (S0('oiseau'), s_oiseau, 'pan_l'), (S0('fige'), s_fige, 'pan_d'), (S0('statues'), s_statues, 'pan_r'), (S0('micro'), s_microbes, 'pan_d'),
+          (S0('flamants'), s_flamants, 'pan_u'), (S0('pred'), s_predateur, 'pan_l'), (STAMP, s_final, 'cut')]
 N.SCENES = SCENES; PO.SCENES = SCENES
-N.TW = 0.2; PO.TW = 0.2; TW = 0.2
+N.TW = TW; PO.TW = TW
 _ds = TA._ds; N.draw_scene = _ds
 
 
@@ -335,10 +363,11 @@ EVENTS = [(0.0, 'impact', 0.5), (0.0, 'hum', 0.4), (0.3, 'sparkle', 0.4)]
 for s0, _, kind in SCENES[1:]:
     if kind in N.DIRS: EVENTS.append((s0 - TW + 0.03, 'whoosh', 0.45))
 EVENTS += [(s, 'pop', 0.18) for w, s, e, k, b in WORDS if k and s > 2.5]
-EVENTS += [(2.75, 'click', 0.7), (3.4, 'pop', 0.6), (5.4, 'scrub', 0.7), (6.55, 'impact', 0.6), (6.6, 'boing', 0.6), (8.0, 'scrub', 0.4), (8.1, 'rise', 0.5), (12.4, 'sparkle', 0.6),
-           (13.2, 'sparkle', 0.6), (14.0, 'ding', 0.5), (15.95, 'click', 0.9), (16.15, 'click', 0.9), (21.1, 'pop', 0.6), (21.9, 'rise', 0.7)]
-EVENTS += [(22.2 + k * 0.18, 'flip', 0.3) for k in range(20)] + [(26.6, 'click', 0.5), (27.8, 'whoosh', 0.4)]
-EVENTS += [(STAMP, 'rise', 0.6), (STAMP + 0.05, 'sparkle', 0.6), (STAMP + 1.1, 'impact', 1.0), (STAMP + 1.15, 'ding', 0.7)]
+EVENTS += [(A['carte'] + 0.2, 'click', 0.7), (A['carte'] + 0.6, 'pop', 0.6), (A['brule'] + 0.5, 'scrub', 0.7), (BRULE, 'impact', 0.6), (BRULE + 0.05, 'boing', 0.6),
+           (A['temp'], 'scrub', 0.4), (A['temp'] + 0.1, 'rise', 0.5), (A['fige'] + 0.2, 'sparkle', 0.6), (A['fige'] + 1.0, 'sparkle', 0.6), (A['fige'] + 1.8, 'ding', 0.5),
+           (TAP, 'click', 0.9), (TAP + 0.2, 'click', 0.9), (POISON, 'pop', 0.6), (A['flamants'], 'rise', 0.7), (PRED, 'whoosh', 0.4)]
+EVENTS += [(A['flamants'] + 0.3 + k * 0.18, 'flip', 0.3) for k in range(20)]
+EVENTS += [(STAMP, 'rise', 0.6), (STAMP + 0.05, 'sparkle', 0.6), (STAMP + 1.1, 'impact', 1.0), (STAMP + 1.15, 'ding', 0.7), (STAMP + 2.0, 'pop', 0.9)]
 
 
 def frame(fi):
@@ -347,9 +376,9 @@ def frame(fi):
     cv.save(); cv.translate(PX, PY); cv.rotate(0.3 * math.sin(t * 0.35)); cv.scale(1.03, 1.03); cv.translate(-PX + 8 * math.sin(t * 0.4), -PY + 8 * math.cos(t * 0.33))
     PO.scene(cv, t); cv.restore()
     cv.drawRect(skia.Rect.MakeWH(W, H), P(shader=rad(W / 2, H / 2, 1250, [C('#000000', 0), C('#000000', 0), C('#000000', 50)], [0, 0.7, 1])))
-    if t < 2.55:
+    if t < A['carte'] - 0.05:
         big_title(cv, t, (('CE LAC TRANSFORME', CREAM, 110), ('LES ANIMAUX', GOLD, 150), ('EN STATUES', GOLD, 150)), y=330,
-                  a=1.0 if t < 2.3 else 1 - (t - 2.3) / 0.25)
+                  a=1.0 if t < A['carte'] - 0.3 else max(0.0, 1 - (t - A['carte'] + 0.3) / 0.25))
     if t < STAMP: N.draw_text(cv, t)
     return surf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).tobytes()
 
