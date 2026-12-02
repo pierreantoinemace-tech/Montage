@@ -1,6 +1,6 @@
-[tense, energetic] Jour 1. L'apocalypse zombie commence. Et toi… t'es coincé dans le métro. Ligne 13. À l'heure de pointe.
-[casual] La rame s'arrête en plein tunnel. Les lumières clignotent. Avec toi, il reste… un contrôleur… et une mamie avec son caddie. Encore elle.
-[lively] Jour 3. La rame est devenue votre maison. Le contrôleur vérifie toujours les tickets. Même ceux des zombies. La mamie a installé un rideau de douche. Elle appelle ça « son studio ».
-[tense] Jour 7. Plus de batterie. Plus de lumière. Et au fond du tunnel… des phares. Un autre métro arrive.
-[whispering] Les portes s'ouvrent. Dedans, il fait tout noir. Une voix dit : « Montez… il reste de la place. »
-[teasing] Tu montes… ou pas ?
+[tense, energetic] Jour 8. T'as pas ouvert. Et le type derrière la porte… il est toujours là.
+[casual] Toute la nuit, il frappe. Puis il glisse un papier sous la porte : « J'ai des croissants. »
+[lively] Jour 9. La mamie veut ouvrir. Pour les croissants. Le vigile la bloque avec son balai. Elle le menace avec une baguette. Ambiance.
+[tense] Jour 10. Les coups s'arrêtent. Silence total. Le vigile allume la caméra de surveillance… Le type est assis par terre. Il mange les croissants. Tout seul.
+[whispering] Et derrière lui, sur le parking… les zombies arrivent. Il regarde la caméra. Et il lève le dernier croissant.
+[teasing] Tu sauves le mec… ou le croissant ?

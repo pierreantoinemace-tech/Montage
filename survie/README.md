@@ -1,6 +1,6 @@
 # SURVIE — compte 2 (histoires de survie zombie, « tu »)
 
-Série : P1 Carrefour · P2 métro parisien · P3 chez ta grand-mère · P4 McDo à 3 h · P5 ton lycée.
+Série : P1 Carrefour (porte de service) · P2 suite Carrefour (on n a pas ouvert) · ensuite métro, grand-mère, McDo 3 h, lycée.
 Tendance : New Engen « TikTok Trends: December 2026 » (#9 Zombie Outbreak Survival Stories) ; réf. US : @bigdavesurvives
 (illustrations BD chaudes, têtes rondes blanches, bandeau « PART 1 »).
 
