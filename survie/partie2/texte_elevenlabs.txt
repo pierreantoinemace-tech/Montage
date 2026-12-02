@@ -1,6 +1,6 @@
-[tense, energetic] Jour 8. T'as pas ouvert. Et le type derrière la porte… il est toujours là.
-[casual] Toute la nuit, il frappe. Puis il glisse un papier sous la porte : « J'ai des croissants. »
-[lively] Jour 9. La mamie veut ouvrir. Pour les croissants. Le vigile la bloque avec son balai. Elle le menace avec une baguette. Ambiance.
-[tense] Jour 10. Les coups s'arrêtent. Silence total. Le vigile allume la caméra de surveillance… Le type est assis par terre. Il mange les croissants. Tout seul.
-[whispering] Et derrière lui, sur le parking… les zombies arrivent. Il regarde la caméra. Et il lève le dernier croissant.
-[teasing] Tu sauves le mec… ou le croissant ?
+[tense, energetic] Jour 8. T'as pas ouvert. Mais la voix revient. Chaque nuit. À 3 h 12 pile.
+[casual] Toujours la même phrase. Même ton. Même pause. « Ouvrez… je suis pas mordu. » Comme un disque rayé.
+[lively] Jour 9. Le vigile enregistre la voix sur son talkie. La mamie l'écoute trois fois. Elle lâche son fromage. Elle devient toute blanche.
+[tense] Jour 10. Elle dit : « Cette voix… c'est Gérard. Mon mari. » Le vigile demande : « Et il est où, Gérard ? »
+[whispering] Elle répond : « Au cimetière. Depuis 2019. »
+[teasing] Tu ouvres à Gérard… ou pas ?
