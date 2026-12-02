@@ -1,7 +1,7 @@
 [intrigued, energetic] Le bouton sur ton front ce matin ? Personne ne l'a vu.
 [casual] Enfin… presque personne.
-[curious] Des chercheurs ont fait porter à des étudiants un t-shirt hyper gênant, avec la tête d'un chanteur ringard dessus. Puis ils les ont envoyés dans une salle pleine de monde.
-[lively] Les étudiants pensaient que la moitié de la salle l'avait remarqué. En vrai ? À peine un sur quatre.
-[thoughtful] Ton cerveau te met sous un projecteur qui n'existe pas. Tu crois que tout le monde te regarde… mais tout le monde est trop occupé à penser à son propre bouton.
-[warmly] Alors le truc que t'oses pas faire, parce que t'as peur du regard des autres… vas-y. Personne ne regarde.
-[teasing] Sauf moi. Mais moi, je dirai rien.
+[thoughtful] Tu crois que tout le monde te regarde. Ta tenue, ta voix, ce que t'as dit hier, la fois où t'as trébuché dans la rue…
+[lively] Mais la vérité, c'est que personne ne calcule. Chacun est bien trop occupé à se demander si on le regarde, lui.
+[warmly] Tu vis sous un projecteur qui n'existe pas. Alors éteins-le.
+[inspired] Ce truc que t'oses pas faire, parce que t'as peur de ce qu'on va penser… fais-le. Dans une semaine, tout le monde aura oublié. Et toi, tu l'auras fait.
+[teasing] Et moi ? J'ai tout vu. Mais je dirai rien.
