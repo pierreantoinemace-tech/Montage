@@ -13,7 +13,7 @@ LINE = '#2B2118'
 LW = 5
 ST = dict(wall='#E9D9B6', wall2='#D9C49C', floor='#CDBF9F', floor_line='#B3A482',
           zombie='#7C9A5B', zombie_dark='#4F6B39', glass='#9CC3D6', skin='#F6F2EA',
-          toi='#3D6FA8', vigile='#2C3446', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
+          toi='#3D6FA8', vigile='#2C3446', controleur='#2F6F7E', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
           accent='#E8452C', key='#FFD23F',
           products=['#C9553F', '#E0A243', '#5E8C61', '#4C7BAA', '#D9CBA0', '#9C5D8F'])
 
@@ -237,6 +237,10 @@ def zombie(c, cx, base, s, t, rnd, bang=0.0, mouth=0.4, walk=False):
 # ============================================================== personnages
 def face(c, cx, cy, r, emo, kind, blink=False, look=0.0, mouth=None):
     L = LINE
+    if kind == 'controleur':  # bouc + favoris
+        shape(c, poly([(cx - r * 0.2, cy + r * 0.74), (cx + r * 0.2, cy + r * 0.74), (cx, cy + r * 0.98)]), '#7A4E32', 3)
+        for side in (-1, 1):
+            shape(c, rrect(cx + side * r * 0.86 - r * 0.08, cy - r * 0.45, r * 0.16, r * 0.45, r * 0.06), '#7A4E32', 3)
     lx = look * r * 0.08
     for side in (-1, 1):
         ex = cx + side * r * 0.32
@@ -314,10 +318,10 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
     hcy = fy_body - h + r
     sh_y = hcy + r * 1.05
     hip_y = fy_body - h * 0.40
-    tw = h * (0.40 if kind == 'vigile' else 0.33)
+    tw = h * {'vigile': 0.40, 'controleur': 0.36}.get(kind, 0.33)
     cloth = ST[kind]
-    legc = {'toi': '#3B3F52', 'vigile': '#1F2433', 'mamie': '#E9D6C3'}[kind]
-    shoe = {'toi': '#EDEDED', 'vigile': '#151515', 'mamie': '#6B3F2A'}[kind]
+    legc = {'toi': '#3B3F52', 'vigile': '#1F2433', 'mamie': '#E9D6C3', 'controleur': '#23313A'}[kind]
+    shoe = {'toi': '#EDEDED', 'vigile': '#151515', 'mamie': '#6B3F2A', 'controleur': '#151515'}[kind]
     if blink is None:
         blink = (t % 3.1) < 0.12
     for side in (-1, 1):
@@ -364,6 +368,11 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
         if kind == 'vigile':
             shape(c, rrect(x + tw * 0.1, sh_y + h * 0.06, tw * 0.3, h * 0.05, 4), '#F2C14E', 3)
             text(c, 'SÉCURITÉ', x, sh_y + h * 0.2, h * 0.045, '#FFFFFF')
+        if kind == 'controleur':
+            c.drawLine(x - tw * 0.25, sh_y + 4, x, sh_y + h * 0.16, P('#E8452C', 'stroke', 7))
+            c.drawLine(x + tw * 0.25, sh_y + 4, x, sh_y + h * 0.16, P('#E8452C', 'stroke', 7))
+            shape(c, rrect(x - tw * 0.11, sh_y + h * 0.15, tw * 0.22, h * 0.07, 5), '#FFFFFF', 3)
+            text(c, 'CONTRÔLE', x, sh_y + h * 0.3, h * 0.042, '#FFFFFF')
         if kind == 'toi':
             shape(c, oval(x, sh_y + 4, tw * 0.32, h * 0.03), cloth, 3)
             for side in (-1, 1):
@@ -371,6 +380,8 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
     else:
         if kind == 'vigile':
             text(c, 'SÉCURITÉ', x, sh_y + h * 0.16, h * 0.07, '#FFFFFF')
+        if kind == 'controleur':
+            text(c, 'CONTRÔLE', x, sh_y + h * 0.16, h * 0.065, '#FFFFFF')
         if kind == 'toi':  # capuche
             shape(c, oval(x, sh_y + h * 0.04, tw * 0.33, h * 0.07), cloth, 4)
     c.save(); c.clipPath(tor, doAntiAlias=True)
@@ -393,17 +404,26 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
         hair.quadTo(x, hcy - r * 0.6, x - r * 0.7, hcy - r * 0.35)
         hair.close()
         shape(c, hair, '#D8D8D8')
-    if kind == 'vigile':
+    if kind in ('vigile', 'controleur'):
+        capc = ST['vigile'] if kind == 'vigile' else '#1E4F5A'
         if back:
-            shape(c, rrect(x - r * 0.95, hcy - r * 1.12, r * 1.9, r * 0.6, r * 0.25), ST['vigile'])
+            shape(c, rrect(x - r * 0.95, hcy - r * 1.12, r * 1.9, r * 0.6, r * 0.25), capc)
         else:
-            shape(c, rrect(x - r * 0.95, hcy - r * 1.12, r * 1.9, r * 0.55, r * 0.25), ST['vigile'])
-            shape(c, rrect(x - r * 1.25, hcy - r * 0.66, r * 1.4, r * 0.18, 6), ST['vigile'], 3)
+            shape(c, rrect(x - r * 0.95, hcy - r * 1.12, r * 1.9, r * 0.55, r * 0.25), capc)
+            shape(c, rrect(x - r * 1.25, hcy - r * 0.66, r * 1.4, r * 0.18, 6), capc, 3)
+            if kind == 'controleur':
+                c.drawRect(skia.Rect.MakeLTRB(x - r * 0.95, hcy - r * 0.86, x + r * 0.95, hcy - r * 0.76), P('#E8452C'))
     if not back:
         face(c, x, hcy + r * 0.12, r, emo, kind, blink, look, mouth)
     if prop == 'lampe':
         hx, hy = hands[-1]
         shape(c, rrect(hx - 70, hy - 18, 70, 36, 8), '#333333', 4)
+    if prop == 'ticket':
+        hx, hy = hands[1]
+        c.save(); c.rotate(-15, hx, hy)
+        shape(c, rrect(hx - 8, hy - h * 0.09, h * 0.13, h * 0.06, 4), '#F3E6A6', 3)
+        c.drawRect(skia.Rect.MakeXYWH(hx - 8, hy - h * 0.055, h * 0.13, h * 0.012), P('#7A5A30'))
+        c.restore()
     if prop == 'baguette':
         hx, hy = hands[1]
         c.save(); c.rotate(-20, hx, hy)
@@ -475,3 +495,110 @@ def bubble(c, x, y, w, h, tail, prog, fill='#FFFFFF'):
     p = skia.Op(p, t, skia.PathOp.kUnion_PathOp)
     shape(c, p, fill, 7)
     c.restore()
+
+
+# ============================================================== décor métro (Partie 2)
+METRO = dict(wall='#E3E7EA', ceil='#C9D2DA', seat='#2E5FA6', seat2='#244C86', floor='#7D8590',
+             tunnel='#14161C', line13='#6EC4E8', pole='#C9CED4')
+
+
+def metro_bg(c, t=0.0, light=1.0, zombies=True, bang=0.0, seed=1, curtain=0.0):
+    """intérieur de rame vu de face : plan de ligne, fenêtres sur le tunnel, banquettes, barres"""
+    M = METRO
+    rnd = random.Random(seed)
+    c.drawRect(skia.Rect.MakeLTRB(-200, -200, W + 200, H + 400), P(M['wall']))
+    c.drawRect(skia.Rect.MakeLTRB(-200, -200, W + 200, 430), P(M['ceil']))
+    shape(c, rrect(60, 300, 960, 34, 17), '#FFFDF2' if light > 0.5 else '#8C8576', 4)
+    if light > 0.5:
+        c.drawRect(skia.Rect.MakeXYWH(40, 334, 1000, 40), P('#FFFDF2', a=45))
+    c.drawLine(-200, 430, W + 200, 430, P(LINE, 'stroke', LW))
+    # plan de ligne
+    shape(c, rrect(30, 450, 1020, 80, 10), '#FFFFFF', 4)
+    c.drawLine(190, 490, 1010, 490, P(M['line13'], 'stroke', 14))
+    for k in range(9):
+        xx = 210 + k * 98
+        c.drawCircle(xx, 490, 13, P('#FFFFFF')); c.drawCircle(xx, 490, 13, P(LINE, 'stroke', 4))
+    shape(c, oval(110, 490, 32, 32), M['line13'], 4)
+    text(c, '13', 110, 507, 46, '#FFFFFF', LINE, 6)
+    # fenêtres
+    for k in range(3):
+        x0 = 60 + k * 330
+        r = skia.Rect.MakeXYWH(x0, 580, 300, 380)
+        win = skia.Path(); win.addRRect(skia.RRect.MakeRectXY(r, 40, 40))
+        c.drawPath(win, P(M['tunnel']))
+        c.save(); c.clipPath(win, doAntiAlias=True)
+        for j in range(3):  # câbles du tunnel
+            y = 640 + j * 26 + math.sin(k + j) * 6
+            c.drawLine(x0 - 20, y, x0 + 320, y + 8, P('#3A3D46', 'stroke', 6))
+        if zombies:
+            zombie(c, x0 + 150, 1010, 1.5, t + k * 0.9, rnd, bang=bang, mouth=0.8)
+        c.drawRect(r, P('#9CC3D6', a=40))
+        c.drawPath(poly([(x0 + 40, 960), (x0 + 100, 960), (x0 + 260, 580), (x0 + 200, 580)]), P('#FFFFFF', a=30))
+        c.restore()
+        shape(c, win, None, 8, '#9AA3AD')
+        shape(c, win, None, 3)
+    # banquettes
+    for (x0, x1) in ((30, 520), (560, 1050)):
+        shape(c, rrect(x0, 1000, x1 - x0, 230, 30), M['seat'])
+        for i in range(int((x1 - x0) / 34)):
+            for j in range(6):
+                if (i + j) % 3 == 0:
+                    c.drawCircle(x0 + 20 + i * 34 + (j % 2) * 17, 1030 + j * 34, 5, P(['#F2C14E', '#E8452C', '#6EC4E8'][(i + j) % 3]))
+        shape(c, rrect(x0 - 10, 1200, x1 - x0 + 20, 80, 24), M['seat2'])
+    c.drawRect(skia.Rect.MakeLTRB(-200, 1290, W + 200, H + 400), P(M['floor']))
+    for k in range(220):
+        c.drawCircle(rnd.uniform(-100, W + 100), rnd.uniform(1300, H + 300), rnd.uniform(2, 4), P('#6A717C'))
+    c.drawLine(-200, 1290, W + 200, 1290, P(LINE, 'stroke', LW))
+    # rideau de douche de la mamie (Jour 3)
+    if curtain > 0:
+        x0, x1 = 600, 600 + 460 * curtain
+        c.drawLine(560, 560, 1060, 560, P(LINE, 'stroke', 8))
+        cur = skia.Path(); cur.moveTo(x0, 560)
+        n = 8
+        for i in range(n + 1):
+            xx = lerp(x0, x1, i / n)
+            cur.lineTo(xx, 560 if i % 2 == 0 else 575)
+        cur.lineTo(x1, 1290); cur.lineTo(x0, 1290); cur.close()
+        shape(c, cur, '#F7C6D9')
+        for i in range(1, n):
+            xx = lerp(x0, x1, i / n)
+            c.drawLine(xx, 580, xx, 1280, P('#E59DBB', 'stroke', 4))
+        for i in range(n):  # petits canards
+            xx = lerp(x0, x1, (i + 0.5) / n)
+            c.drawCircle(xx, 800 + (i % 3) * 160, 14, P('#FFD23F'))
+
+
+def poles(c, xs=(150, 930)):
+    for x in xs:
+        c.drawLine(x, -100, x, H + 300, P(LINE, 'stroke', 22))
+        c.drawLine(x, -100, x, H + 300, P(METRO['pole'], 'stroke', 13))
+        c.drawLine(x - 3, -100, x - 3, H + 300, P('#FFFFFF', 'stroke', 3, a=180))
+
+
+def tunnel(c, t=0.0, headlights=0.0, dark=0.0):
+    """tunnel vu depuis la cabine : voûte, rails qui fuient, phares au loin"""
+    c.drawRect(skia.Rect.MakeLTRB(-200, -200, W + 200, H + 400), P('#0E1016'))
+    cx, cy = 540, 980
+    for k in range(9, 0, -1):  # anneaux de voûte
+        s = 0.12 + k * 0.11
+        arch = skia.Path()
+        arch.addArc(skia.Rect.MakeLTRB(cx - 620 * s, cy - 700 * s, cx + 620 * s, cy + 700 * s), 180, 180)
+        arch.lineTo(cx + 620 * s, cy + 620 * s); arch.lineTo(cx - 620 * s, cy + 620 * s); arch.close()
+        g = int(22 + k * 5)
+        c.drawPath(arch, P(skia.Color(g, g + 2, g + 8)))
+        c.drawPath(arch, P('#000000', 'stroke', 4, a=120))
+    for side in (-1, 1):  # rails
+        c.drawLine(cx + side * 40, cy + 60, cx + side * 380, H + 200, P('#8C9099', 'stroke', 14))
+    for k in range(10):
+        y = cy + 70 + (k ** 1.8) * 9
+        hw = 50 + (y - cy) * 0.5
+        c.drawLine(cx - hw, y, cx + hw, y, P('#3A2E24', 'stroke', 6 + k))
+    if headlights > 0:
+        sp = 30 + 50 * headlights
+        for side in (-1, 1):
+            hx = cx + side * (24 + 30 * headlights)
+            gl = skia.Paint(AntiAlias=True)
+            gl.setShader(skia.GradientShader.MakeRadial((hx, cy + 20), sp * 4,
+                         [skia.Color(255, 246, 200, 230), skia.Color(255, 246, 200, 0)]))
+            c.drawCircle(hx, cy + 20, sp * 4, gl)
+            c.drawCircle(hx, cy + 20, sp * 0.45, P('#FFFFFF'))
