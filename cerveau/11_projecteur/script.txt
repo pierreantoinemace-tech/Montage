@@ -1,7 +1,7 @@
-[intrigued, energetic] Le bouton sur ton front ce matin ? Personne ne l'a vu.
-[casual] Enfin… presque personne.
-[thoughtful] Tu crois que tout le monde te regarde. Ta tenue, ta voix, ce que t'as dit hier, la fois où t'as trébuché dans la rue…
-[lively] Mais la vérité, c'est que personne ne calcule. Chacun est bien trop occupé à se demander si on le regarde, lui.
+[intrigued, energetic] Personne ne pense à toi autant que tu crois. Et c'est la meilleure nouvelle de ta vie.
+[casual] Le bouton sur ton front ce matin ? Personne ne l'a vu. Enfin… presque personne.
+[thoughtful] Aller à la salle tout seul. Poster ta première vidéo. Danser en soirée. Lever la main en cours. Tu crois que tout le monde va te juger…
+[lively] Mais en vrai, chacun est bien trop occupé à se demander si on le juge, lui.
 [warmly] Tu vis sous un projecteur qui n'existe pas. Alors éteins-le.
-[inspired] Ce truc que t'oses pas faire, parce que t'as peur de ce qu'on va penser… fais-le. Dans une semaine, tout le monde aura oublié. Et toi, tu l'auras fait.
+[inspired] Ce truc que t'oses pas faire… fais-le. Dans une semaine, tout le monde aura oublié. Mais toi… tu l'auras fait.
 [teasing] Et moi ? J'ai tout vu. Mais je dirai rien.
