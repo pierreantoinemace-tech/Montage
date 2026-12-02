@@ -1,5 +1,7 @@
 [tense, energetic] Jour 8. 3 h 12. Toc. Toc. Toc. Chaque nuit, la même voix : « Ouvrez… je suis pas mordu. »
-[lively] Jour 9. La mamie écoute. Elle lâche son fromage. « C'est Gérard. Mon mari. » Le vigile : « Il est où, Gérard ? » « Au cimetière. Depuis 2019. »
+[lively] Jour 9. La mamie écoute. Elle lâche son fromage. « C'est Gérard. Mon mari. »
+[casual] Gros silence. Le vigile finit par demander : « Et… il est où, Gérard ? » La mamie baisse les yeux.
+[sad] « Au cimetière. Depuis 2019. »
 [tense] Jour 10. 3 h 12. Personne ne frappe. Mais la voix revient… de l'intérieur.
 [whispering] Du rayon fromage. « Ginette… c'est moi. »
 [teasing] Tu vas voir… ou tu envoies la mamie devant ?
