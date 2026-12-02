@@ -145,31 +145,50 @@ def s_carte(cv, t, lt):
 
 
 def s_brule(cv, t, lt):
-    """« si salée et si alcaline qu'elle brûle la peau » : gros plan de l'eau qui bouillonne, panneau danger."""
-    cv.drawRect(BIG, P(shader=N.lin(0, 0, 0, H, [C(c) for c in RED[::-1]])))
-    rnd = random.Random(5)
-    for k in range(26):                                          # bulles
-        x = rnd.uniform(40, W - 40); u = (t * rnd.uniform(0.3, 0.7) + k / 26) % 1; y = 1900 - u * 1500
-        cv.drawCircle(x, y, rnd.uniform(10, 34) * (0.5 + u), P(SALT, int(180 * (1 - u)), stroke=5))
-    u = pop(lt, 0.3, 0.4)
-    if u > 0:
-        cv.save(); cv.translate(PX, 1250); cv.scale(u, u); cv.rotate(4 * math.sin(t * 3))
-        tri = skia.Path(); tri.moveTo(0, -260); tri.lineTo(260, 190); tri.lineTo(-260, 190); tri.close(); opath(cv, tri, '#FFD23A', 12)
-        label(cv, 0, 130, '!', 300, '#1A1426'); cv.restore()
-    actor(cv, t, 220, 1660, 120, 'shock', look=(0.8, -0.6), tilt=-10)
+    """« si salée et si alcaline qu'elle brûle la peau » : le perso trempe un bâton dans l'eau… qui grésille et fond ; il recule d'un bond."""
+    lake(cv, t, 1050)
+    sh = skia.Path(); sh.moveTo(-100, 1380); sh.cubicTo(250, 1340, 420, 1420, 520, 1520); sh.lineTo(520, 2200); sh.lineTo(-100, 2200); sh.close()
+    opath(cv, sh, '#E8DCC4', 8)
+    jump = ease_out(clamp((lt - 1.9) / 0.3)); hx = 330 - 110 * jump
+    actor(cv, t, hx, 1300 - 40 * math.sin(math.pi * jump), 150, 'shock' if lt > 1.9 else 'neutral', look=(1, 0.6) if lt < 1.9 else (0.8, 0.2),
+          arms='reach' if lt < 1.9 else 'open', pulse=clamp(1 - abs(lt - 2.0) / 0.25), tilt=-12 * jump)
+    if lt < 1.9:                                                 # le bâton, de la main jusque dans l'eau, qui fond par le bout
+        melt = clamp((lt - 0.7) / 1.2)
+        x0, y0 = hx + 1.75 * 150, 1300 + 0.45 * 150; x1, y1 = 720 - 60 * melt, 1560 - 40 * melt
+        cv.drawLine(x0, y0, x1, y1, P(OUT, 255, stroke=26)); cv.drawLine(x0, y0, x1, y1, P('#9A6A3A', 255, stroke=16))
+        if lt > 0.6:
+            for k in range(8):                                   # grésillement + fumée
+                u = (t * 1.6 + k / 8) % 1
+                cv.drawCircle(x1 + 30 * math.sin(k * 2.1 + t * 5), y1 - u * 260, 12 + 30 * u, P('#FFFFFF', int(150 * (1 - u))))
+            for k in range(6): circle(cv, x1 + 50 * math.cos(k + t * 9), y1 + 20 * math.sin(k * 1.7 + t * 9), 10, SALT, 220)
+    else:
+        cv.save(); cv.translate(700, 1620); cv.rotate(70); cv.drawLine(-60, 0, 60, 0, P(OUT, 255, stroke=26)); cv.drawLine(-60, 0, 60, 0, P('#9A6A3A', 255, stroke=16)); cv.restore()
+        label(cv, hx + 180, 1050, 'AÏE !', 90, '#FFD23A')
 
 
 def s_temp(cv, t, lt):
-    """« jusqu'à 60 degrés » : thermomètre qui grimpe, soleil écrasant."""
-    lake(cv, t, 1500)
-    striped_sun(cv, 820, 420, 170 + 10 * math.sin(t * 4), t, ['#FFB03A', '#FFC85A', '#FFDC80', '#FFEEB0'])
-    x, y0, y1 = 300, 1650, 650
-    opath(cv, rect(x - 50, y1 - 30, 100, y0 - y1 + 60, 50), '#F4EEE2', 9)
-    lvl = ease_out(clamp(lt / 1.2)); top = y0 - (y0 - y1) * 0.9 * lvl
-    cv.drawRoundRect(skia.Rect.MakeLTRB(x - 26, top, x + 26, y0), 26, 26, P('#E8304A'))
-    opath(cv, skia.Path().addCircle(x, y0 + 40, 85), '#E8304A', 9)
-    label(cv, x + 330, 1350, f'{int(60 * lvl)} °C', 150, CREAM)
-    actor(cv, t, 820, 1660, 120, 'cringe', look=(-0.6, -0.8))
+    """« jusqu'à soixante degrés » : un œuf cuit tout seul sur une pierre au bord du lac ; le perso dégouline de sueur et s'évente."""
+    lake(cv, t, 1200)
+    striped_sun(cv, 820, 380, 180 + 10 * math.sin(t * 4), t, ['#FFB03A', '#FFC85A', '#FFDC80', '#FFEEB0'])
+    for k in range(7):                                           # air qui ondule de chaleur
+        y = 700 + k * 90; p = skia.Path(); p.moveTo(-50, y)
+        for x in range(-50, W + 60, 30): p.lineTo(x, y + 12 * math.sin(x * 0.02 + t * 6 + k))
+        cv.drawPath(p, P('#FFFFFF', 50, stroke=6))
+    sh = skia.Path(); sh.moveTo(-100, 1480); sh.cubicTo(300, 1430, 700, 1500, 1200, 1460); sh.lineTo(1200, 2200); sh.lineTo(-100, 2200); sh.close()
+    opath(cv, sh, '#E8DCC4', 8)
+    opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(600, 1560, 1000, 1720)), '#8A7A6A', 8)            # pierre brûlante
+    cook = ease(clamp(lt / 1.4))
+    eg = skia.Path()
+    for k in range(9):
+        g = k * 2 * math.pi / 9; r = 120 + 25 * math.sin(k * 2.7)
+        (eg.moveTo if k == 0 else eg.lineTo)(800 + math.cos(g) * r * (0.6 + 0.4 * cook), 1610 + math.sin(g) * r * 0.45 * (0.6 + 0.4 * cook))
+    eg.close(); opath(cv, eg, mix('#F8F0E0', '#FFFFFF', cook), 5); opath(cv, skia.Path().addCircle(800, 1600, 42), '#FFB020', 5)
+    for k in range(6):
+        u = (t * 1.3 + k / 6) % 1; cv.drawCircle(720 + k * 35, 1560 - u * 220, 10 + 20 * u, P('#FFFFFF', int(140 * (1 - u))))
+    label(cv, 800, 1420, f'{int(25 + 35 * cook)} °C', 130, '#FFD23A')
+    actor(cv, t, 300, 1330, 150, 'cringe', look=(1, 0.5), arms='wave')
+    for k in range(3):                                           # gouttes de sueur
+        u = (t * 1.2 + k / 3) % 1; circle(cv, 200 + k * 90, 1100 + u * 250, 14, '#9FE0FF', int(255 * (1 - u)))
 
 
 def s_oiseau(cv, t, lt):
@@ -194,13 +213,17 @@ def s_fige(cv, t, lt):
 
 
 def s_statues(cv, t, lt):
-    """« Comme des statues de pierre » : une rangée de statues sur la rive, le perso aux trois yeux les regarde, bouche bée."""
+    """« Comme des statues de pierre » : le perso marche entre les statues… et en tapote une : TOC."""
     lake(cv, t, 1050)
     shore = skia.Path(); shore.moveTo(-100, 1500); shore.cubicTo(300, 1450, 700, 1520, 1200, 1470); shore.lineTo(1200, 2200); shore.lineTo(-100, 2200); shore.close()
     opath(cv, shore, '#E8DCC4', 8)
-    for k, (x, sc_) in enumerate(((180, 120), (420, 150), (680, 130), (900, 110))):
+    for k, (x, sc_) in enumerate(((150, 130), (430, 160), (900, 120))):
         flamingo(cv, x, 1480, sc_, t, stone=True, flip=-1 if k % 2 else 1)
-    actor(cv, t, PX, 1700, 140, 'shock', look=(0, -0.6))
+    x = 560 + 140 * ease_out(clamp(lt / 0.7))
+    tap = lt > 0.8
+    actor(cv, t, x, 1240, 150, 'shock' if tap else 'neutral', look=(1, 0) if tap else (0.6, 0.2), arms='reach' if tap else None, pulse=clamp(1 - abs(lt - 0.9) / 0.2))
+    if tap:
+        u = pop(lt, 0.85, 0.25); cv.save(); cv.translate(820, 1000); cv.scale(u, u); cv.rotate(-10); label(cv, 0, 0, 'TOC TOC', 80, '#FFD23A'); cv.restore()
 
 
 def s_microbes(cv, t, lt):
@@ -243,7 +266,7 @@ def s_flamants(cv, t, lt):
             u = pop(lt, 2.0 + k * 0.15, 0.3); cv.save(); cv.translate(x, y - 40); cv.scale(u, u)
             opath(cv, skia.Path().addCircle(0, 0, 34), '#D8D4CC', 4); circle(cv, 12, -6, 5, OUT); cv.restore()
     for k in range(3): flamingo(cv, 200 + k * 330, 1820, 130, t, flip=-1 if k % 2 else 1)
-    if lt < 5: actor(cv, t, 540, 1700, 120, 'happy', look=(0.2, -1.0))
+    if lt < 5: actor(cv, t, 540, 1650, 130, 'shock' if lt < 1.5 else 'happy', look=(0.2, -1.0), arms='open', tilt=4 * math.sin(t * 2))
 
 
 def s_predateur(cv, t, lt):
@@ -267,6 +290,7 @@ def s_predateur(cv, t, lt):
     if back_ > 0.2: label(cv, 0, -230, '!', 120, '#E8304A')
     cv.restore()
     for k in range(4): flamingo(cv, 620 + k * 120, 1380 + 30 * (k % 2), 90, t, flip=-1)
+    actor(cv, t, 800, 1640, 120, 'smug', look=(-1, 0), arms='wave' if lt > 1.3 else None)
 
 
 from PIL import Image as _Img
@@ -311,8 +335,8 @@ EVENTS = [(0.0, 'impact', 0.5), (0.0, 'hum', 0.4), (0.3, 'sparkle', 0.4)]
 for s0, _, kind in SCENES[1:]:
     if kind in N.DIRS: EVENTS.append((s0 - TW + 0.03, 'whoosh', 0.45))
 EVENTS += [(s, 'pop', 0.18) for w, s, e, k, b in WORDS if k and s > 2.5]
-EVENTS += [(2.75, 'click', 0.7), (3.4, 'pop', 0.6), (4.95, 'scrub', 0.5), (5.0, 'pop', 0.8), (8.0, 'rise', 0.6), (12.4, 'sparkle', 0.6),
-           (13.2, 'sparkle', 0.6), (14.0, 'ding', 0.5), (15.3, 'powerdown', 0.4), (21.1, 'pop', 0.6), (21.9, 'rise', 0.7)]
+EVENTS += [(2.75, 'click', 0.7), (3.4, 'pop', 0.6), (5.4, 'scrub', 0.7), (6.55, 'impact', 0.6), (6.6, 'boing', 0.6), (8.0, 'scrub', 0.4), (8.1, 'rise', 0.5), (12.4, 'sparkle', 0.6),
+           (13.2, 'sparkle', 0.6), (14.0, 'ding', 0.5), (15.95, 'click', 0.9), (16.15, 'click', 0.9), (21.1, 'pop', 0.6), (21.9, 'rise', 0.7)]
 EVENTS += [(22.2 + k * 0.18, 'flip', 0.3) for k in range(20)] + [(26.6, 'click', 0.5), (27.8, 'whoosh', 0.4)]
 EVENTS += [(STAMP, 'rise', 0.6), (STAMP + 0.05, 'sparkle', 0.6), (STAMP + 1.1, 'impact', 1.0), (STAMP + 1.15, 'ding', 0.7)]
 
