@@ -1,10 +1,17 @@
-TOI VS TON CERVEAU — « Le mot sur le bout de la langue »   (écran : SUR LE BOUT DE LA LANGUE)
-TOI: [frustrated] C'est quoi déjà le nom de l'acteur… dans le film avec le bateau qui coule ?
-CERVEAU: [confident] Ça commence par un L ! Il y a quatre syllabes !
-TOI: [desperate] Et donc c'est qui ?!
-CERVEAU: [casual] Aucune idée.
-(deux heures plus tard, sous la douche)
-CERVEAU: [shouting, triumphant] LEONARDO DICAPRIO !
-TOI: [deadpan] …Merci.
-(texte à l'écran) Ton cerveau retrouve des morceaux du mot… mais pas le mot entier. Et il revient souvent quand tu arrêtes de chercher.
-(texte à l'écran) ÇA T'ARRIVE AUSSI ?
+TOI VS TON CERVEAU #2 — « Le mot sur le bout de la langue » (~25 s)   (écran : SUR LE BOUT DE LA LANGUE)
+Ordre : T1 C1 T2 C2 T3 C3 [2 HEURES PLUS TARD, SOUS LA DOUCHE] C4 T4
+
+=== VOIX TOI (Max) ===
+T1 [frustrated] C'est quoi déjà le nom de l'acteur… dans le film avec le bateau qui coule ?
+T2 [hopeful] Ouiii… et ?
+T3 [impatient] Et donc c'est qui ?!
+T4 [deadpan] …Merci.
+
+=== VOIX CERVEAU (Troy) ===
+C1 [excited] Attends, je l'ai ! Ça commence par un L !
+C2 [proud] Il a quatre syllabes !
+C3 [casual] Aucune idée. Je te le dirai… plus tard.
+C4 [shouting, triumphant] LÉONARDO DICAPRIO !
+
+(texte à l'écran) Ton cerveau retrouve des morceaux du mot… la première lettre, les syllabes… mais pas le mot entier. Et souvent, il revient quand tu arrêtes de chercher.
+(texte à l'écran) TON DERNIER MOT SUR LE BOUT DE LA LANGUE ?
