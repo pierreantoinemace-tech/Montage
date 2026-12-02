@@ -1,0 +1,328 @@
+"""ÇA EXISTE VRAIMENT #1 — le lac Natron. Palette vive (rouge, blanc de sel, turquoise, rose) pour la 1re image ; tampon final « ÇA EXISTE VRAIMENT »."""
+import math, os, random, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+for d in ('../../cerveau/01_nez', '../../cerveau/02_tache_aveugle', '../../cerveau/03_passe', '../../cerveau/04_porte', '../../cerveau'):
+    sys.path.insert(0, os.path.join(HERE, d))
+import nez as N
+import tache as TA
+import porte as PO
+from nez import (W, H, SC, OW_, OH_, PX, PY, HERO, FONT, clamp, back, hero, banded_sky, hill, striped_sun, dots, BIG,
+                 opath, rect, pop, CREAM, GOLD, sym, OUT, P, C, mix, rad, circle, ease, ease_out, skia, X)
+from porte import label
+from acteur import actor
+import numpy as np, subprocess
+from multiprocessing import Pool
+
+WORK = os.path.join(HERE, '..', '..', 'cerveau', 'work', 'e1')
+N.WORK = WORK; N.DUR = DUR = 31.6; FPS = 30
+N.KEYS = {'LAC', 'STATUES', 'NATRON', 'TANZANIE', 'SALÉE', 'ALCALINE', 'BRÛLE', 'SOIXANTE', 'DEGRÉS', 'POURRISSENT', 'SEL', 'FIGE',
+          'TOUJOURS', 'PIERRE', 'ROUGE', 'MILLIARDS', 'POISON', 'FOU', 'MILLIONS', 'FLAMANTS', 'ROSES', 'PETITS', 'PRÉDATEUR'}
+FIX = {'STATUT': 'STATUES', 'FIGENT': 'FIGE', '60': 'SOIXANTE', 'LEUR': 'LEURS', 'PETIT': 'PETITS', 'MICRO-ORGANISMES': 'MICRO-ORGANISMES'}
+WORDS = []
+for w in N.load_words():
+    if w[1] > 29.6: continue                                     # hallucination de fin de transcription
+    if w[0] == 'EN' and WORDS and WORDS[-1][0] == 'FLAMMES': continue
+    if w[0] == 'ROSE' and WORDS and WORDS[-1][0] == 'FLAMMES':
+        WORDS[-1][0] = 'FLAMANTS'; w[0] = 'ROSES'
+    w[0] = FIX.get(w[0], w[0]); w[3] = w[0] in N.KEYS; WORDS.append(w)
+N.WORDS = WORDS
+X.WORDS = [(w, s, k) for w, s, e, k, b in WORDS]
+N.CHUNKS = [c for c in N.make_chunks() if 2.5 <= c[0] < 29.3]
+STAMP = 29.35
+
+RED = ['#7A1A1E', '#A4262A', '#C83A30', '#DE5A36', '#EC7E44', '#F4A256']
+SKY = ['#1E7A8C', '#2A92A0', '#46AAB0', '#6CC0BC', '#9AD4C4', '#C8E4CC']
+SALT = '#F4F0E6'; PINKF = '#F27A9A'
+
+
+def wt(word, after=0.0):
+    for w in WORDS:
+        if w[0] == word and w[1] >= after: return w[1]
+    return after
+
+
+# ---------------- éléments ----------------
+def lake(cv, t, y0=1150, cols=RED):
+    banded_sky(cv, SKY, -600, y0 + 20, t)
+    hill(cv, y0 - 30, 40, 0.004, 0.5, '#6A5A7A', '#76668A', t, n=3)        # montagnes au loin
+    cv.drawRect(skia.Rect.MakeLTRB(-600, y0, W + 600, H + 600), P(shader=N.lin(0, y0, 0, H, [C(c) for c in cols])))
+    for k in range(14):                                          # reflets / croûte de sel
+        y = y0 + 40 + k * 60 + 10 * math.sin(t + k)
+        x0 = (k * 173 + t * 20) % (W + 400) - 200
+        cv.drawLine(x0, y, x0 + 140 + 60 * (k % 3), y, P(SALT, 90, stroke=6))
+    for k in range(10):                                          # vapeur
+        u = (t * 0.15 + k / 10) % 1; x = (k * 137) % W
+        cv.drawOval(skia.Rect.MakeLTRB(x - 60, y0 - 40 - u * 300, x + 60, y0 + 20 - u * 300), P('#FFFFFF', int(60 * (1 - u))))
+
+
+def flamingo(cv, x, y, s, t, col=PINKF, stone=False, fly=False, ph=0.0, flip=1):
+    """Flamant rose (debout ou en vol). stone=True : statue de sel."""
+    cv.save(); cv.translate(x, y); cv.scale(flip, 1)
+    body = col if not stone else '#E8E2D6'; dark = mix(body, '#000000', 0.25)
+    if fly:
+        flap = math.sin(t * 9 + ph)
+        for side in (-1, 1):
+            wg = skia.Path(); wg.moveTo(-0.1 * s, 0); wg.quadTo(0.1 * s, -0.9 * s * flap * side, 0.5 * s, -1.0 * s * flap * side); wg.lineTo(0.3 * s, 0.05 * s); wg.close()
+            opath(cv, wg, dark if side < 0 else body, 4)
+        opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(-0.45 * s, -0.15 * s, 0.45 * s, 0.15 * s)), body, 5)
+        cv.drawLine(0.4 * s, 0, 1.2 * s, -0.05 * s, P(OUT, 255, stroke=0.1 * s + 6)); cv.drawLine(0.4 * s, 0, 1.2 * s, -0.05 * s, P(body, 255, stroke=0.1 * s))
+        opath(cv, skia.Path().addCircle(1.25 * s, -0.05 * s, 0.1 * s), body, 4)
+        cv.drawLine(1.32 * s, -0.03 * s, 1.5 * s, 0.05 * s, P(OUT, 255, stroke=0.06 * s))
+        cv.drawLine(-0.4 * s, 0, -1.3 * s, 0.05 * s, P(OUT, 255, stroke=0.04 * s))
+    else:
+        for lx in (-0.05, 0.08): cv.drawLine(lx * s, 0.2 * s, lx * s + 0.05 * s * (lx > 0), 1.6 * s, P(OUT, 255, stroke=0.05 * s))
+        opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(-0.5 * s, -0.2 * s, 0.4 * s, 0.3 * s)), body, 5)
+        nk = skia.Path(); nk.moveTo(0.3 * s, 0); nk.cubicTo(0.7 * s, -0.4 * s, 0.1 * s, -0.8 * s, 0.45 * s, -1.25 * s)
+        cv.drawPath(nk, P(OUT, 255, stroke=0.11 * s + 7)); cv.drawPath(nk, P(body, 255, stroke=0.11 * s))
+        opath(cv, skia.Path().addCircle(0.48 * s, -1.3 * s, 0.12 * s), body, 4)
+        bk = skia.Path(); bk.moveTo(0.55 * s, -1.35 * s); bk.quadTo(0.8 * s, -1.3 * s, 0.75 * s, -1.1 * s); bk.lineTo(0.58 * s, -1.22 * s); bk.close()
+        opath(cv, bk, OUT if not stone else '#BEB6A8', 3)
+        if not stone: circle(cv, 0.5 * s, -1.33 * s, 0.025 * s, OUT)
+        if stone:                                                # fissures + cristaux de sel
+            for k in range(6): cv.drawLine(-0.4 * s + k * 0.13 * s, -0.1 * s, -0.35 * s + k * 0.13 * s, 0.2 * s, P('#B8B0A0', 255, stroke=3))
+    cv.restore()
+
+
+def crystals(cv, x, y, r, t, n=14, grow=1.0, seed=3):
+    rnd = random.Random(seed)
+    for k in range(n):
+        g = rnd.uniform(0, 6.28); d = rnd.uniform(0, r); h = rnd.uniform(20, 60) * grow
+        cx, cy = x + math.cos(g) * d, y + math.sin(g) * d * 0.5
+        p = skia.Path(); p.moveTo(cx, cy - h); p.lineTo(cx + h * 0.3, cy); p.lineTo(cx, cy + h * 0.2); p.lineTo(cx - h * 0.3, cy); p.close()
+        opath(cv, p, SALT, 3)
+
+
+def big_title(cv, t, lines, y=330, a=1.0):
+    s = 1 + 0.03 * math.sin(t * 5)
+    cv.save(); cv.translate(W / 2, y); cv.scale(s, s)
+    for i, (txt, col, size) in enumerate(lines):
+        f = skia.Font(FONT, size); tw = f.measureText(txt)
+        if tw > 980: f.setSize(size * 980 / tw); tw = 980
+        yy = i * f.getSize() * 1.05
+        o = P(OUT, int(255 * a), stroke=f.getSize() * 0.17); o.setStrokeJoin(skia.Paint.kRound_Join)
+        cv.drawString(txt, -tw / 2 + 4, yy + 8, f, o); cv.drawString(txt, -tw / 2, yy, f, o); cv.drawString(txt, -tw / 2, yy, f, P(col, int(255 * a)))
+    cv.restore()
+
+
+# ---------------- scènes ----------------
+def s_hook(cv, t, lt):
+    """Frame 0 : lac rouge vif, statue de flamant blanche au premier plan."""
+    lake(cv, t)
+    z = 1.0 + 0.12 * ease(clamp(lt / 2.7))
+    cv.save(); cv.translate(PX, 1500); cv.scale(z, z); cv.translate(-PX, -1500)
+    crystals(cv, 560, 1620, 300, t, 20, 1.0)
+    flamingo(cv, 520, 1560, 260, t, stone=True)
+    cv.restore()
+
+
+def s_carte(cv, t, lt):
+    """« C'est le lac Natron, en Tanzanie » : un globe, l'Afrique, une épingle qui tombe."""
+    cv.drawRect(BIG, P('#0E2A3A')); dots(cv, 7, 140, (-100, -100, W + 100, H), '#BFE6FF')
+    cx, cy, r = PX, 1150, 420
+    opath(cv, skia.Path().addCircle(cx, cy, r), '#2A7AAA', 10)
+    cv.save(); cv.clipPath(skia.Path().addCircle(cx, cy, r), doAntiAlias=True)
+    af = skia.Path(); pts = [(-0.35, -0.55), (0.05, -0.6), (0.25, -0.35), (0.45, -0.2), (0.35, 0.05), (0.2, 0.25), (0.12, 0.55), (-0.02, 0.62),
+                             (-0.1, 0.3), (-0.18, 0.05), (-0.4, -0.05), (-0.55, -0.25), (-0.5, -0.45)]
+    af.moveTo(cx + pts[0][0] * r, cy + pts[0][1] * r)
+    for px_, py_ in pts[1:]: af.lineTo(cx + px_ * r, cy + py_ * r)
+    af.close(); opath(cv, af, '#E0B060', 7)
+    cv.restore()
+    u = clamp((lt - 0.2) / 0.4); px_, py_ = cx + 0.24 * r, cy - 0.02 * r
+    pin_y = py_ - 300 * (1 - ease_out(u))
+    pin = skia.Path(); pin.moveTo(px_, pin_y); pin.cubicTo(px_ - 30, pin_y - 40, px_ - 50, pin_y - 70, px_ - 50, pin_y - 100)
+    pin.cubicTo(px_ - 50, pin_y - 135, px_ + 50, pin_y - 135, px_ + 50, pin_y - 100); pin.cubicTo(px_ + 50, pin_y - 70, px_ + 30, pin_y - 40, px_, pin_y); pin.close()
+    opath(cv, pin, '#E8304A', 6); circle(cv, px_, pin_y - 100, 18, CREAM)
+    if lt > 0.8:
+        a = int(255 * clamp((lt - 0.8) / 0.3))
+        opath(cv, rect(PX - 270, 1640, 540, 120, 30), '#F4EEE2', 7); label(cv, PX, 1720, 'TANZANIE', 70, '#1A1426', a)
+
+
+def s_brule(cv, t, lt):
+    """« si salée et si alcaline qu'elle brûle la peau » : gros plan de l'eau qui bouillonne, panneau danger."""
+    cv.drawRect(BIG, P(shader=N.lin(0, 0, 0, H, [C(c) for c in RED[::-1]])))
+    rnd = random.Random(5)
+    for k in range(26):                                          # bulles
+        x = rnd.uniform(40, W - 40); u = (t * rnd.uniform(0.3, 0.7) + k / 26) % 1; y = 1900 - u * 1500
+        cv.drawCircle(x, y, rnd.uniform(10, 34) * (0.5 + u), P(SALT, int(180 * (1 - u)), stroke=5))
+    u = pop(lt, 0.3, 0.4)
+    if u > 0:
+        cv.save(); cv.translate(PX, 1250); cv.scale(u, u); cv.rotate(4 * math.sin(t * 3))
+        tri = skia.Path(); tri.moveTo(0, -260); tri.lineTo(260, 190); tri.lineTo(-260, 190); tri.close(); opath(cv, tri, '#FFD23A', 12)
+        label(cv, 0, 130, '!', 300, '#1A1426'); cv.restore()
+
+
+def s_temp(cv, t, lt):
+    """« jusqu'à 60 degrés » : thermomètre qui grimpe, soleil écrasant."""
+    lake(cv, t, 1500)
+    striped_sun(cv, 820, 420, 170 + 10 * math.sin(t * 4), t, ['#FFB03A', '#FFC85A', '#FFDC80', '#FFEEB0'])
+    x, y0, y1 = 300, 1650, 650
+    opath(cv, rect(x - 50, y1 - 30, 100, y0 - y1 + 60, 50), '#F4EEE2', 9)
+    lvl = ease_out(clamp(lt / 1.2)); top = y0 - (y0 - y1) * 0.9 * lvl
+    cv.drawRoundRect(skia.Rect.MakeLTRB(x - 26, top, x + 26, y0), 26, 26, P('#E8304A'))
+    opath(cv, skia.Path().addCircle(x, y0 + 40, 85), '#E8304A', 9)
+    label(cv, x + 330, 1350, f'{int(60 * lvl)} °C', 150, CREAM)
+
+
+def s_oiseau(cv, t, lt):
+    """« Les oiseaux qui y meurent ne pourrissent pas » : un flamant couché sur la rive."""
+    lake(cv, t, 1000)
+    shore = skia.Path(); shore.moveTo(-100, 1450); shore.cubicTo(300, 1380, 700, 1480, 1200, 1400); shore.lineTo(1200, 2200); shore.lineTo(-100, 2200); shore.close()
+    opath(cv, shore, '#E8DCC4', 8)
+    cv.save(); cv.translate(PX, 1560); cv.rotate(-80); flamingo(cv, 0, 0, 220, t, col=mix(PINKF, '#E8E2D6', 0.3)); cv.restore()
+
+
+def s_fige(cv, t, lt):
+    """« Le sel les recouvre… et les fige pour toujours » : les cristaux poussent, le rose devient pierre."""
+    cv.drawRect(BIG, P('#3A2E3E'))
+    g = ease(clamp(lt / 2.2))
+    cv.save(); cv.translate(PX - 40, 1450)
+    flamingo(cv, 0, 0, 330, t, col=mix(PINKF, '#E8E2D6', g), stone=g > 0.85)
+    cv.restore()
+    crystals(cv, PX, 1650, 420, t, 30, g, seed=8)
+    for k in range(int(12 * g)):
+        rnd = random.Random(k); sym(cv, 'star4', rnd.uniform(150, 930), rnd.uniform(800, 1700), 22, t * 40, '#FFFFFF', t)
+
+
+def s_statues(cv, t, lt):
+    """« Comme des statues de pierre » : une rangée de statues sur la rive, le perso aux trois yeux les regarde, bouche bée."""
+    lake(cv, t, 1050)
+    shore = skia.Path(); shore.moveTo(-100, 1500); shore.cubicTo(300, 1450, 700, 1520, 1200, 1470); shore.lineTo(1200, 2200); shore.lineTo(-100, 2200); shore.close()
+    opath(cv, shore, '#E8DCC4', 8)
+    for k, (x, sc_) in enumerate(((180, 120), (420, 150), (680, 130), (900, 110))):
+        flamingo(cv, x, 1480, sc_, t, stone=True, flip=-1 if k % 2 else 1)
+    actor(cv, t, PX, 1700, 140, 'shock', look=(0, -0.6))
+
+
+def s_microbes(cv, t, lt):
+    """« des milliards de micro-organismes… qui adorent ce poison » : au microscope, de petites bestioles rouges qui dansent."""
+    cv.drawRect(BIG, P('#14101C'))
+    cx, cy, r = PX, 1150, 470
+    cv.save(); cv.clipPath(skia.Path().addCircle(cx, cy, r), doAntiAlias=True)
+    cv.drawRect(BIG, P('#F0B090'))
+    rnd = random.Random(9)
+    for k in range(34):
+        x = cx + rnd.uniform(-r, r) + 30 * math.sin(t * rnd.uniform(0.5, 1.5) + k); y = cy + rnd.uniform(-r, r) + 30 * math.cos(t * rnd.uniform(0.5, 1.5) + k)
+        s = rnd.uniform(18, 46); col = rnd.choice(['#C8302E', '#E04A3A', '#B02040', '#E86A3A'])
+        cv.save(); cv.translate(x, y); cv.rotate(t * 30 + k * 20)
+        opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(-s, -s * 0.55, s, s * 0.55)), col, 4)
+        if s > 30:
+            for e in (-1, 1): circle(cv, s * 0.3, e * s * 0.18, s * 0.12, '#FFFFFF'); circle(cv, s * 0.33, e * s * 0.18, s * 0.06, OUT)
+        cv.restore()
+    cv.restore()
+    cv.drawCircle(cx, cy, r, P(OUT, 255, stroke=40)); cv.drawCircle(cx, cy, r, P('#8A8AA0', 255, stroke=24))
+    if lt > 4.6:
+        u = pop(lt, 4.6, 0.4); cv.save(); cv.translate(PX, 1760); cv.scale(u, u)
+        opath(cv, rect(-200, -60, 400, 120, 30), '#1A1426', 6); label(cv, 0, 22, '☠ POISON'.replace('☠ ', ''), 64, '#7AE8A0'); cv.restore()
+
+
+def s_flamants(cv, t, lt):
+    """« des millions de flamants roses viennent y faire leurs petits » : le ciel devient rose, nuée de flamants, nids et poussins."""
+    pink_sky = ['#E86A8A', '#F08AA0', '#F4A8B4', '#F8C4C4', '#FADCCC', '#FCECD8']
+    banded_sky(cv, pink_sky, -600, 1180, t)
+    striped_sun(cv, 760, 820, 200, t, ['#FFD0A0', '#FFDCB4', '#FFE8C8'])
+    cv.drawRect(skia.Rect.MakeLTRB(-600, 1180, W + 600, H + 600), P(shader=N.lin(0, 1180, 0, H, [C(c) for c in RED])))
+    rnd = random.Random(11); n = int(10 + 40 * ease(clamp(lt / 3.0)))
+    for k in range(n):
+        x = (rnd.uniform(-200, W + 200) + t * rnd.uniform(60, 140)) % (W + 400) - 200; y = rnd.uniform(300, 1050)
+        flamingo(cv, x, y, rnd.uniform(45, 95), t, fly=True, ph=k)
+    for k in range(5):                                           # nids de boue + poussins
+        x = 140 + k * 200; y = 1520 + 40 * (k % 2)
+        opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(x - 80, y - 30, x + 80, y + 30)), '#8A6A5A', 5)
+        if lt > 2.0:
+            u = pop(lt, 2.0 + k * 0.15, 0.3); cv.save(); cv.translate(x, y - 40); cv.scale(u, u)
+            opath(cv, skia.Path().addCircle(0, 0, 34), '#D8D4CC', 4); circle(cv, 12, -6, 5, OUT); cv.restore()
+    for k in range(3): flamingo(cv, 200 + k * 330, 1820, 130, t, flip=-1 if k % 2 else 1)
+
+
+def s_predateur(cv, t, lt):
+    """« Parce qu'ici… aucun prédateur n'ose les suivre » : une hyène s'arrête au bord de l'eau rouge… et fait demi-tour."""
+    lake(cv, t, 1250)
+    shore = skia.Path(); shore.moveTo(-100, 1300); shore.lineTo(380, 1300); shore.cubicTo(420, 1500, 300, 1800, 250, 2200); shore.lineTo(-100, 2200); shore.close()
+    opath(cv, shore, '#C8A878', 8)
+    back_ = clamp((lt - 1.2) / 0.6); x = 230 + 120 * ease_out(clamp(lt / 1.0)) - 160 * back_
+    cv.save(); cv.translate(x, 1420); cv.scale(-1 if back_ > 0.5 else 1, 1)
+    opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(-130, -60, 130, 60)), '#7A5A3A', 7)
+    opath(cv, skia.Path().addCircle(150, -50, 55), '#7A5A3A', 7)
+    for k in range(4): cv.drawLine(-90 + k * 60, 40, -95 + k * 60, 130, P(OUT, 255, stroke=16))
+    circle(cv, 170, -60, 8, '#FFE680')
+    cv.restore()
+    for k in range(4): flamingo(cv, 620 + k * 120, 1380 + 30 * (k % 2), 90, t, flip=-1)
+
+
+def s_final(cv, t, lt):
+    """Tampon « ÇA EXISTE VRAIMENT » sur la nuée de flamants au-dessus du lac rouge."""
+    s_flamants(cv, t, 6.0)
+    actor(cv, t, PX + 300, 1780, 110, 'happy', look=(-0.6, -0.8))
+    u = clamp((lt - 0.05) / 0.25)
+    if u > 0:
+        sc = 1.8 - 0.8 * ease_out(u)
+        cv.save(); cv.translate(PX, 1130); cv.rotate(-8); cv.scale(sc, sc)
+        a = int(255 * min(1, u * 2))
+        cv.drawRoundRect(skia.Rect.MakeLTRB(-440, -150, 440, 150), 30, 30, P('#E8304A', a, stroke=22))
+        cv.drawRoundRect(skia.Rect.MakeLTRB(-410, -120, 410, 120), 20, 20, P('#E8304A', a, stroke=8))
+        label(cv, 0, -10, 'ÇA EXISTE', 120, '#E8304A', a); label(cv, 0, 95, 'VRAIMENT', 120, '#E8304A', a)
+        cv.restore()
+
+
+def bt(word, after, dflt): return wt(word, after) - 0.3 if wt(word, after) > after else dflt
+
+
+SCENES = [(0.0, s_hook, None), (2.55, s_carte, 'pan_r'), (4.65, s_brule, 'pan_d'), (7.9, s_temp, 'pan_u'), (10.0, s_oiseau, 'pan_l'),
+          (12.2, s_fige, 'pan_d'), (15.1, s_statues, 'pan_r'), (16.5, s_microbes, 'pan_d'), (21.7, s_flamants, 'pan_u'),
+          (26.55, s_predateur, 'pan_l'), (STAMP, s_final, 'cut')]
+N.SCENES = SCENES; PO.SCENES = SCENES
+N.TW = 0.2; PO.TW = 0.2; TW = 0.2
+_ds = TA._ds; N.draw_scene = _ds
+
+
+EVENTS = [(0.0, 'impact', 0.5), (0.0, 'hum', 0.4), (0.3, 'sparkle', 0.4)]
+for s0, _, kind in SCENES[1:]:
+    if kind in N.DIRS: EVENTS.append((s0 - TW + 0.03, 'whoosh', 0.45))
+EVENTS += [(s, 'pop', 0.18) for w, s, e, k, b in WORDS if k and s > 2.5]
+EVENTS += [(2.75, 'click', 0.7), (3.4, 'pop', 0.6), (4.95, 'scrub', 0.5), (5.0, 'pop', 0.8), (8.0, 'rise', 0.6), (12.4, 'sparkle', 0.6),
+           (13.2, 'sparkle', 0.6), (14.0, 'ding', 0.5), (15.3, 'powerdown', 0.4), (21.1, 'pop', 0.6), (21.9, 'rise', 0.7)]
+EVENTS += [(22.2 + k * 0.18, 'flip', 0.3) for k in range(20)] + [(26.6, 'click', 0.5), (27.8, 'whoosh', 0.4)]
+EVENTS += [(STAMP + 0.05, 'impact', 1.0), (STAMP + 0.1, 'ding', 0.7)]
+
+
+def frame(fi):
+    t = fi / FPS
+    surf = skia.Surface(OW_, OH_); cv = surf.getCanvas(); cv.scale(SC, SC)
+    cv.save(); cv.translate(PX, PY); cv.rotate(0.3 * math.sin(t * 0.35)); cv.scale(1.03, 1.03); cv.translate(-PX + 8 * math.sin(t * 0.4), -PY + 8 * math.cos(t * 0.33))
+    PO.scene(cv, t); cv.restore()
+    cv.drawRect(skia.Rect.MakeWH(W, H), P(shader=rad(W / 2, H / 2, 1250, [C('#000000', 0), C('#000000', 0), C('#000000', 50)], [0, 0.7, 1])))
+    if t < 2.55:
+        big_title(cv, t, (('CE LAC TRANSFORME', CREAM, 110), ('LES ANIMAUX', GOLD, 150), ('EN STATUES', GOLD, 150)), y=330,
+                  a=1.0 if t < 2.3 else 1 - (t - 2.3) / 0.25)
+    if t < STAMP: N.draw_text(cv, t)
+    return surf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).tobytes()
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--preview':
+        from PIL import Image
+        ims = []
+        for ts in sys.argv[2].split(','):
+            arr = np.frombuffer(frame(int(float(ts) * FPS)), np.uint8).reshape(OH_, OW_, 4)
+            ims.append(Image.fromarray(arr[..., :3]).resize((270, 480), Image.LANCZOS))
+        m = Image.new('RGB', (270 * min(6, len(ims)), 480 * ((len(ims) + 5) // 6)))
+        for k, im in enumerate(ims): m.paste(im, ((k % 6) * 270, (k // 6) * 480))
+        m.save(sys.argv[3]); sys.exit()
+    import sfx
+    sfx.mix(os.path.join(WORK, 'voice.wav'), EVENTS, os.path.join(WORK, 'mix.wav'), level=0.28)
+    out = os.path.join(HERE, 'natron_4k.mp4'); hd = os.path.join(HERE, 'natron_1080p.mp4')
+    n = int(DUR * FPS)
+    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{OW_}x{OH_}', '-r', str(FPS), '-i', '-',
+                           '-i', os.path.join(WORK, 'mix.wav'),
+                           '-filter_complex', '[0:v]format=yuv420p,split=2[v4][vh];[vh]scale=1080:1920:flags=lanczos[v1];[1:a]apad,asplit=2[a1][a2]',
+                           '-map', '[v4]', '-map', '[a1]', '-c:v', 'libx264', '-profile:v', 'high', '-level:v', '5.1', '-preset', 'slow', '-crf', '15',
+                           '-maxrate', '25M', '-bufsize', '50M', '-c:a', 'aac', '-b:a', '256k', '-t', str(DUR), '-movflags', '+faststart', out,
+                           '-map', '[v1]', '-map', '[a2]', '-c:v', 'libx264', '-profile:v', 'high', '-level:v', '4.2', '-preset', 'slow', '-crf', '14',
+                           '-maxrate', '20M', '-bufsize', '40M', '-c:a', 'aac', '-b:a', '256k', '-t', str(DUR), '-movflags', '+faststart', hd],
+                          stdin=subprocess.PIPE)
+    with Pool(4) as pool:
+        for i, b in enumerate(pool.imap(frame, range(n), chunksize=2)):
+            ff.stdin.write(b)
+            if i % 300 == 0: print(i, '/', n, flush=True)
+    ff.stdin.close(); ff.wait()
+    print('ok')
