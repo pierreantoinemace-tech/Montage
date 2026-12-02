@@ -1,6 +1,7 @@
-[tense, energetic] Jour 8. T'as pas ouvert. Mais la voix revient. Chaque nuit. À 3 h 12 pile.
-[casual] Toujours la même phrase. Même ton. Même pause. « Ouvrez… je suis pas mordu. » Comme un disque rayé.
-[lively] Jour 9. Le vigile enregistre la voix sur son talkie. La mamie l'écoute trois fois. Elle lâche son fromage. Elle devient toute blanche.
-[tense] Jour 10. Elle dit : « Cette voix… c'est Gérard. Mon mari. » Le vigile demande : « Et il est où, Gérard ? »
-[whispering] Elle répond : « Au cimetière. Depuis 2019. »
-[teasing] Tu ouvres à Gérard… ou pas ?
+[tense, energetic] Jour 8. 3 h 12 du matin. Toc. Toc. Toc. Comme chaque nuit depuis que t'as pas ouvert.
+[casual] Toujours la même voix. Même phrase. Même pause. « Ouvrez… je suis pas mordu. » Comme un disque rayé.
+[lively] Jour 9. Le vigile l'enregistre sur son talkie. La mamie écoute. Elle lâche son fromage. Elle devient toute blanche.
+[tense] « Cette voix… c'est Gérard. Mon mari. » Le vigile : « Et il est où, Gérard ? » Elle : « Au cimetière. Depuis 2019. »
+[tense] Jour 10. 3 h 12. Personne ne frappe. Silence. Puis la voix revient… mais plus derrière la porte.
+[whispering] Elle vient du rayon fromage. « Ginette… c'est moi. »
+[teasing] Tu vas voir… ou tu envoies la mamie devant ?
