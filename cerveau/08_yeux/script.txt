@@ -1,0 +1,6 @@
+[intrigued, energetic] Il y a un truc que tu n'as jamais vu de ta vie… tes propres yeux en train de bouger.
+[curious] Va devant un miroir. Regarde ton œil gauche… puis ton œil droit. Tes yeux ont bougé. Mais dans le miroir… rien.
+[casual] Pourtant, quelqu'un à côté de toi les aurait vus bouger.
+[lively] Parce qu'à chaque fois que tes yeux sautent d'un point à un autre, ton cerveau coupe l'image. Pendant une fraction de seconde, tu es aveugle. Et il recolle les morceaux pour que tu ne remarques rien.
+[thoughtful] Ça t'arrive plusieurs fois par seconde. Au total, des dizaines de minutes par jour… où tu ne vois rien.
+[teasing] Et maintenant que tu le sais… va essayer devant le miroir.
