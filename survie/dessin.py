@@ -246,6 +246,9 @@ def face(c, cx, cy, r, emo, kind, blink=False, look=0.0, mouth=None):
         ex = cx + side * r * 0.32
         if blink:
             c.drawLine(ex - r * 0.1, cy, ex + r * 0.1, cy, P(L, 'stroke', 5))
+        elif emo == 'triste':
+            c.drawCircle(ex, cy + r * 0.07, r * 0.07, P(L))
+            c.drawLine(ex - r * 0.12, cy - r * 0.02, ex + r * 0.12, cy - r * 0.02, P(L, 'stroke', 4))
         elif emo in ('peur', 'choc'):
             rr = r * (0.13 if emo == 'peur' else 0.16)
             c.drawCircle(ex, cy, rr, P('#FFFFFF')); c.drawCircle(ex, cy, rr, P(L, 'stroke', 3))
@@ -255,7 +258,7 @@ def face(c, cx, cy, r, emo, kind, blink=False, look=0.0, mouth=None):
     by = cy - r * 0.3
     for side in (-1, 1):
         bx = cx + side * r * 0.34
-        if emo in ('peur', 'choc'):
+        if emo in ('peur', 'choc', 'triste'):
             a, b = (bx - side * r * 0.18, by - r * 0.1), (bx + side * r * 0.16, by + r * 0.02)
         elif emo == 'decide':
             a, b = (bx - side * r * 0.18, by + r * 0.08), (bx + side * r * 0.16, by - r * 0.06)
@@ -271,6 +274,9 @@ def face(c, cx, cy, r, emo, kind, blink=False, look=0.0, mouth=None):
         shape(c, oval(cx, my, r * 0.15 + r * 0.03 * mouth, r * 0.06 + r * 0.17 * mouth), '#5A1E1E', 4)
     elif emo == 'decide':
         c.drawLine(cx - r * 0.2, my, cx + r * 0.2, my - r * 0.04, P(L, 'stroke', 6))
+    elif emo == 'triste':
+        p = skia.Path(); p.moveTo(cx - r * 0.2, my + r * 0.04); p.quadTo(cx, my - r * 0.12, cx + r * 0.2, my + r * 0.04)
+        c.drawPath(p, P(L, 'stroke', 6))
     elif emo == 'gene':
         p = skia.Path(); p.moveTo(cx - r * 0.22, my); p.lineTo(cx - r * 0.08, my - r * 0.05)
         p.lineTo(cx + r * 0.06, my + r * 0.02); p.lineTo(cx + r * 0.22, my - r * 0.04)
