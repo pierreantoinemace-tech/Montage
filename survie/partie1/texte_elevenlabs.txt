@@ -1,0 +1,6 @@
+[tense, energetic] Jour 1. L'apocalypse zombie commence. Et toi… t'es coincé dans un Carrefour.
+[casual] Les portes automatiques se bloquent. Dehors, ça hurle. À l'intérieur, il reste toi… un vigile… et une mamie avec son caddie.
+[lively] Jour 3. Vous avez construit une forteresse en packs d'eau. Le vigile monte la garde avec un balai. La mamie a pris le contrôle du rayon fromage. Personne ne discute.
+[tense] Jour 7. Plus d'électricité. Les congélateurs fondent. Et cette nuit… quelqu'un frappe à la porte de service.
+[whispering] Une voix dit : « Ouvrez… je suis pas mordu. »
+[teasing] Tu ouvres… ou pas ?
