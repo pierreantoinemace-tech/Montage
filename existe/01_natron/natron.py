@@ -14,7 +14,7 @@ import numpy as np, subprocess
 from multiprocessing import Pool
 
 WORK = os.path.join(HERE, '..', '..', 'cerveau', 'work', 'e1')
-N.WORK = WORK; N.DUR = DUR = 31.6; FPS = 30
+N.WORK = WORK; N.DUR = DUR = 33.4; FPS = 30
 N.KEYS = {'LAC', 'STATUES', 'NATRON', 'TANZANIE', 'SALÉE', 'ALCALINE', 'BRÛLE', 'SOIXANTE', 'DEGRÉS', 'POURRISSENT', 'SEL', 'FIGE',
           'TOUJOURS', 'PIERRE', 'ROUGE', 'MILLIARDS', 'POISON', 'FOU', 'MILLIONS', 'FLAMANTS', 'ROSES', 'PETITS', 'PRÉDATEUR'}
 FIX = {'STATUT': 'STATUES', 'FIGENT': 'FIGE', '60': 'SOIXANTE', 'LEUR': 'LEURS', 'PETIT': 'PETITS', 'MICRO-ORGANISMES': 'MICRO-ORGANISMES'}
@@ -60,15 +60,21 @@ def flamingo(cv, x, y, s, t, col=PINKF, stone=False, fly=False, ph=0.0, flip=1):
     cv.save(); cv.translate(x, y); cv.scale(flip, 1)
     body = col if not stone else '#E8E2D6'; dark = mix(body, '#000000', 0.25)
     if fly:
-        flap = math.sin(t * 9 + ph)
-        for side in (-1, 1):
-            wg = skia.Path(); wg.moveTo(-0.1 * s, 0); wg.quadTo(0.1 * s, -0.9 * s * flap * side, 0.5 * s, -1.0 * s * flap * side); wg.lineTo(0.3 * s, 0.05 * s); wg.close()
-            opath(cv, wg, dark if side < 0 else body, 4)
-        opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(-0.45 * s, -0.15 * s, 0.45 * s, 0.15 * s)), body, 5)
-        cv.drawLine(0.4 * s, 0, 1.2 * s, -0.05 * s, P(OUT, 255, stroke=0.1 * s + 6)); cv.drawLine(0.4 * s, 0, 1.2 * s, -0.05 * s, P(body, 255, stroke=0.1 * s))
-        opath(cv, skia.Path().addCircle(1.25 * s, -0.05 * s, 0.1 * s), body, 4)
-        cv.drawLine(1.32 * s, -0.03 * s, 1.5 * s, 0.05 * s, P(OUT, 255, stroke=0.06 * s))
-        cv.drawLine(-0.4 * s, 0, -1.3 * s, 0.05 * s, P(OUT, 255, stroke=0.04 * s))
+        flap = math.sin(t * 8 + ph)
+        for lx in (0.0, 0.06): cv.drawLine(-0.4 * s, lx * s, -1.6 * s, 0.1 * s + lx * s, P(OUT, 255, stroke=0.05 * s + 4))
+        for lx in (0.0, 0.06): cv.drawLine(-0.4 * s, lx * s, -1.6 * s, 0.1 * s + lx * s, P('#E0607A', 255, stroke=0.05 * s))
+        nk = skia.Path(); nk.moveTo(0.35 * s, -0.02 * s); nk.lineTo(1.3 * s, -0.12 * s)
+        cv.drawPath(nk, P(OUT, 255, stroke=0.1 * s + 7)); cv.drawPath(nk, P(body, 255, stroke=0.1 * s))
+        opath(cv, skia.Path().addCircle(1.35 * s, -0.13 * s, 0.1 * s), body, 4)
+        bk = skia.Path(); bk.moveTo(1.42 * s, -0.17 * s); bk.quadTo(1.7 * s, -0.12 * s, 1.62 * s, 0.05 * s); bk.lineTo(1.45 * s, -0.08 * s); bk.close()
+        opath(cv, bk, '#2A1A2A', 3)
+        opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(-0.55 * s, -0.17 * s, 0.5 * s, 0.17 * s)), body, 5)
+        for side, sh in ((-1, 0.0), (1, 0.15)):
+            tipx, tipy = 0.05 * s + sh * s, -1.05 * s * flap * side
+            wg = skia.Path(); wg.moveTo(-0.25 * s, -0.02 * s); wg.quadTo(-0.1 * s, tipy * 0.6, tipx, tipy); wg.quadTo(0.35 * s, tipy * 0.5, 0.3 * s, 0.0); wg.close()
+            opath(cv, wg, body if side > 0 else mix(body, '#000000', 0.15), 4)
+            tp = skia.Path(); tp.moveTo(tipx, tipy); tp.lineTo(tipx - 0.18 * s, tipy * 0.75); tp.lineTo(tipx + 0.12 * s, tipy * 0.72); tp.close()
+            opath(cv, tp, '#1A1020', 3)
     else:
         for lx in (-0.05, 0.08): cv.drawLine(lx * s, 0.2 * s, lx * s + 0.05 * s * (lx > 0), 1.6 * s, P(OUT, 255, stroke=0.05 * s))
         opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(-0.5 * s, -0.2 * s, 0.4 * s, 0.3 * s)), body, 5)
@@ -135,6 +141,7 @@ def s_carte(cv, t, lt):
     if lt > 0.8:
         a = int(255 * clamp((lt - 0.8) / 0.3))
         opath(cv, rect(PX - 270, 1640, 540, 120, 30), '#F4EEE2', 7); label(cv, PX, 1720, 'TANZANIE', 70, '#1A1426', a)
+    actor(cv, t, 860, 1660, 100, 'happy', look=(-0.8, -0.8), arms='reach')
 
 
 def s_brule(cv, t, lt):
@@ -149,6 +156,7 @@ def s_brule(cv, t, lt):
         cv.save(); cv.translate(PX, 1250); cv.scale(u, u); cv.rotate(4 * math.sin(t * 3))
         tri = skia.Path(); tri.moveTo(0, -260); tri.lineTo(260, 190); tri.lineTo(-260, 190); tri.close(); opath(cv, tri, '#FFD23A', 12)
         label(cv, 0, 130, '!', 300, '#1A1426'); cv.restore()
+    actor(cv, t, 220, 1660, 120, 'shock', look=(0.8, -0.6), tilt=-10)
 
 
 def s_temp(cv, t, lt):
@@ -161,6 +169,7 @@ def s_temp(cv, t, lt):
     cv.drawRoundRect(skia.Rect.MakeLTRB(x - 26, top, x + 26, y0), 26, 26, P('#E8304A'))
     opath(cv, skia.Path().addCircle(x, y0 + 40, 85), '#E8304A', 9)
     label(cv, x + 330, 1350, f'{int(60 * lvl)} °C', 150, CREAM)
+    actor(cv, t, 820, 1660, 120, 'cringe', look=(-0.6, -0.8))
 
 
 def s_oiseau(cv, t, lt):
@@ -169,6 +178,7 @@ def s_oiseau(cv, t, lt):
     shore = skia.Path(); shore.moveTo(-100, 1450); shore.cubicTo(300, 1380, 700, 1480, 1200, 1400); shore.lineTo(1200, 2200); shore.lineTo(-100, 2200); shore.close()
     opath(cv, shore, '#E8DCC4', 8)
     cv.save(); cv.translate(PX, 1560); cv.rotate(-80); flamingo(cv, 0, 0, 220, t, col=mix(PINKF, '#E8E2D6', 0.3)); cv.restore()
+    actor(cv, t, 860, 1650, 110, 'sad', look=(-0.8, 0.4))
 
 
 def s_fige(cv, t, lt):
@@ -210,6 +220,7 @@ def s_microbes(cv, t, lt):
         cv.restore()
     cv.restore()
     cv.drawCircle(cx, cy, r, P(OUT, 255, stroke=40)); cv.drawCircle(cx, cy, r, P('#8A8AA0', 255, stroke=24))
+    actor(cv, t, 870, 1700, 100, 'shock', look=(-0.7, -0.9))
     if lt > 4.6:
         u = pop(lt, 4.6, 0.4); cv.save(); cv.translate(PX, 1760); cv.scale(u, u)
         opath(cv, rect(-200, -60, 400, 120, 30), '#1A1426', 6); label(cv, 0, 22, '☠ POISON'.replace('☠ ', ''), 64, '#7AE8A0'); cv.restore()
@@ -232,6 +243,7 @@ def s_flamants(cv, t, lt):
             u = pop(lt, 2.0 + k * 0.15, 0.3); cv.save(); cv.translate(x, y - 40); cv.scale(u, u)
             opath(cv, skia.Path().addCircle(0, 0, 34), '#D8D4CC', 4); circle(cv, 12, -6, 5, OUT); cv.restore()
     for k in range(3): flamingo(cv, 200 + k * 330, 1820, 130, t, flip=-1 if k % 2 else 1)
+    if lt < 5: actor(cv, t, 540, 1700, 120, 'happy', look=(0.2, -1.0))
 
 
 def s_predateur(cv, t, lt):
@@ -241,26 +253,46 @@ def s_predateur(cv, t, lt):
     opath(cv, shore, '#C8A878', 8)
     back_ = clamp((lt - 1.2) / 0.6); x = 230 + 120 * ease_out(clamp(lt / 1.0)) - 160 * back_
     cv.save(); cv.translate(x, 1420); cv.scale(-1 if back_ > 0.5 else 1, 1)
-    opath(cv, skia.Path().addOval(skia.Rect.MakeLTRB(-130, -60, 130, 60)), '#7A5A3A', 7)
-    opath(cv, skia.Path().addCircle(150, -50, 55), '#7A5A3A', 7)
-    for k in range(4): cv.drawLine(-90 + k * 60, 40, -95 + k * 60, 130, P(OUT, 255, stroke=16))
-    circle(cv, 170, -60, 8, '#FFE680')
+    fur = '#B08A5A'; dk = '#6A4A2A'
+    for k, (lx, ln) in enumerate(((-110, 150), (-70, 150), (70, 190), (110, 190))):            # pattes (avant plus longues)
+        cv.drawLine(lx, 0, lx + 6 * math.sin(t * 8 + k), ln, P(OUT, 255, stroke=26)); cv.drawLine(lx, 0, lx + 6 * math.sin(t * 8 + k), ln, P(fur, 255, stroke=16))
+    body = skia.Path(); body.moveTo(-160, 10); body.cubicTo(-150, -70, 40, -130, 130, -60); body.cubicTo(170, -20, 140, 60, 60, 60); body.cubicTo(-40, 70, -150, 70, -160, 10); body.close()
+    opath(cv, body, fur, 7)
+    for k in range(7): circle(cv, -110 + k * 35, -10 + 18 * math.sin(k * 2.3), 10, dk)
+    mane = skia.Path(); mane.moveTo(-40, -90); mane.quadTo(60, -140, 130, -70); mane.lineTo(110, -50); mane.quadTo(50, -100, -30, -70); mane.close(); opath(cv, mane, dk, 4)
+    tail = skia.Path(); tail.moveTo(-155, 0); tail.quadTo(-210, 40, -200, 110); cv.drawPath(tail, P(OUT, 255, stroke=18)); cv.drawPath(tail, P(dk, 255, stroke=10))
+    head = skia.Path(); head.moveTo(110, -90); head.cubicTo(170, -140, 240, -110, 260, -60); head.lineTo(250, -30); head.cubicTo(200, -20, 150, -20, 120, -40); head.close()
+    opath(cv, head, fur, 7); circle(cv, 255, -52, 12, OUT); circle(cv, 190, -90, 9, '#FFE680'); circle(cv, 192, -90, 4, OUT)
+    for ex in (140, 170): opath(cv, skia.Path().addCircle(ex, -135, 24), fur, 5)
+    if back_ > 0.2: label(cv, 0, -230, '!', 120, '#E8304A')
     cv.restore()
     for k in range(4): flamingo(cv, 620 + k * 120, 1380 + 30 * (k % 2), 90, t, flip=-1)
 
 
+from PIL import Image as _Img
+_photo = np.array(_Img.open(os.path.join(HERE, 'vrai_lac_natron_NASA.jpg')).convert('RGBA'), np.uint8)
+PHOTO = skia.Image.fromarray(_photo)
+
+
 def s_final(cv, t, lt):
-    """Tampon « ÇA EXISTE VRAIMENT » sur la nuée de flamants au-dessus du lac rouge."""
-    s_flamants(cv, t, 6.0)
-    actor(cv, t, PX + 300, 1780, 110, 'happy', look=(-0.6, -0.8))
-    u = clamp((lt - 0.05) / 0.25)
+    """La vraie image (NASA) en plein écran, lent zoom, puis le tampon « ÇA EXISTE VRAIMENT »."""
+    cv.drawRect(BIG, P('#000000'))
+    z = 1.0 + 0.08 * lt; iw, ih = PHOTO.width(), PHOTO.height()
+    sc = max(W / iw, H / ih) * z
+    cv.save(); cv.translate(PX, PY); cv.scale(sc, sc); cv.translate(-iw / 2, -ih / 2)
+    cv.drawImage(PHOTO, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear)); cv.restore()
+    a = int(255 * clamp(lt / 0.3))
+    opath(cv, rect(PX - 330, 240, 660, 130, 30), '#1A1426', 6) if a > 200 else None
+    label(cv, PX, 330, 'EN VRAI 👀'.replace(' 👀', ''), 96, GOLD, a)
+    label(cv, PX, 1860, 'Image : NASA', 34, CREAM, a)
+    u = clamp((lt - 1.1) / 0.25)
     if u > 0:
-        sc = 1.8 - 0.8 * ease_out(u)
-        cv.save(); cv.translate(PX, 1130); cv.rotate(-8); cv.scale(sc, sc)
-        a = int(255 * min(1, u * 2))
-        cv.drawRoundRect(skia.Rect.MakeLTRB(-440, -150, 440, 150), 30, 30, P('#E8304A', a, stroke=22))
-        cv.drawRoundRect(skia.Rect.MakeLTRB(-410, -120, 410, 120), 20, 20, P('#E8304A', a, stroke=8))
-        label(cv, 0, -10, 'ÇA EXISTE', 120, '#E8304A', a); label(cv, 0, 95, 'VRAIMENT', 120, '#E8304A', a)
+        sc2 = 1.8 - 0.8 * ease_out(u); aa = int(255 * min(1, u * 2))
+        cv.save(); cv.translate(PX, 1250); cv.rotate(-8); cv.scale(sc2, sc2)
+        cv.drawRoundRect(skia.Rect.MakeLTRB(-440, -150, 440, 150), 30, 30, P('#000000', int(aa * 0.35)))
+        cv.drawRoundRect(skia.Rect.MakeLTRB(-440, -150, 440, 150), 30, 30, P('#E8304A', aa, stroke=22))
+        cv.drawRoundRect(skia.Rect.MakeLTRB(-410, -120, 410, 120), 20, 20, P('#E8304A', aa, stroke=8))
+        label(cv, 0, -10, 'ÇA EXISTE', 120, '#FF4A5A', aa); label(cv, 0, 95, 'VRAIMENT', 120, '#FF4A5A', aa)
         cv.restore()
 
 
@@ -282,7 +314,7 @@ EVENTS += [(s, 'pop', 0.18) for w, s, e, k, b in WORDS if k and s > 2.5]
 EVENTS += [(2.75, 'click', 0.7), (3.4, 'pop', 0.6), (4.95, 'scrub', 0.5), (5.0, 'pop', 0.8), (8.0, 'rise', 0.6), (12.4, 'sparkle', 0.6),
            (13.2, 'sparkle', 0.6), (14.0, 'ding', 0.5), (15.3, 'powerdown', 0.4), (21.1, 'pop', 0.6), (21.9, 'rise', 0.7)]
 EVENTS += [(22.2 + k * 0.18, 'flip', 0.3) for k in range(20)] + [(26.6, 'click', 0.5), (27.8, 'whoosh', 0.4)]
-EVENTS += [(STAMP + 0.05, 'impact', 1.0), (STAMP + 0.1, 'ding', 0.7)]
+EVENTS += [(STAMP, 'rise', 0.6), (STAMP + 0.05, 'sparkle', 0.6), (STAMP + 1.1, 'impact', 1.0), (STAMP + 1.15, 'ding', 0.7)]
 
 
 def frame(fi):
