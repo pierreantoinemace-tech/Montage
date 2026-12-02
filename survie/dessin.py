@@ -1,0 +1,477 @@
+"""Moteur de dessin SURVIE (style A « BD illustrée chaude »), réutilisable pour toutes les parties.
+Coordonnées logiques 1080x1920 ; le rendu 4K applique simplement canvas.scale(2).
+"""
+import math, os, random
+import skia
+
+W, H = 1080, 1920
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONTS = {k: skia.Typeface.MakeFromFile(os.path.join(HERE, 'fonts', f))
+         for k, f in [('anton', 'Anton.ttf'), ('bangers', 'Bangers.ttf'), ('marker', 'Marker.ttf')]}
+
+LINE = '#2B2118'
+LW = 5
+ST = dict(wall='#E9D9B6', wall2='#D9C49C', floor='#CDBF9F', floor_line='#B3A482',
+          zombie='#7C9A5B', zombie_dark='#4F6B39', glass='#9CC3D6', skin='#F6F2EA',
+          toi='#3D6FA8', vigile='#2C3446', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
+          accent='#E8452C', key='#FFD23F',
+          products=['#C9553F', '#E0A243', '#5E8C61', '#4C7BAA', '#D9CBA0', '#9C5D8F'])
+
+
+def col(h, a=255):
+    if not isinstance(h, str):
+        return h
+    h = h.lstrip('#')
+    return skia.Color(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def lerp(a, b, t): return a + (b - a) * t
+def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
+def ease(t): t = clamp(t); return t * t * (3 - 2 * t)
+def ease_out(t): t = clamp(t); return 1 - (1 - t) ** 3
+
+
+def back_out(t, s=1.9):
+    t = clamp(t) - 1
+    return t * t * ((s + 1) * t + s) + 1
+
+
+def P(color, style='fill', w=0, a=None):
+    c = col(color)
+    if a is not None:
+        c = skia.ColorSetA(c, int(a))
+    p = skia.Paint(AntiAlias=True, Color=c)
+    if style == 'stroke':
+        p.setStyle(skia.Paint.kStroke_Style)
+        p.setStrokeWidth(w)
+        p.setStrokeCap(skia.Paint.kRound_Cap)
+        p.setStrokeJoin(skia.Paint.kRound_Join)
+    return p
+
+
+def shape(c, path, fill, lw=LW, line=LINE):
+    if fill:
+        c.drawPath(path, P(fill))
+    if lw:
+        c.drawPath(path, P(line, 'stroke', lw))
+
+
+def rrect(x, y, w, h, r):
+    p = skia.Path(); p.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, w, h), r, r)); return p
+
+
+def oval(cx, cy, rx, ry):
+    p = skia.Path(); p.addOval(skia.Rect.MakeLTRB(cx - rx, cy - ry, cx + rx, cy + ry)); return p
+
+
+def poly(pts, close=True):
+    p = skia.Path(); p.moveTo(*pts[0])
+    for q in pts[1:]:
+        p.lineTo(*q)
+    if close:
+        p.close()
+    return p
+
+
+def limb(c, x0, y0, x1, y1, w, fill):
+    c.drawLine(x0, y0, x1, y1, P(LINE, 'stroke', w + 2 * LW))
+    c.drawLine(x0, y0, x1, y1, P(fill, 'stroke', w))
+
+
+def text(c, s, x, y, size, color, stroke=None, sw=0, font='anton', align='center', rot=0, scale=1.0, alpha=255):
+    f = skia.Font(FONTS[font], size)
+    w = f.measureText(s)
+    ox = {'center': -w / 2, 'left': 0, 'right': -w}[align]
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(scale, scale)
+    blob = skia.TextBlob.MakeFromString(s, f)
+    if stroke:
+        c.drawTextBlob(blob, ox, 0, P(stroke, 'stroke', sw, a=alpha))
+    c.drawTextBlob(blob, ox, 0, P(color, a=alpha))
+    c.restore()
+    return w
+
+
+def measure(s, size, font='anton'):
+    return skia.Font(FONTS[font], size).measureText(s)
+
+
+# ============================================================== décor magasin
+def shelf(c, x, y, w, h, rnd, products=None, rows=4):
+    shape(c, rrect(x, y, w, h, 6), ST['wall2'])
+    for i in range(rows):
+        sh = (h - 40) / rows
+        sy = y + 30 + i * sh
+        px = x + 18
+        while px < x + w - 40:
+            pw = rnd.choice([34, 42, 50, 58])
+            ph = rnd.choice([0.55, 0.7, 0.8]) * sh
+            shape(c, rrect(px, sy + sh - 18 - ph, pw - 6, ph, 5), rnd.choice(products or ST['products']), 2)
+            px += pw
+        c.drawLine(x, sy + sh - 16, x + w, sy + sh - 16, P(LINE, 'stroke', LW))
+
+
+def neons(c, on=1.0):
+    for x in (120, 440, 760):
+        shape(c, rrect(x, 548, 200, 18, 9), '#FFFDF2' if on > 0.5 else '#8C8576', 4)
+        if on > 0.5:
+            c.drawRect(skia.Rect.MakeXYWH(x - 20, 566, 240, 30), P('#FFFDF2', a=40))
+
+
+def floor(c, y0=1290, vx=540, vy=760):
+    c.drawRect(skia.Rect.MakeLTRB(0, y0, W, H + 400), P(ST['floor']))
+    for i in range(-10, 11):
+        xb = 540 + i * 170
+        t = (y0 - vy) / (H - vy)
+        c.drawLine(vx + (xb - vx) * t, y0, xb + (xb - vx) * 0.3, H + 300, P(ST['floor_line'], 'stroke', 4))
+    y, k = y0, 26
+    while y < H + 300:
+        c.drawLine(-100, y, W + 100, y, P(ST['floor_line'], 'stroke', 4))
+        k *= 1.35; y += k
+    c.drawLine(-100, y0, W + 100, y0, P(LINE, 'stroke', LW))
+
+
+def store_bg(c, seed=3, doors=True, light=1.0, outside='jour', t=0, zombies=True, door_open=0.0):
+    rnd = random.Random(seed)
+    c.drawRect(skia.Rect.MakeLTRB(-200, -200, W + 200, H + 400), P(ST['wall']))
+    c.drawRect(skia.Rect.MakeLTRB(-200, -200, W + 200, 560), P(ST['wall2']))
+    neons(c, light)
+    floor(c)
+    for x0 in (-20, 830):
+        shelf(c, x0, 600, 270, 690, rnd)
+    if doors:
+        door_frame(c, 290, 600, 790, 1290, t, outside, zombies, door_open)
+
+
+def sky(c, rect, mode):
+    top, bot = {'jour': ('#F29E4C', '#B9472E'), 'nuit': ('#141B38', '#2E2A55')}[mode]
+    c.drawRect(rect, skia.Paint(Shader=skia.GradientShader.MakeLinear(
+        [(0, rect.top()), (0, rect.bottom())], [col(top), col(bot)])))
+
+
+def door_frame(c, x0, y0, x1, y1, t, outside='jour', zombies=True, door_open=0.0, crack=0.0, bang=0.0, zs=None, mouth=0.4):
+    r = skia.Rect.MakeLTRB(x0, y0, x1, y1)
+    sky(c, r, outside)
+    c.save(); c.clipRect(r)
+    if zombies:
+        zr = random.Random(7)
+        n = 4
+        for i in range(n):
+            zx = x0 + (i + 0.5) * (x1 - x0) / n
+            k = (zs or 1.35 * (x1 - x0) / 500) * zr.uniform(0.9, 1.1)
+            zombie(c, zx, y1 - 60 * k / 1.35, k, t + i * 0.7, zr, bang=bang, mouth=mouth)
+    c.restore()
+    c.drawRect(r, P(ST['glass'], a=70))
+    mid = (x0 + x1) / 2
+    half = (x1 - x0) / 2
+    # vantaux qui coulissent : door_open=1 -> ouverts
+    off = half * 0.92 * door_open
+    for side in (-1, 1):
+        px0 = mid + (0 if side > 0 else -half) + side * off
+        pr = skia.Rect.MakeXYWH(px0, y0, half, y1 - y0)
+        c.save(); c.clipRect(r)
+        c.drawRect(pr, P('#FFFFFF', a=22))
+        c.drawPath(poly([(px0 + 40, y1), (px0 + 110, y1), (px0 + half - 20, y0 + 200), (px0 + half - 20, y0 + 60)]),
+                   P('#FFFFFF', a=40))
+        c.drawRect(skia.Rect.MakeLTRB(px0 - 10, y0, px0 + 10, y1), P(ST['caddie']))
+        c.drawRect(skia.Rect.MakeLTRB(px0 - 10, y0, px0 + 10, y1), P(LINE, 'stroke', LW))
+        c.drawRect(skia.Rect.MakeLTRB(px0 + half - 10, y0, px0 + half + 10, y1), P(ST['caddie']))
+        c.drawRect(skia.Rect.MakeLTRB(px0 + half - 10, y0, px0 + half + 10, y1), P(LINE, 'stroke', LW))
+        c.restore()
+    if crack > 0:
+        cracks(c, mid - 120, y0 + (y1 - y0) * 0.45, crack, 9)
+        cracks(c, mid + 140, y0 + (y1 - y0) * 0.3, crack * 0.8, 4)
+    c.drawRect(skia.Rect.MakeLTRB(x0 - 14, y0 - 26, x1 + 14, y0), P(ST['caddie']))
+    c.drawRect(skia.Rect.MakeLTRB(x0 - 14, y0 - 26, x1 + 14, y1), P(LINE, 'stroke', LW + 2))
+
+
+def cracks(c, cx, cy, amt, seed):
+    rnd = random.Random(seed)
+    for i in range(9):
+        a = rnd.uniform(0, 2 * math.pi)
+        L = rnd.uniform(80, 220) * clamp(amt)
+        x, y = cx, cy
+        path = skia.Path(); path.moveTo(x, y)
+        for k in range(3):
+            a += rnd.uniform(-0.5, 0.5)
+            x += math.cos(a) * L / 3; y += math.sin(a) * L / 3
+            path.lineTo(x, y)
+        c.drawPath(path, P('#FFFFFF', 'stroke', 4, a=230))
+    c.drawCircle(cx, cy, 10 * clamp(amt), P('#FFFFFF', a=230))
+
+
+# ============================================================== zombies
+def zombie(c, cx, base, s, t, rnd, bang=0.0, mouth=0.4, walk=False):
+    fill, dark = ST['zombie'], ST['zombie_dark']
+    sway = math.sin(t * 3.1) * 8 * s
+    cx = cx + sway
+    for side in (-1, 1):
+        ph = t * 7 + side
+        lift = (math.sin(ph) * 0.5 + 0.5) * 40 * s * bang
+        hx = cx + side * 72 * s
+        hy = base - 230 * s - lift + (math.sin(t * 2 + side) * 10 * s)
+        if walk:
+            hx = cx + side * 40 * s; hy = base - 150 * s + math.sin(t * 6 + side * 2) * 8 * s
+        limb(c, cx + side * 38 * s, base - 115 * s, hx, hy, 24 * s, fill)
+        shape(c, oval(hx, hy, 20 * s, 24 * s), fill, LW * 0.8)
+    body = skia.Path()
+    body.moveTo(cx - 62 * s, base + 60 * s)
+    body.cubicTo(cx - 64 * s, base - 120 * s, cx - 40 * s, base - 140 * s, cx, base - 140 * s)
+    body.cubicTo(cx + 40 * s, base - 140 * s, cx + 64 * s, base - 120 * s, cx + 62 * s, base + 60 * s)
+    body.close()
+    shape(c, body, dark)
+    # chemise déchirée
+    c.drawPath(poly([(cx - 30 * s, base - 120 * s), (cx + 10 * s, base - 60 * s), (cx - 20 * s, base)], False),
+               P(LINE, 'stroke', 3))
+    hx = cx + math.sin(t * 2.3) * 6 * s
+    hy = base - 175 * s
+    c.save(); c.rotate(math.sin(t * 1.7) * 8, hx, hy + 40 * s)
+    shape(c, oval(hx, hy, 42 * s, 48 * s), fill)
+    for side in (-1, 1):
+        c.drawCircle(hx + side * 15 * s, hy - 6 * s, 8 * s, P('#F4F0C8'))
+        c.drawCircle(hx + side * 15 * s, hy - 6 * s, 8 * s, P(LINE, 'stroke', 2))
+    m = mouth + 0.25 * math.sin(t * 9) * (1 if mouth > 0.5 else 0)
+    shape(c, oval(hx, hy + 24 * s, 13 * s, 6 * s + 12 * s * m), '#2A1A1A', 2)
+    c.restore()
+
+
+# ============================================================== personnages
+def face(c, cx, cy, r, emo, kind, blink=False, look=0.0, mouth=None):
+    L = LINE
+    lx = look * r * 0.08
+    for side in (-1, 1):
+        ex = cx + side * r * 0.32
+        if blink:
+            c.drawLine(ex - r * 0.1, cy, ex + r * 0.1, cy, P(L, 'stroke', 5))
+        elif emo in ('peur', 'choc'):
+            rr = r * (0.13 if emo == 'peur' else 0.16)
+            c.drawCircle(ex, cy, rr, P('#FFFFFF')); c.drawCircle(ex, cy, rr, P(L, 'stroke', 3))
+            c.drawCircle(ex + lx, cy, r * 0.055, P(L))
+        else:
+            c.drawCircle(ex + lx, cy, r * 0.075, P(L))
+    by = cy - r * 0.3
+    for side in (-1, 1):
+        bx = cx + side * r * 0.34
+        if emo in ('peur', 'choc'):
+            a, b = (bx - side * r * 0.18, by - r * 0.1), (bx + side * r * 0.16, by + r * 0.02)
+        elif emo == 'decide':
+            a, b = (bx - side * r * 0.18, by + r * 0.08), (bx + side * r * 0.16, by - r * 0.06)
+        elif emo == 'fier':
+            a, b = (bx - side * r * 0.16, by - r * 0.06), (bx + side * r * 0.16, by - r * 0.1)
+        else:
+            a, b = (bx - side * r * 0.16, by), (bx + side * r * 0.16, by - r * 0.03)
+        c.drawLine(*a, *b, P(L, 'stroke', max(5, r * 0.09)))
+    my = cy + r * 0.5
+    if mouth is None:
+        mouth = {'peur': 0.8, 'choc': 1.0}.get(emo, 0)
+    if mouth > 0.05:
+        shape(c, oval(cx, my, r * 0.15 + r * 0.03 * mouth, r * 0.06 + r * 0.17 * mouth), '#5A1E1E', 4)
+    elif emo == 'decide':
+        c.drawLine(cx - r * 0.2, my, cx + r * 0.2, my - r * 0.04, P(L, 'stroke', 6))
+    elif emo == 'gene':
+        p = skia.Path(); p.moveTo(cx - r * 0.22, my); p.lineTo(cx - r * 0.08, my - r * 0.05)
+        p.lineTo(cx + r * 0.06, my + r * 0.02); p.lineTo(cx + r * 0.22, my - r * 0.04)
+        c.drawPath(p, P(L, 'stroke', 6))
+    else:
+        p = skia.Path(); p.moveTo(cx - r * 0.22, my - r * 0.04); p.quadTo(cx, my + r * 0.14, cx + r * 0.22, my - r * 0.04)
+        c.drawPath(p, P(L, 'stroke', 6))
+    if kind == 'vigile':
+        m = skia.Path()
+        my2 = my - (r * 0.06 if mouth > 0.05 else 0)
+        m.moveTo(cx - r * 0.42, my2 - r * 0.06)
+        m.cubicTo(cx - r * 0.3, my2 - r * 0.38, cx - r * 0.05, my2 - r * 0.3, cx, my2 - r * 0.22)
+        m.cubicTo(cx + r * 0.05, my2 - r * 0.3, cx + r * 0.3, my2 - r * 0.38, cx + r * 0.42, my2 - r * 0.06)
+        m.cubicTo(cx + r * 0.2, my2 - r * 0.16, cx, my2 - r * 0.16, cx, my2 - r * 0.16)
+        m.cubicTo(cx, my2 - r * 0.16, cx - r * 0.2, my2 - r * 0.16, cx - r * 0.42, my2 - r * 0.06)
+        shape(c, m, '#6B4226', 3)
+    if kind == 'mamie':
+        for side in (-1, 1):
+            c.drawCircle(cx + side * r * 0.32, cy, r * 0.22, P(L, 'stroke', 5))
+        c.drawLine(cx - r * 0.1, cy, cx + r * 0.1, cy, P(L, 'stroke', 5))
+
+
+ARMS = {
+    # (épaule -> main) en fractions de h, par côté (-1 gauche, +1 droite)
+    'bas': {-1: (-0.21, 0.40), 1: (0.21, 0.40)},
+    'peur': {-1: (-0.32, -0.10), 1: (0.32, -0.10)},
+    'caddie': {-1: (-0.20, 0.36), 1: (-0.02, 0.36)},
+    'lampe': {-1: (-0.34, 0.16), 1: (0.21, 0.40)},
+    'balai': {-1: (-0.21, 0.40), 1: (0.24, 0.12)},
+    'salut': {-1: (-0.21, 0.40), 1: (0.13, -0.17)},
+    'brandit': {-1: (-0.21, 0.40), 1: (0.26, -0.20)},
+    'hanches': {-1: (-0.24, 0.30), 1: (0.24, 0.30)},
+    'tend': {-1: (-0.21, 0.40), 1: (0.36, 0.08)},
+}
+
+
+def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=0.0, mouth=None,
+           bob=True, prop=None, back=False):
+    """Personnage de face (ou de dos avec back=True). Proportions ~3,5 têtes, vraies chaussures."""
+    r = h * 0.15
+    if bob:
+        fy_body = fy - abs(math.sin(t * 2.2)) * h * 0.006
+    else:
+        fy_body = fy
+    hcy = fy_body - h + r
+    sh_y = hcy + r * 1.05
+    hip_y = fy_body - h * 0.40
+    tw = h * (0.40 if kind == 'vigile' else 0.33)
+    cloth = ST[kind]
+    legc = {'toi': '#3B3F52', 'vigile': '#1F2433', 'mamie': '#E9D6C3'}[kind]
+    shoe = {'toi': '#EDEDED', 'vigile': '#151515', 'mamie': '#6B3F2A'}[kind]
+    if blink is None:
+        blink = (t % 3.1) < 0.12
+    for side in (-1, 1):
+        lx = x + side * h * 0.075
+        limb(c, lx, hip_y - 10, lx, fy - h * 0.05, h * 0.115, legc)
+        shape(c, oval(lx + side * h * 0.03, fy - h * 0.03, h * 0.095, h * 0.045), shoe)
+    bottom = hip_y + (h * 0.16 if kind == 'mamie' else 0)
+    flare = 0.12 * h if kind == 'mamie' else 0
+    tor = skia.Path()
+    tor.moveTo(x - tw / 2, sh_y + h * 0.05)
+    tor.quadTo(x - tw / 2, sh_y, x - tw / 2 + 14, sh_y)
+    tor.lineTo(x + tw / 2 - 14, sh_y)
+    tor.quadTo(x + tw / 2, sh_y, x + tw / 2, sh_y + h * 0.05)
+    tor.lineTo(x + tw / 2 + flare, bottom)
+    tor.lineTo(x - tw / 2 - flare, bottom)
+    tor.close()
+    pose = ARMS[arms]
+    hands = {}
+    wob = math.sin(t * 9) * h * 0.01 if arms == 'peur' else 0
+    for side in (-1, 1):
+        sx, sy = x + side * tw * 0.46, sh_y + 20
+        ex, ey = x + pose[side][0] * h, sh_y + pose[side][1] * h + wob * side
+        hands[side] = (ex, ey)
+    # bras derrière le corps si on est de dos -> dessinés après ; de face -> avant le torse
+    def draw_arms():
+        for side in (-1, 1):
+            sx, sy = x + side * tw * 0.46, sh_y + 20
+            ex, ey = hands[side]
+            limb(c, sx, sy, ex, ey, h * 0.085, cloth)
+            shape(c, oval(ex, ey, h * 0.045, h * 0.045), ST['skin'], LW * 0.8)
+    if prop == 'balai':  # manche derrière la main
+        hx, hy = hands[1]
+        c.drawLine(hx, hy - h * 0.55, hx, hy + h * 0.45, P(LINE, 'stroke', 22))
+        c.drawLine(hx, hy - h * 0.55, hx, hy + h * 0.45, P('#C08A4A', 'stroke', 12))
+        shape(c, poly([(hx - 50, hy - h * 0.55), (hx + 50, hy - h * 0.55), (hx + 70, hy - h * 0.72), (hx - 70, hy - h * 0.72)]), '#E0B44C')
+        for k in range(-3, 4):
+            c.drawLine(hx + k * 18, hy - h * 0.72, hx + k * 22, hy - h * 0.6, P('#9C7A2A', 'stroke', 3))
+    if not back:
+        draw_arms()
+    shape(c, tor, cloth)
+    if kind == 'mamie':
+        c.drawRect(skia.Rect.MakeLTRB(x - tw / 2 - flare * 0.55, hip_y - h * 0.02, x + tw / 2 + flare * 0.55, hip_y + 4), P(ST['skirt']))
+    if not back:
+        if kind == 'vigile':
+            shape(c, rrect(x + tw * 0.1, sh_y + h * 0.06, tw * 0.3, h * 0.05, 4), '#F2C14E', 3)
+            text(c, 'SÉCURITÉ', x, sh_y + h * 0.2, h * 0.045, '#FFFFFF')
+        if kind == 'toi':
+            shape(c, oval(x, sh_y + 4, tw * 0.32, h * 0.03), cloth, 3)
+            for side in (-1, 1):
+                c.drawLine(x + side * 14, sh_y + 6, x + side * 16, sh_y + h * 0.12, P('#FFFFFF', 'stroke', 5))
+    else:
+        if kind == 'vigile':
+            text(c, 'SÉCURITÉ', x, sh_y + h * 0.16, h * 0.07, '#FFFFFF')
+        if kind == 'toi':  # capuche
+            shape(c, oval(x, sh_y + h * 0.04, tw * 0.33, h * 0.07), cloth, 4)
+    c.save(); c.clipPath(tor, doAntiAlias=True)
+    c.drawRect(skia.Rect.MakeLTRB(x + tw * 0.15, sh_y, x + tw, bottom), P('#000000', a=45))
+    c.restore()
+    if back:
+        draw_arms()
+    # tête
+    if kind == 'mamie':
+        shape(c, oval(x, hcy - r * 0.95, r * 0.45, r * 0.38), '#D8D8D8')
+    head = oval(x, hcy, r * 0.95, r * 1.05)
+    shape(c, head, ST['skin'] if not (back and kind == 'mamie') else '#D8D8D8')
+    c.save(); c.clipPath(head, doAntiAlias=True)
+    c.drawCircle(x + r * 0.9, hcy + r * 0.3, r * 0.9, P('#000000', a=22))
+    c.restore()
+    if kind == 'mamie' and not back:
+        hair = skia.Path()
+        hair.addArc(skia.Rect.MakeLTRB(x - r, hcy - r, x + r, hcy + r), 180, 180)
+        hair.lineTo(x + r * 0.7, hcy - r * 0.35)
+        hair.quadTo(x, hcy - r * 0.6, x - r * 0.7, hcy - r * 0.35)
+        hair.close()
+        shape(c, hair, '#D8D8D8')
+    if kind == 'vigile':
+        if back:
+            shape(c, rrect(x - r * 0.95, hcy - r * 1.12, r * 1.9, r * 0.6, r * 0.25), ST['vigile'])
+        else:
+            shape(c, rrect(x - r * 0.95, hcy - r * 1.12, r * 1.9, r * 0.55, r * 0.25), ST['vigile'])
+            shape(c, rrect(x - r * 1.25, hcy - r * 0.66, r * 1.4, r * 0.18, 6), ST['vigile'], 3)
+    if not back:
+        face(c, x, hcy + r * 0.12, r, emo, kind, blink, look, mouth)
+    if prop == 'lampe':
+        hx, hy = hands[-1]
+        shape(c, rrect(hx - 70, hy - 18, 70, 36, 8), '#333333', 4)
+    if prop == 'baguette':
+        hx, hy = hands[1]
+        c.save(); c.rotate(-20, hx, hy)
+        shape(c, rrect(hx - 22, hy - h * 0.5, 44, h * 0.6, 22), '#E0A243')
+        for k in range(4):
+            c.drawLine(hx - 12, hy - h * 0.45 + k * 50, hx + 12, hy - h * 0.42 + k * 50, P('#A96F22', 'stroke', 4))
+        c.restore()
+    return dict(head=(x, hcy, r), hands=hands, top=hcy - r)
+
+
+def caddie(c, x, y, s, fill=True, t=0):
+    if fill:
+        shape(c, rrect(x + 30 * s, y - 70 * s, 26 * s, 120 * s, 12 * s), '#E0A243', 4)
+        shape(c, oval(x + 120 * s, y - 10 * s, 50 * s, 34 * s), '#F2D06B', 4)
+        shape(c, poly([(x + 160 * s, y + 10 * s), (x + 215 * s, y - 40 * s), (x + 220 * s, y + 10 * s)]), '#F7E08A', 4)
+    basket = poly([(x, y), (x + 230 * s, y), (x + 205 * s, y + 150 * s), (x + 30 * s, y + 150 * s)])
+    shape(c, basket, col(ST['caddie'], 200))
+    for i in range(1, 6):
+        xx = x + i * 38 * s
+        c.drawLine(xx, y, xx - 4 * s, y + 150 * s, P(LINE, 'stroke', 3))
+    c.drawLine(x - 40 * s, y - 40 * s, x, y, P(LINE, 'stroke', LW + 2))
+    c.drawLine(x + 30 * s, y + 150 * s, x + 30 * s, y + 210 * s, P(LINE, 'stroke', LW))
+    c.drawLine(x + 205 * s, y + 150 * s, x + 205 * s, y + 210 * s, P(LINE, 'stroke', LW))
+    for wx in (x + 40 * s, x + 195 * s):
+        shape(c, oval(wx, y + 222 * s, 18 * s, 18 * s), '#333333', 3)
+        a = t * 12
+        c.drawLine(wx, y + 222 * s, wx + math.cos(a) * 14 * s, y + 222 * s + math.sin(a) * 14 * s, P('#AAAAAA', 'stroke', 3))
+
+
+def label(c, txt, x, y, prog, color='#FFFFFF', size=64):
+    """flèche « TOI » qui pointe vers le bas, pop à l'apparition"""
+    if prog <= 0:
+        return
+    s = back_out(prog)
+    c.save(); c.translate(x, y); c.scale(s, s)
+    c.drawLine(0, -60, 0, -10, P(LINE, 'stroke', 20)); c.drawLine(0, -60, 0, -10, P(color, 'stroke', 10))
+    shape(c, poly([(-26, -26), (26, -26), (0, 8)]), color, 4)
+    text(c, txt, 0, -72, size, color, LINE, 12)
+    c.restore()
+
+
+def pack(c, x, y, w=150, h=90):
+    """pack de 6 bouteilles d'eau sous film"""
+    shape(c, rrect(x, y, w, h, 12), '#BFE3F2')
+    for i in range(3):
+        cx = x + w * (i + 0.5) / 3
+        c.drawRect(skia.Rect.MakeXYWH(cx - w / 8, y + 10, w / 4, h - 20), P('#8CCBE6'))
+        shape(c, rrect(cx - 12, y - 14, 24, 20, 5), '#3F7FD1', 3)
+    c.drawRect(skia.Rect.MakeXYWH(x + 8, y + h * 0.4, w - 16, h * 0.22), P('#3F7FD1'))
+    c.drawLine(x + 14, y + 12, x + 30, y + h - 14, P('#FFFFFF', 'stroke', 5, a=160))
+
+
+def cheese(c, x, y, r, kind=0):
+    if kind == 0:  # meule
+        shape(c, rrect(x - r, y - r * 0.45, 2 * r, r * 0.9, r * 0.3), '#F2C14E')
+        c.drawPath(oval(x, y - r * 0.2, r * 0.95, r * 0.25), P('#F7D77A'))
+        c.drawPath(oval(x, y - r * 0.2, r * 0.95, r * 0.25), P(LINE, 'stroke', 3))
+    else:  # part triangle à trous
+        shape(c, poly([(x - r, y + r * 0.5), (x + r, y + r * 0.5), (x + r, y - r * 0.4)]), '#F7D77A')
+        for (dx, dy, rr) in ((0.4, 0.2, 0.12), (0.7, -0.05, 0.08), (0.1, 0.35, 0.07)):
+            c.drawCircle(x + dx * r, y + dy * r, rr * r, P('#D9A93A'))
+
+
+def bubble(c, x, y, w, h, tail, prog, fill='#FFFFFF'):
+    s = back_out(prog)
+    c.save(); c.translate(tail[0], tail[1]); c.scale(s, s); c.translate(-tail[0], -tail[1])
+    p = skia.Path(); p.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, w, h), 50, 50))
+    t = poly([(x + w * 0.35, y + h - 4), (x + w * 0.55, y + h - 4), tail])
+    p = skia.Op(p, t, skia.PathOp.kUnion_PathOp)
+    shape(c, p, fill, 7)
+    c.restore()
