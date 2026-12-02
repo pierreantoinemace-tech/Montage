@@ -160,7 +160,7 @@ def s_carte(cv, t, lt):
     if lt > 0.8:
         a = int(255 * clamp((lt - 0.8) / 0.3))
         opath(cv, rect(PX - 270, 1640, 540, 120, 30), '#F4EEE2', 7); label(cv, PX, 1720, 'TANZANIE', 70, '#1A1426', a)
-    actor(cv, t, 860, 1505, 100, 'happy', look=(-0.8, -0.8), arms='reach', legs=True)
+    actor(cv, t, 860, 1725, 100, 'happy', look=(-0.8, -0.8), arms='reach')
 
 
 def s_brule(cv, t, lt):
@@ -170,8 +170,8 @@ def s_brule(cv, t, lt):
     opath(cv, sh, '#E8DCC4', 8)
     J = BRULE - S0('brule')
     jump = ease_out(clamp((lt - J) / 0.3)); hx = 330 - 110 * jump
-    actor(cv, t, hx, 1347 - 40 * math.sin(math.pi * jump), 150, 'shock' if lt > J else 'neutral', look=(1, 0.6) if lt < J else (0.8, 0.2),
-          arms='reach' if lt < J else 'open', pulse=clamp(1 - abs(lt - J - 0.1) / 0.25), tilt=-12 * jump, legs=True, walk=1.0 if 0 < lt - J < 0.3 else 0.0)
+    actor(cv, t, hx, 1622 - 40 * math.sin(math.pi * jump), 150, 'shock' if lt > J else 'neutral', look=(1, 0.6) if lt < J else (0.8, 0.2),
+          arms='reach' if lt < J else 'open', pulse=clamp(1 - abs(lt - J - 0.1) / 0.25), tilt=-12 * jump)
     if lt < J:                                                 # le bâton, de la main jusque dans l'eau, qui fond par le bout
         melt = clamp((lt - 0.4) / max(0.3, J - 0.4))
         x0, y0 = hx + 1.75 * 150, 1300 + 0.45 * 150; x1, y1 = 720 - 60 * melt, 1560 - 40 * melt
@@ -206,7 +206,7 @@ def s_temp(cv, t, lt):
     for k in range(6):
         u = (t * 1.3 + k / 6) % 1; cv.drawCircle(720 + k * 35, 1560 - u * 220, 10 + 20 * u, P('#FFFFFF', int(140 * (1 - u))))
     label(cv, 800, 1420, f'{int(25 + 35 * cook)} °C', 130, '#FFD23A')
-    actor(cv, t, 300, 1347, 150, 'cringe', look=(1, 0.5), arms='wave', legs=True)
+    actor(cv, t, 300, 1622, 150, 'cringe', look=(1, 0.5), arms='wave')
     for k in range(3):                                           # gouttes de sueur
         u = (t * 1.2 + k / 3) % 1; circle(cv, 200 + k * 90, 1100 + u * 250, 14, '#9FE0FF', int(255 * (1 - u)))
 
@@ -217,7 +217,7 @@ def s_oiseau(cv, t, lt):
     shore = skia.Path(); shore.moveTo(-100, 1450); shore.cubicTo(300, 1380, 700, 1480, 1200, 1400); shore.lineTo(1200, 2200); shore.lineTo(-100, 2200); shore.close()
     opath(cv, shore, '#E8DCC4', 8)
     cv.save(); cv.translate(PX, 1560); cv.rotate(-80); flamingo(cv, 0, 0, 220, t, col=mix(PINKF, '#E8E2D6', 0.3)); cv.restore()
-    actor(cv, t, 860, 1473, 110, 'sad', look=(-0.8, 0.4), legs=True)
+    actor(cv, t, 860, 1704, 110, 'sad', look=(-0.8, 0.4))
 
 
 def s_fige(cv, t, lt):
@@ -242,7 +242,7 @@ def s_statues(cv, t, lt):
     TP = TAP - S0('statues')
     x = 520 + 180 * ease_out(clamp(lt / max(0.3, TP)))
     tap = lt > TP
-    actor(cv, t, x, 1347, 150, 'shock' if tap else 'neutral', look=(1, 0) if tap else (0.6, 0.2), arms='reach' if tap else None, pulse=clamp(1 - abs(lt - TP - 0.1) / 0.2), legs=True, walk=0.0 if tap else 1.0)
+    actor(cv, t, x, 1622, 150, 'shock' if tap else 'neutral', look=(1, 0) if tap else (0.6, 0.2), arms='reach' if tap else None, pulse=clamp(1 - abs(lt - TP - 0.1) / 0.2))
     if tap:
         u = pop(lt, TP + 0.05, 0.25); cv.save(); cv.translate(820, 1000); cv.scale(u, u); cv.rotate(-10); label(cv, 0, 0, 'TOC TOC', 80, '#FFD23A'); cv.restore()
 
@@ -264,7 +264,7 @@ def s_microbes(cv, t, lt):
         cv.restore()
     cv.restore()
     cv.drawCircle(cx, cy, r, P(OUT, 255, stroke=40)); cv.drawCircle(cx, cy, r, P('#8A8AA0', 255, stroke=24))
-    actor(cv, t, 870, 1505, 100, 'shock', look=(-0.7, -0.9), legs=True)
+    actor(cv, t, 870, 1725, 100, 'shock', look=(-0.7, -0.9))
     PZ = POISON - S0('micro')
     if lt > PZ:
         u = pop(lt, PZ, 0.4); cv.save(); cv.translate(PX, 1760); cv.scale(u, u)
@@ -288,7 +288,7 @@ def s_flamants(cv, t, lt):
             u = pop(lt, 2.0 + k * 0.15, 0.3); cv.save(); cv.translate(x, y - 40); cv.scale(u, u)
             opath(cv, skia.Path().addCircle(0, 0, 34), '#D8D4CC', 4); circle(cv, 12, -6, 5, OUT); cv.restore()
     for k in range(3): flamingo(cv, 200 + k * 330, 1820, 130, t, flip=-1 if k % 2 else 1)
-    if lt < 5: actor(cv, t, 540, 1410, 130, 'shock' if lt < 1.5 else 'happy', look=(0.2, -1.0), arms='open', tilt=4 * math.sin(t * 2), legs=True)
+    if lt < 5: actor(cv, t, 540, 1664, 130, 'shock' if lt < 1.5 else 'happy', look=(0.2, -1.0), arms='open', tilt=4 * math.sin(t * 2))
 
 
 def s_predateur(cv, t, lt):
@@ -313,7 +313,7 @@ def s_predateur(cv, t, lt):
     if back_ > 0.2: label(cv, 0, -230, '!', 120, '#E8304A')
     cv.restore()
     for k in range(4): flamingo(cv, 620 + k * 120, 1380 + 30 * (k % 2), 90, t, flip=-1)
-    actor(cv, t, 800, 1442, 120, 'smug', look=(-1, 0), arms='wave' if lt > PR + 0.1 else None, legs=True)
+    actor(cv, t, 800, 1684, 120, 'smug', look=(-1, 0), arms='wave' if lt > PR + 0.1 else None)
 
 
 from PIL import Image as _Img
