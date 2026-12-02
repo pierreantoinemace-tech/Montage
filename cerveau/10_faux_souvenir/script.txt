@@ -1,7 +1,6 @@
 [intrigued, energetic] Un de tes souvenirs d'enfance… n'est jamais arrivé.
-[casual] Et je parle même pas de la fois où t'as « presque » battu ton cousin au foot. Ça, on sait tous que c'est faux.
-[curious] Des chercheurs ont fait un test. Ils ont raconté à des adultes un souvenir de leur enfance… complètement inventé. Ils s'étaient perdus dans un centre commercial. En pleurs. Et une dame les avait ramenés à leurs parents.
-[lively] Résultat ? Un sur quatre s'en est « souvenu ». Ils ont même rajouté des détails. Le magasin. Le pull de la dame. Elle n'a jamais existé, la dame.
-[thoughtful] Parce que ton cerveau, c'est pas un disque dur. C'est un monteur vidéo. À chaque fois que tu repenses à un souvenir… il le retouche un peu.
+[casual] Oui, toi. Celui auquel tu penses, là, maintenant… peut-être.
+[curious] Des chercheurs ont raconté à des adultes un souvenir inventé : petits, ils s'étaient perdus dans un centre commercial.
+[lively] Un sur quatre s'en est « souvenu ». Avec des détails. Alors que ça n'était jamais arrivé.
+[thoughtful] Parce qu'à chaque fois que tu repenses à un souvenir… ton cerveau le retouche un peu. Comme un monteur vidéo.
 [teasing] D'ailleurs… tu te souviens de la fois où t'as mangé du sable à la plage ? Non ? Laisse-toi trois jours.
-[deadpan] Voilà. Bonne journée.
