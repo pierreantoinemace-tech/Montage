@@ -1,0 +1,9 @@
+[dramatic] Un zombie jaloux vient de prendre tout un Carrefour en otage.
+[fast] Rappel : apocalypse zombie, t'es coincé dans un Carrefour. Le mari de la mamie, Gérard, est mort en 2019… et cette nuit, sa voix sort du rayon fromage.
+[tense] T'envoies la mamie voir. Et là…
+[surprised] Gérard. Zombie. Mais il parle.
+[sarcastic] Et il est pas content. Depuis dix jours, caché dans les rayons, il vous observe. Et il a tout vu : Ginette partage son camembert… avec le vigile.
+[shouting] « Quarante ans de mariage, et tu me remplaces par un VIGILE ?! »
+[tense] Derrière lui, deux cents zombies attendent son signal. Ses conditions sont simples : il veut le vigile. Sinon, il ouvre les portes.
+[whispers] Le vigile transpire. Ginette, elle… remet du rouge à lèvres.
+[teasing] Tu livres le vigile… ou tu laisses entrer les zombies ?
