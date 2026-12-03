@@ -15,3 +15,10 @@ Style choisi : A (BD illustrée chaude).
 - Voix plus jouée : tags expressifs ([excited] [shouting] [laughs] [sarcastic] [whispers]), stabilité basse.
 - Une blague ou une surprise toutes les ~3 s, et un « petit détail » avant la question finale.
 - Dernière image = même composition que l'image 0 (boucle -> revisionnage).
+
+## Ressorts qui reviennent dans les séries US qui marchent (recherche déc. 2026)
+- « L'un d'eux cache une morsure » (He Hid a Bitten Woman in the Safe Zone ; 19 survivors… one is hiding a bite ; teacher hiding a bite mark).
+- La radio / le message de secours (« Answer the Radio or Stay Silent? », « Don't trust the radio », « the radio is lying »).
+- Le compte à rebours (« You've Been Bitten — You Have 24 Hours », « 24 hours to get out », « fifteen gallons left »).
+- Le danger qui vient de l'intérieur (« Something Is Knocking Inside the Flat »), « they followed us up ».
+- Sauts de jours (Day 14 / 21 / 30), choix final « Would you… ? », titres « What he says next will shock you ».
