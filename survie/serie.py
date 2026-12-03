@@ -24,7 +24,7 @@ class Voix:
         for w, s, e in raw:
             if w in ('«', '»'):
                 continue
-            if w.startswith("'") and out:
+            if (w.startswith("'") or w.startswith('-')) and out:
                 out[-1]['raw'] += w; out[-1]['e'] = e
                 continue
             out.append(dict(raw=w, s=s, e=e))
@@ -140,7 +140,7 @@ def choice_buttons(c, gt, t_a, t_b, a_txt, b_txt, t_end):
             s = back_out((gt - t0) / 0.22) * pulse(ph)
             c.save(); c.translate(540, y); c.scale(s, s)
             shape(c, rrect(-400, -140, 800, 260, 60), colr, 10)
-            f = 150 if D.measure(txt, 150) < 700 else 700 / D.measure(txt, 1)
+            f = 150 if D.measure(txt, 150) < 700 else 150 * 700 / D.measure(txt, 150)
             text(c, txt, 0, f * 0.4, f, '#FFFFFF', LINE, 14)
             c.restore()
     if gt > t_end:

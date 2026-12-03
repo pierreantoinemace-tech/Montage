@@ -13,7 +13,7 @@ LINE = '#2B2118'
 LW = 5
 ST = dict(wall='#E9D9B6', wall2='#D9C49C', floor='#CDBF9F', floor_line='#B3A482',
           zombie='#7C9A5B', zombie_dark='#4F6B39', glass='#9CC3D6', skin='#F6F2EA',
-          toi='#3D6FA8', vigile='#2C3446', controleur='#2F6F7E', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
+          toi='#3D6FA8', vigile='#2C3446', controleur='#2F6F7E', gerard='#B9A07A', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
           accent='#E8452C', key='#FFD23F',
           products=['#C9553F', '#E0A243', '#5E8C61', '#4C7BAA', '#D9CBA0', '#9C5D8F'])
 
@@ -293,6 +293,17 @@ def face(c, cx, cy, r, emo, kind, blink=False, look=0.0, mouth=None):
         m.cubicTo(cx + r * 0.2, my2 - r * 0.16, cx, my2 - r * 0.16, cx, my2 - r * 0.16)
         m.cubicTo(cx, my2 - r * 0.16, cx - r * 0.2, my2 - r * 0.16, cx - r * 0.42, my2 - r * 0.06)
         shape(c, m, '#6B4226', 3)
+    if kind == 'gerard':
+        for side in (-1, 1):
+            c.drawCircle(cx + side * r * 0.34, cy, r * 0.25, P(L, 'stroke', 6))
+        c.drawLine(cx - r * 0.09, cy, cx + r * 0.09, cy, P(L, 'stroke', 6))
+        m = skia.Path(); my2 = my - (r * 0.06 if mouth > 0.05 else 0)
+        m.moveTo(cx - r * 0.45, my2 - r * 0.04)
+        m.cubicTo(cx - r * 0.32, my2 - r * 0.32, cx - r * 0.05, my2 - r * 0.28, cx, my2 - r * 0.18)
+        m.cubicTo(cx + r * 0.05, my2 - r * 0.28, cx + r * 0.32, my2 - r * 0.32, cx + r * 0.45, my2 - r * 0.04)
+        m.cubicTo(cx + r * 0.2, my2 - r * 0.14, cx, my2 - r * 0.12, cx, my2 - r * 0.12)
+        m.cubicTo(cx, my2 - r * 0.12, cx - r * 0.2, my2 - r * 0.14, cx - r * 0.45, my2 - r * 0.04)
+        shape(c, m, '#F4F4F4', 3)
     if kind == 'mamie':
         for side in (-1, 1):
             c.drawCircle(cx + side * r * 0.32, cy, r * 0.22, P(L, 'stroke', 5))
@@ -324,10 +335,10 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
     hcy = fy_body - h + r
     sh_y = hcy + r * 1.05
     hip_y = fy_body - h * 0.40
-    tw = h * {'vigile': 0.40, 'controleur': 0.36}.get(kind, 0.33)
+    tw = h * {'vigile': 0.40, 'controleur': 0.36, 'gerard': 0.37}.get(kind, 0.33)
     cloth = ST[kind]
-    legc = {'toi': '#3B3F52', 'vigile': '#1F2433', 'mamie': '#E9D6C3', 'controleur': '#23313A'}[kind]
-    shoe = {'toi': '#EDEDED', 'vigile': '#151515', 'mamie': '#6B3F2A', 'controleur': '#151515'}[kind]
+    legc = {'toi': '#3B3F52', 'vigile': '#1F2433', 'mamie': '#E9D6C3', 'controleur': '#23313A', 'gerard': '#5B5F66'}[kind]
+    shoe = {'toi': '#EDEDED', 'vigile': '#151515', 'mamie': '#6B3F2A', 'controleur': '#151515', 'gerard': '#5A3A22'}[kind]
     if blink is None:
         blink = (t % 3.1) < 0.12
     for side in (-1, 1):
@@ -374,6 +385,10 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
         if kind == 'vigile':
             shape(c, rrect(x + tw * 0.1, sh_y + h * 0.06, tw * 0.3, h * 0.05, 4), '#F2C14E', 3)
             text(c, 'SÉCURITÉ', x, sh_y + h * 0.2, h * 0.045, '#FFFFFF')
+        if kind == 'gerard':
+            shape(c, poly([(x - tw * 0.22, sh_y + 2), (x + tw * 0.22, sh_y + 2), (x, sh_y + h * 0.13)]), '#FFFFFF', 3)
+            for k in range(3):
+                c.drawCircle(x, sh_y + h * (0.17 + k * 0.065), h * 0.012, P('#6B4E2E'))
         if kind == 'controleur':
             c.drawLine(x - tw * 0.25, sh_y + 4, x, sh_y + h * 0.16, P('#E8452C', 'stroke', 7))
             c.drawLine(x + tw * 0.25, sh_y + 4, x, sh_y + h * 0.16, P('#E8452C', 'stroke', 7))
@@ -398,6 +413,9 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
     # tête
     if kind == 'mamie':
         shape(c, oval(x, hcy - r * 0.95, r * 0.45, r * 0.38), '#D8D8D8')
+    if kind == 'gerard':
+        for side in (-1, 1):
+            shape(c, oval(x + side * r * 0.9, hcy - r * 0.05, r * 0.25, r * 0.32), '#EDEDED', 4)
     head = oval(x, hcy, r * 0.95, r * 1.05)
     shape(c, head, ST['skin'] if not (back and kind == 'mamie') else '#D8D8D8')
     c.save(); c.clipPath(head, doAntiAlias=True)
@@ -419,11 +437,21 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
             shape(c, rrect(x - r * 1.25, hcy - r * 0.66, r * 1.4, r * 0.18, 6), capc, 3)
             if kind == 'controleur':
                 c.drawRect(skia.Rect.MakeLTRB(x - r * 0.95, hcy - r * 0.86, x + r * 0.95, hcy - r * 0.76), P('#E8452C'))
+    if kind == 'gerard':
+        shape(c, oval(x + r * 0.1, hcy - r * 0.86, r * 0.95, r * 0.32), '#2C3446')
+        shape(c, rrect(x + r * 0.05, hcy - r * 1.3, r * 0.12, r * 0.2, 4), '#2C3446', 3)
     if not back:
         face(c, x, hcy + r * 0.12, r, emo, kind, blink, look, mouth)
     if prop == 'lampe':
         hx, hy = hands[-1]
         shape(c, rrect(hx - 70, hy - 18, 70, 36, 8), '#333333', 4)
+    if prop == 'pantoufle':
+        hx, hy = hands[1]
+        c.save(); c.rotate(-25, hx, hy)
+        shape(c, rrect(hx - h * 0.05, hy - h * 0.2, h * 0.1, h * 0.22, h * 0.05), '#FF8FB1')
+        c.drawPath(oval(hx, hy - h * 0.13, h * 0.04, h * 0.06), P('#E8668F'))
+        shape(c, oval(hx, hy - h * 0.2, h * 0.04, h * 0.035), '#FFFFFF', 3)
+        c.restore()
     if prop == 'ticket':
         hx, hy = hands[1]
         c.save(); c.rotate(-15, hx, hy)
