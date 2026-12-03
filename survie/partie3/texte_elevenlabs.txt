@@ -1,7 +1,7 @@
 [tense, energetic] Jour 10. 3 h 12. T'as envoyé la mamie. Elle part dans le noir… armée de sa pantoufle.
-[tense] Dix minutes. Rien. Puis un cri… et des bruits de mastication.
-[lively] Elle revient. Avec Gérard. En laisse. Il mâche un camembert. « Il est mort, mais il a pas changé. »
-[casual] Jour 12. Gérard ne mange que du fromage. Il fait fuir les zombies. Il dort au rayon crèmerie. Tout le monde l'adore.
-[tense] Jour 15. Plus de fromage. Gérard ne dort plus. Il fixe le vigile.
-[whispering] Et il bave.
-[teasing] Tu sacrifies le vigile… ou tu sors chercher du fromage ?
+[tense] Dix minutes. Rien. Puis un cri. Et une dispute.
+[lively] Elle revient en tirant Gérard par l'oreille. Il est pas zombie. Il est même pas mort.
+[casual] En 2019, il a simulé sa mort pour fuir Ginette. Depuis, il vit caché dans la réserve. C'est lui qui frappait chaque nuit.
+[tense] Ginette lève sa pantoufle. Gérard court se cacher derrière toi.
+[whispering] « Les zombies, ça va. Mais elle… cache-moi. »
+[teasing] Tu caches Gérard… ou tu le livres à Ginette ?
