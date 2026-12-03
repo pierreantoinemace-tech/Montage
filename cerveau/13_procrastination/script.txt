@@ -2,6 +2,6 @@
 [casual] Ton cerveau a déjà fait le calcul : pourquoi faire en trois heures… ce que tu peux faire en panique en vingt minutes, la veille à minuit ?
 [lively] Bon. En vrai, c'est pas de la flemme. Ton cerveau ne fuit pas la tâche… il fuit le malaise qu'elle te donne. Le stress, l'ennui, la peur de mal faire.
 [teasing] Alors il te propose mieux : ranger ta chambre. Regarder un documentaire sur les pingouins. Trier tes applis par couleur.
-[thoughtful] Et souvent, ceux qui procrastinent le plus… c'est ceux qui ont peur que ce soit pas parfait.
-[warmly] L'astuce ? Deux minutes. Commence juste deux minutes. Le plus dur, c'est de démarrer… après, ton cerveau suit.
-[deadpan] Bon. Tu peux retourner à ce que t'étais censé faire.
+[amused] Et le pire, c'est que ça marche : ta chambre n'est jamais aussi propre que la veille d'un exam.
+[lively] Alors piège-le. Dis-lui : « juste deux minutes ». Il accepte… et deux minutes plus tard, t'es lancé.
+[proud] Ton cerveau s'est fait avoir. Ce qui prouve bien une chose… t'es encore plus intelligent que lui.
