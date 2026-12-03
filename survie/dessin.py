@@ -445,6 +445,20 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
     if prop == 'lampe':
         hx, hy = hands[-1]
         shape(c, rrect(hx - 70, hy - 18, 70, 36, 8), '#333333', 4)
+    if prop == 'gant':
+        hx, hy = hands[1]
+        c.save(); c.rotate(-10, hx, hy)
+        mit = skia.Path(); mit.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(hx - h * 0.065, hy - h * 0.09, h * 0.13, h * 0.17), h * 0.06, h * 0.06))
+        thumb = oval(hx - h * 0.075, hy - h * 0.02, h * 0.03, h * 0.05)
+        mit = skia.Op(mit, thumb, skia.PathOp.kUnion_PathOp)
+        shape(c, mit, '#D9443A')
+        c.save(); c.clipPath(mit, doAntiAlias=True)
+        for i in range(-4, 5):
+            c.drawLine(hx + i * h * 0.025, hy - h * 0.1, hx + i * h * 0.025, hy + h * 0.1, P('#FFFFFF', 'stroke', 3, a=120))
+            c.drawLine(hx - h * 0.1, hy + i * h * 0.025, hx + h * 0.1, hy + i * h * 0.025, P('#FFFFFF', 'stroke', 3, a=120))
+        c.restore()
+        shape(c, rrect(hx - h * 0.07, hy + h * 0.06, h * 0.14, h * 0.035, 6), '#FFFFFF', 3)
+        c.restore()
     if prop == 'pantoufle':
         hx, hy = hands[1]
         c.save(); c.rotate(-25, hx, hy)
