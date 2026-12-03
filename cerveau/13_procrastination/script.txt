@@ -3,5 +3,6 @@
 [lively] Bon. En vrai, c'est pas de la flemme. Ton cerveau ne fuit pas la tâche… il fuit le malaise qu'elle te donne. Le stress, l'ennui, la peur de mal faire.
 [teasing] Alors il te propose mieux : ranger ta chambre. Regarder un documentaire sur les pingouins. Trier tes applis par couleur.
 [amused] Et le pire, c'est que ça marche : ta chambre n'est jamais aussi propre que la veille d'un exam.
-[lively] Alors piège-le. Dis-lui : « juste deux minutes ». Il accepte… et deux minutes plus tard, t'es lancé.
-[proud] Ton cerveau s'est fait avoir. Ce qui prouve bien une chose… t'es encore plus intelligent que lui.
+[dramatic, proud] Faire tout à la dernière minute, c'est pas un défaut. C'est un talent. Les autres bossent trois semaines… toi, tu fais pareil en une nuit. Avec un café. En pyjama.
+[confident] Alors si un jour tu doutes de tes capacités… souviens-toi : t'as déjà rendu un dossier de vingt pages écrit en deux heures.
+[deadpan] Personne ne sait comment. Même pas toi.
