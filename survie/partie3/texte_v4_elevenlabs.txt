@@ -3,7 +3,7 @@
 [tense] Dix minutes plus tard, elle revient. Toute calme. « Y'avait personne. »
 [curious] Bizarre… elle porte un gant de cuisine. À une seule main.
 [excited] Jour 11. Le talkie du vigile grésille : « Ici l'armée. Évacuation demain, 8 heures, sur le parking. Les personnes mordues… restent ici. »
-[whispers] Cette nuit, tu vois la mamie enlever son gant. Une morsure. Une morsure de… dentier.
+[dramatic] Cette nuit, tu vois la mamie enlever son gant. Une morsure. Une morsure de… dentier.
 [sarcastic] Gérard avait un dentier.
-[whispers] Elle te regarde : « Dis rien. »
+[serious] Elle te regarde droit dans les yeux : « Dis rien. »
 [teasing] Tu préviens l'armée… ou tu gardes le secret ?
