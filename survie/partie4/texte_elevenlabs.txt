@@ -1,9 +1,8 @@
-[dramatic] Cette mamie de 82 ans est devenue la personne la plus importante de la planète. Et elle te déteste.
-[fast] Rappel : apocalypse zombie, t'es coincé dans un Carrefour. La mamie s'est fait mordre par son mari zombie. Et toi… t'as tout dit à l'armée.
-[tense] 8 heures. L'hélico se pose. Les soldats la scannent…
-[surprised] Bip vert. Immunisée. Elle est pas malade. Son sang… c'est le vaccin.
-[excited] Le colonel se met à genoux. On lui apporte une couverture, un café, un fauteuil. La mamie va sauver l'humanité.
-[sarcastic] Et sa première décision officielle… c'est toi. Elle te pointe du doigt : « Lui, il m'a dénoncée. Il reste ici. »
-[dramatic] L'hélico décolle. Le vigile te fait coucou par le hublot. T'es tout seul.
-[tense] Le soir, le talkie grésille. C'est elle : « Je te reprends… à une condition. Ramène-moi Gérard. Vivant. Enfin… pas trop mort. »
-[teasing] Tu vas chercher Gérard… ou tu te débrouilles seul ?
+[dramatic] Une mamie de 82 ans vient de voler un hélicoptère de l'armée.
+[fast] Rappel : zombies, t'es coincé dans un Carrefour, et la mamie cache une morsure de son mari zombie. Toi, t'as tout dit à l'armée.
+[tense] 8 heures. Les soldats l'attrapent… elle leur file entre les doigts. Elle court au parking. Elle saute dans l'hélico.
+[excited] Le moteur démarre. Sur le siège passager : Gérard. Zombie. Avec sa ceinture.
+[sarcastic] Le colonel hurle. Elle lui fait un bras d'honneur. Et elle décolle.
+[tense] Dix secondes plus tard, le talkie grésille. C'est elle : « Euh… c'est quel bouton pour atterrir ? »
+[dramatic] L'hélico fait demi-tour. Il fonce droit sur le Carrefour.
+[teasing] Tu cours… ou tu l'aides à atterrir ?
