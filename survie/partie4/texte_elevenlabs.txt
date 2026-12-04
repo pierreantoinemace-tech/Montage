@@ -1,18 +1,8 @@
-=== A. LA MARRAINE (recommandée) ===
 [dramatic] Une mamie de 82 ans vient de voler un hélicoptère de l'armée.
 [fast] Rappel : zombies, t'es coincé dans un Carrefour, et la mamie cache une morsure. Toi, t'as tout dit à l'armée.
 [tense] 8 heures. Trois soldats l'attrapent. Dix secondes plus tard… ils sont tous les trois par terre.
 [surprised] Elle saute dans l'hélico. Elle démarre sans les clés. Elle pilote comme une pro. Trop comme une pro.
 [serious] Le colonel tape son nom dans l'ordinateur. Ginette Moreau. Recherchée par Interpol depuis 1987. Surnom : « la Marraine ».
-[dramatic] Le talkie grésille. C'est elle : « Chez nous, les balances… on les oublie jamais. »
-[teasing] Tu t'enfuis… ou tu lui proposes de bosser pour elle ?
-
-=== B. LE CRASH ===
-[dramatic] Une mamie de 82 ans vient de voler un hélicoptère de l'armée.
-[fast] Rappel : zombies, t'es coincé dans un Carrefour, et la mamie cache une morsure. Toi, t'as tout dit à l'armée.
-[tense] 8 heures. Elle file entre les doigts des soldats, saute dans l'hélico… et décolle.
-[sarcastic] Le talkie grésille : « Euh… c'est quel bouton pour atterrir ? »
-[dramatic] Crash. En plein parking. L'explosion s'entend à dix kilomètres.
-[tense] Et dans toute la ville… dix mille zombies tournent la tête. Vers le Carrefour.
-[surprised] Dans la fumée, la mamie sort de l'épave. Pas une égratignure. Une mitraillette dans chaque main.
-[teasing] Tu te bats à côté d'elle… ou tu la laisses seule face à la horde ?
+[tense] Le colonel te regarde : « Aide-nous à l'attraper, et on t'évacue. »
+[dramatic] Au même moment, le talkie grésille. C'est elle : « Rejoins-moi. Sinon… les balances, on les oublie jamais. »
+[teasing] Alors… l'armée, ou la mafia ?
