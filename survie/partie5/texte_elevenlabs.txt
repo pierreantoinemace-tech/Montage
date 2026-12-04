@@ -1,0 +1,10 @@
+[dramatic] Dans trente secondes, ce Carrefour va exploser. Et c'est toi qui vas appuyer sur le bouton.
+[fast] Rappel : apocalypse zombie. La gentille mamie était en fait la Marraine, chef de la mafia. Et toi… t'as choisi de la rejoindre.
+[excited] Première surprise : le vigile. C'était son garde du corps. Depuis 1987.
+[sarcastic] Deuxième surprise : le plan. Le caddie devient un tank. Les meules de comté… deviennent des bombes.
+[tense] Dehors : l'armée d'un côté. Dix mille zombies de l'autre. Et vous trois au milieu.
+[shouting] La Marraine hurle : « FONCEZ ! »
+[excited] Le caddie-tank défonce la vitrine. Les zombies volent. Les soldats plongent.
+[dramatic] L'hélico vous récupère sur le toit. La mamie sort une télécommande. Elle te la tend : « À toi l'honneur. »
+[tense] Trois… deux… un…
+[sarcastic] Bon. Faudra trouver un autre supermarché.
