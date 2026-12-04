@@ -1,0 +1,35 @@
+=== 1. L'HÉLICO VOLÉ ===
+[dramatic] Une mamie de 82 ans vient de voler un hélicoptère de l'armée.
+[fast] Rappel : zombies, t'es coincé dans un Carrefour, et la mamie cache une morsure de son mari zombie. Toi, t'as tout dit à l'armée.
+[tense] 8 heures. Les soldats l'attrapent… elle leur file entre les doigts. Elle court au parking. Elle saute dans l'hélico.
+[excited] Le moteur démarre. Sur le siège passager : Gérard. Zombie. Avec sa ceinture.
+[sarcastic] Le colonel hurle. Elle lui fait un bras d'honneur. Et elle décolle.
+[tense] Le talkie grésille : « Je reviens… si tu t'excuses. Devant tout le monde. À genoux. »
+[teasing] Tu t'excuses… ou tu laisses la mamie partir avec l'hélico ?
+
+=== 2. C'EST TOI QUI BIPES ===
+[dramatic] T'as dénoncé une mamie à l'armée. Résultat : c'est toi qu'ils mettent en quarantaine.
+[fast] Rappel : zombies, t'es coincé dans un Carrefour, la mamie cache une morsure de son mari zombie. T'as tout dit aux soldats.
+[tense] 8 heures. Ils scannent la main de la mamie… Rien. Nickel. Fond de teint.
+[surprised] Ils te scannent toi… Bip rouge.
+[sarcastic] Sur ton bras : une marque de dentier. Cette nuit, pendant que tu dormais, la mamie t'a mordu. Avec le dentier de Gérard.
+[dramatic] On te met en cage. La mamie monte dans l'hélico. Le vigile te fait coucou.
+[teasing] Tu la dénonces encore… ou tu dis que c'est un suçon ?
+
+=== 3. LA FAUSSE ARMÉE ===
+[dramatic] L'armée est venue nous sauver. Sauf que c'était pas l'armée.
+[fast] Rappel : zombies, t'es coincé dans un Carrefour, la mamie cache une morsure. T'as tout balancé au talkie.
+[tense] 8 heures. Un hélico. Des soldats. Ils t'écoutent, ils notent, ils hochent la tête.
+[curious] Bizarre. Le colonel porte des tongs. Et son badge dit… « Directeur du magasin ».
+[sarcastic] C'est le directeur du Carrefour. Il vient récupérer son magasin. Et il a vu les comptes : vous avez mangé tout le rayon fromage.
+[shouting] « Douze mille euros de comté ! Qui va payer ?! »
+[teasing] Tu paies… ou tu dénonces encore la mamie ?
+
+=== 4. GÉRARD CONTRE L'ARMÉE ===
+[dramatic] Un zombie de 85 ans vient de faire fuir l'armée française.
+[fast] Rappel : zombies, t'es coincé dans un Carrefour, la mamie cache une morsure de son mari zombie, Gérard. T'as tout dit à l'armée.
+[tense] 8 heures. Les soldats l'attrapent : « Madame, vous restez ici. »
+[dramatic] Et là… la porte de la réserve explose.
+[excited] Gérard. Zombie. En béret. Il charge. Il mord le colonel… avec son dentier. Ça fait pas mal. Mais ça fait très peur.
+[sarcastic] Les soldats s'enfuient. L'hélico décolle… vide. Gérard prend la main de Ginette. Romantique.
+[teasing] Tu cours après l'hélico… ou tu restes avec le couple zombie ?
