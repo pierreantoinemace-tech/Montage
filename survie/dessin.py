@@ -13,7 +13,7 @@ LINE = '#2B2118'
 LW = 5
 ST = dict(wall='#E9D9B6', wall2='#D9C49C', floor='#CDBF9F', floor_line='#B3A482',
           zombie='#7C9A5B', zombie_dark='#4F6B39', glass='#9CC3D6', skin='#F6F2EA',
-          toi='#3D6FA8', vigile='#2C3446', controleur='#2F6F7E', gerard='#B9A07A', soldat='#5A6B3E', colonel='#4E5B3A', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
+          toi='#3D6FA8', vigile='#2C3446', controleur='#2F6F7E', gerard='#B9A07A', soldat='#5A6B3E', colonel='#4E5B3A', mere='#E07A5F', pere='#4C7BAA', soeur='#9C5D8F', facteur='#F2C14E', voisine='#5E8C61', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
           accent='#E8452C', key='#FFD23F',
           products=['#C9553F', '#E0A243', '#5E8C61', '#4C7BAA', '#D9CBA0', '#9C5D8F'])
 
@@ -336,9 +336,9 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
     sh_y = hcy + r * 1.05
     hip_y = fy_body - h * 0.40
     tw = h * {'vigile': 0.40, 'controleur': 0.36, 'gerard': 0.37, 'soldat': 0.38, 'colonel': 0.40}.get(kind, 0.33)
-    cloth = ST[kind]
-    legc = {'toi': '#3B3F52', 'vigile': '#1F2433', 'mamie': '#E9D6C3', 'controleur': '#23313A', 'gerard': '#5B5F66', 'soldat': '#3B4530', 'colonel': '#3B4530'}[kind]
-    shoe = {'toi': '#EDEDED', 'vigile': '#151515', 'mamie': '#6B3F2A', 'controleur': '#151515', 'gerard': '#5A3A22', 'soldat': '#151515', 'colonel': '#151515'}[kind]
+    cloth = ST.get(kind, '#888888')
+    legc = {'toi': '#3B3F52', 'vigile': '#1F2433', 'mamie': '#E9D6C3', 'controleur': '#23313A', 'gerard': '#5B5F66', 'soldat': '#3B4530', 'colonel': '#3B4530'}.get(kind, '#3B3F52')
+    shoe = {'toi': '#EDEDED', 'vigile': '#151515', 'mamie': '#6B3F2A', 'controleur': '#151515', 'gerard': '#5A3A22', 'soldat': '#151515', 'colonel': '#151515'}.get(kind, '#333333')
     if blink is None:
         blink = (t % 3.1) < 0.12
     for side in (-1, 1):
@@ -394,6 +394,16 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
                 shape(c, rrect(x - tw * 0.36 + k * tw * 0.09, sh_y + h * 0.03, tw * 0.07, h * 0.035, 3), cl, 2)
             for side in (-1, 1):
                 shape(c, rrect(x + side * tw * 0.42 - tw * 0.1, sh_y - 6, tw * 0.2, h * 0.03, 5), '#FFD23F', 3)
+        if kind == 'mere':
+            shape(c, rrect(x - tw * 0.3, sh_y + h * 0.1, tw * 0.6, bottom - sh_y - h * 0.08, 14), '#FFFFFF', 4)
+            shape(c, rrect(x - tw * 0.14, sh_y + h * 0.28, tw * 0.28, h * 0.07, 6), '#F2D7CF', 3)
+        if kind == 'pere':
+            shape(c, poly([(x - tw * 0.2, sh_y + 2), (x + tw * 0.2, sh_y + 2), (x, sh_y + h * 0.1)]), '#FFFFFF', 3)
+            shape(c, poly([(x - 10, sh_y + h * 0.06), (x + 10, sh_y + h * 0.06), (x + 14, sh_y + h * 0.25), (x, sh_y + h * 0.29), (x - 14, sh_y + h * 0.25)]), '#B3261E', 3)
+        if kind == 'facteur':
+            c.drawLine(x - tw * 0.45, sh_y + 6, x + tw * 0.35, hip_y - h * 0.02, P('#6B4E2E', 'stroke', 12))
+            shape(c, rrect(x + tw * 0.15, hip_y - h * 0.12, tw * 0.45, h * 0.13, 8), '#8C6A3E', 4)
+            text(c, 'LA POSTE', x, sh_y + h * 0.13, h * 0.04, '#2B4C8C')
         if kind == 'gerard':
             shape(c, poly([(x - tw * 0.22, sh_y + 2), (x + tw * 0.22, sh_y + 2), (x, sh_y + h * 0.13)]), '#FFFFFF', 3)
             for k in range(3):
@@ -437,8 +447,8 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
         hair.quadTo(x, hcy - r * 0.6, x - r * 0.7, hcy - r * 0.35)
         hair.close()
         shape(c, hair, '#D8D8D8')
-    if kind in ('vigile', 'controleur'):
-        capc = ST['vigile'] if kind == 'vigile' else '#1E4F5A'
+    if kind in ('vigile', 'controleur', 'facteur'):
+        capc = {'vigile': ST['vigile'], 'controleur': '#1E4F5A', 'facteur': '#2B4C8C'}[kind]
         if back:
             shape(c, rrect(x - r * 0.95, hcy - r * 1.12, r * 1.9, r * 0.6, r * 0.25), capc)
         else:
@@ -446,6 +456,22 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
             shape(c, rrect(x - r * 1.25, hcy - r * 0.66, r * 1.4, r * 0.18, 6), capc, 3)
             if kind == 'controleur':
                 c.drawRect(skia.Rect.MakeLTRB(x - r * 0.95, hcy - r * 0.86, x + r * 0.95, hcy - r * 0.76), P('#E8452C'))
+    HAIR = {'mere': ('#6B3F2A', 'carre'), 'pere': ('#3A2418', 'court'), 'soeur': ('#2B1B12', 'queue'),
+            'voisine': ('#C0392B', 'carre')}
+    if kind in HAIR and not back:
+        hc, style = HAIR[kind]
+        hair = skia.Path()
+        hair.addArc(skia.Rect.MakeLTRB(x - r * 1.02, hcy - r * 1.08, x + r * 1.02, hcy + r * 0.95), 180, 180)
+        if style == 'court':
+            hair.lineTo(x + r * 0.8, hcy - r * 0.45); hair.quadTo(x, hcy - r * 0.75, x - r * 0.8, hcy - r * 0.45)
+        else:
+            hair.lineTo(x + r * 1.0, hcy + r * 0.55); hair.lineTo(x + r * 0.72, hcy + r * 0.55)
+            hair.lineTo(x + r * 0.72, hcy - r * 0.35); hair.quadTo(x, hcy - r * 0.7, x - r * 0.72, hcy - r * 0.35)
+            hair.lineTo(x - r * 0.72, hcy + r * 0.55); hair.lineTo(x - r * 1.0, hcy + r * 0.55)
+        hair.close()
+        if style == 'queue':
+            shape(c, oval(x + r * 1.05, hcy - r * 0.3, r * 0.3, r * 0.55), hc)
+        shape(c, hair, hc)
     if kind == 'soldat':
         helm = skia.Path(); helm.addArc(skia.Rect.MakeLTRB(x - r * 1.1, hcy - r * 1.25, x + r * 1.1, hcy + r * 0.6), 180, 180); helm.close()
         shape(c, helm, '#4A5833')
