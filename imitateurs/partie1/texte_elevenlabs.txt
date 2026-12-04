@@ -2,7 +2,8 @@
 [tense] Jour 1. Ta mère t'appelle : « À table ! » Tu descends.
 [casual] Ton père lit son journal. Ta sœur scrolle sur TikTok. Ta mère sert les pâtes.
 [surprised] Sauf que ta mère… a six yeux. Et une langue de deux mètres.
-[sarcastic] Elle te sourit : « Tu reprends des pâtes, mon chéri ? » Même voix. Même tablier. Elle vient de manger la télécommande.
-[tense] Ton père ne voit rien. Ta sœur non plus.
-[dramatic] Puis elle te fait un clin d'œil. Avec ses six yeux. « Toi… tu me vois, hein ? »
-[teasing] Tu réponds… ou tu fais semblant de rien voir ?
+[sarcastic] Elle te sourit : « Tu reprends des pâtes, mon chéri ? » Même voix. Même tablier. Personne ne voit rien.
+[casual] Tu dis que t'as oublié un truc. Tu sors. Tranquille.
+[tense] Dehors… le facteur a douze bras. La voisine marche au plafond de l'abribus. Et tout le monde dit bonjour comme si de rien n'était.
+[dramatic] Tu fonces dans ta chambre. Tu fermes la porte.
+[teasing] Tu te barricades… ou tu pars chercher ta vraie mère ?
