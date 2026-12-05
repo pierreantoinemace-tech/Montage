@@ -2,7 +2,7 @@
 [fast] Rappel : des monstres imitent nos voix. Et t'es le seul à voir leur vrai visage.
 [tense] Jour 2. Tu fouilles la ville. Le parc. La gare. Son boulot. Rien.
 [dramatic] Jour 4. Tu repasses discrètement à la maison, et là, tu te figes… À table, à ta place, il y a toi. Il a ton sourire. Ta voix. Et six yeux.
-[curious] Ton téléphone vibre. Ta mère : « Vieux cinéma. Viens vite. »
+[curious] Ton téléphone vibre. Ta mère : « Vieux cinéma. Viens vite. » Alors tu cours le plus vite possible.
 [tense] Elle est là. Deux yeux. Normale. « Mon chéri… t'as maigri. Ça fait des jours que je te cherche. »
 [surprised] Mais derrière elle… une deuxième mère. Normale aussi. « Chéri, ne l'écoute pas ! Rentre à la maison, je t'ai gardé des pâtes. »
 [dramatic] Une des deux ment.
