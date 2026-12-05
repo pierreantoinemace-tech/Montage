@@ -1,0 +1,8 @@
+[dramatic] Ta mère a été remplacée par un monstre. Aujourd'hui, tu pars chercher la vraie.
+[fast] Rappel : des monstres imitent nos voix. Et t'es le seul à voir leur vrai visage.
+[tense] Jour 2. Tu sors par la fenêtre. Dans la rue, le boulanger a trois têtes. Il te dit : « Bonne journée ! » Tu souris.
+[curious] Ton téléphone vibre. Un message de ta mère : « Parking de l'hôpital. Viens seul. »
+[tense] Tu y vas. Elle est là. Deux yeux. Une langue normale. C'est elle. La vraie.
+[surprised] Elle te serre dans ses bras… et elle te dit : « Moi aussi, je les vois. Depuis vingt ans. »
+[dramatic] « Et ton père… n'a jamais été humain. »
+[teasing] Tu retournes sauver ta sœur… ou tu t'enfuis avec ta mère ?
