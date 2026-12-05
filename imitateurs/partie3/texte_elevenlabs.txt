@@ -1,8 +1,9 @@
-[dramatic] Ta mère t'a sauvé des monstres à six yeux. Puis tu t'es vu dans le rétro.
+[dramatic] Ta mère t'a interdit une seule chose ce soir : regarder dans le rétro.
 [fast] Rappel : des monstres imitent nos voix, et toi seul vois leur vrai visage. Hier, deux mères. T'as choisi la première. La preuve ? Les pâtes du jour 1, c'est la fausse qui les avait servies.
 [tense] Vous sautez dans la voiture. Ta mère démarre : « Je vais tout t'expliquer. Mais là, il faut partir. »
 [tense] Sur l'autoroute, des dizaines de monstres à six yeux courent derrière vous. De plus en plus vite.
 [serious] Ta mère serre le volant : « Surtout… ne regarde pas le rétro. »
 [surprised] Tu regardes. Ton reflet a six yeux.
-[dramatic] « Ils ne te chassent pas. Ils viennent te récupérer. Je t'ai pris à eux… quand t'étais bébé. »
-[teasing] Tu lui dis de s'arrêter… ou vous foncez ?
+[dramatic] Ta mère soupire : « Ils ne te chassent pas. Ils viennent te récupérer. Je t'ai pris à eux quand t'étais bébé… comme les autres. »
+[tense] Clic. Les portières se verrouillent.
+[teasing] Tu lui demandes qui sont « les autres »… ou tu ouvres la portière en marche ?
