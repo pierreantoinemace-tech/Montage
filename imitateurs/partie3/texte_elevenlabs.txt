@@ -1,7 +1,7 @@
-[dramatic] Un monstre à six yeux pleurait en te courant après. Et ta mère… avait l'air agacée.
+[dramatic] Ta mère a attendu ce soir pendant dix-huit ans. Et le gardien vient de lui demander : « C'est lui ? »
 [fast] Rappel : des monstres imitent nos voix, et toi seul vois leur vrai visage. Hier, deux mères. T'as choisi la première. La preuve ? Les pâtes du jour 1, c'est la fausse qui les avait servies.
 [tense] Vous sautez dans la voiture. Derrière, des dizaines de monstres à six yeux courent après vous. L'un d'eux… pleure.
 [curious] Tu regardes ta mère. Elle ne dit rien. Elle a juste l'air… contrariée.
 [tense] Elle s'arrête devant un camp entouré de grillages. Le gardien se penche vers elle. Tu entends à peine : « C'est lui ? » Elle répond : « Oui. »
 [curious] À l'intérieur, tout est normal. Des enfants jouent. Un barbecue. Des gens qui sourient. Mais ils sourient tous… exactement pareil. Et quand tu passes, ils arrêtent tous de bouger.
-[teasing] Tu demandes au gardien ce que veut dire « c'est lui »… ou tu repars chercher le monstre qui pleurait ?
+[teasing] Alors… tu fais confiance à ceux qui sourient trop… ou au monstre qui pleure ?
