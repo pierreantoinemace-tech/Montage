@@ -3,7 +3,7 @@
 [tense] Jour 2. Tu fouilles la ville. Le parc. La gare. Son boulot. Rien.
 [tense] Jour 4. Tu repasses discrètement à la maison… et à table, à ta place, il y a toi. En monstre. Qui mange tes pâtes.
 [curious] Ton téléphone vibre. Ta mère : « Vieux cinéma. Viens vite. »
-[tense] Elle est là. Deux yeux. Normale. « Mon chéri… t'as maigri. T'as mangé depuis trois jours ? »
-[surprised] Mais derrière elle… une deuxième mère. Normale aussi. « Chéri, ne l'écoute pas ! Je t'ai fait des crêpes ce matin, tu te souviens ? »
+[tense] Elle est là. Deux yeux. Normale. « Mon chéri… t'as maigri. Ça fait des jours que je te cherche. »
+[surprised] Mais derrière elle… une deuxième mère. Normale aussi. « Chéri, ne l'écoute pas ! Rentre à la maison, je t'ai gardé des pâtes. »
 [dramatic] Une des deux ment.
 [teasing] Tu crois la première… ou la deuxième ?
