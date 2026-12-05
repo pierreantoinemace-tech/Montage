@@ -1,7 +1,8 @@
-[dramatic] Pourquoi t'es le seul à voir les monstres ? Ta mère vient de te donner la réponse.
-[fast] Rappel : des monstres imitent nos voix. Hier, deux mères devant toi. T'as choisi la première. Bonne réponse.
-[curious] La preuve ? La fausse a dit : « Je t'ai gardé des pâtes. » Les pâtes, c'était le dîner du jour 1. Et ce soir-là, ta vraie mère avait déjà disparu. La seule qui a pu te garder des pâtes… c'est celle qui les a servies.
-[tense] Vous fuyez en voiture. Ta mère ne dit rien. Puis elle lâche : « Tu sais pourquoi tu les vois ? Parce que ton père est l'un d'eux. Depuis dix-huit ans. »
-[dramatic] « T'es à moitié comme eux. »
-[surprised] Tu regardes dans le rétro. Ton reflet cligne des yeux. Toi, non.
-[teasing] Tu restes avec ta mère… ou tu retournes voir ton père ?
+[fast] Rappel : des monstres imitent nos voix, et toi seul vois leur vrai visage. Hier, deux mères identiques. Tu choisis la première… et vous vous enfuyez.
+[curious] La preuve ? Les pâtes du jour 1, c'est la fausse qui les avait servies. Ta vraie mère avait disparu depuis le matin.
+[tense] Dans la voiture, ta mère serre le volant : « Je vais tout t'expliquer. Mais là, il faut partir. »
+[tense] Sur la route, des détails te dérangent. Elle prend des petites rues, sans GPS… comme si elle avait déjà fait le trajet. Et à son poignet, un bracelet d'hôpital. Avec ton nom dessus.
+[dramatic] Elle se gare devant un vieil hôpital. « Ici, ils vont pouvoir te soigner. »
+[tense] Un couloir. Une porte. Une salle pleine d'ados comme toi. Endormis. Une perfusion violette dans le bras.
+[surprised] Un médecin s'approche. Six yeux. Il sourit à ta mère : « Merci, madame. Avec lui, ça fait le compte. »
+[teasing] Tu fuis… ou tu te bats ?
