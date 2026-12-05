@@ -13,7 +13,7 @@ LINE = '#2B2118'
 LW = 5
 ST = dict(wall='#E9D9B6', wall2='#D9C49C', floor='#CDBF9F', floor_line='#B3A482',
           zombie='#7C9A5B', zombie_dark='#4F6B39', glass='#9CC3D6', skin='#F6F2EA',
-          toi='#3D6FA8', vigile='#2C3446', controleur='#2F6F7E', gerard='#B9A07A', soldat='#5A6B3E', colonel='#4E5B3A', mere='#E07A5F', pere='#4C7BAA', soeur='#9C5D8F', facteur='#F2C14E', voisine='#5E8C61', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
+          toi='#3D6FA8', vigile='#2C3446', controleur='#2F6F7E', gerard='#B9A07A', soldat='#5A6B3E', colonel='#4E5B3A', mere='#E07A5F', mere2='#3E5C6B', pere='#4C7BAA', soeur='#9C5D8F', facteur='#F2C14E', voisine='#5E8C61', mamie='#B48AC4', skirt='#6E5A7E', caddie='#9AA3AD',
           accent='#E8452C', key='#FFD23F',
           products=['#C9553F', '#E0A243', '#5E8C61', '#4C7BAA', '#D9CBA0', '#9C5D8F'])
 
@@ -456,7 +456,7 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
             shape(c, rrect(x - r * 1.25, hcy - r * 0.66, r * 1.4, r * 0.18, 6), capc, 3)
             if kind == 'controleur':
                 c.drawRect(skia.Rect.MakeLTRB(x - r * 0.95, hcy - r * 0.86, x + r * 0.95, hcy - r * 0.76), P('#E8452C'))
-    HAIR = {'mere': ('#6B3F2A', 'carre'), 'pere': ('#3A2418', 'court'), 'soeur': ('#2B1B12', 'queue'),
+    HAIR = {'mere': ('#6B3F2A', 'carre'), 'mere2': ('#6B3F2A', 'carre'), 'pere': ('#3A2418', 'court'), 'soeur': ('#2B1B12', 'queue'),
             'voisine': ('#C0392B', 'carre')}
     if kind in HAIR and not back:
         hc, style = HAIR[kind]
