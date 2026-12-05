@@ -14,6 +14,8 @@ from dessin import W, H, P, shape, rrect, oval, poly, text, lerp, clamp, ease, e
 _spec = importlib.util.spec_from_file_location('imi1', os.path.join(os.path.dirname(HERE), 'partie1', 'montage.py'))
 p1 = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(p1)
 MONSTRE = p1.MONSTRE
+sys.path.insert(0, os.path.dirname(HERE))
+import decors as DC
 
 
 def _fix(words):
@@ -75,35 +77,12 @@ class Sombre(S.Episode):
 
 # ------------------------------------------------------------------ décors
 def nuit_rue(c, gt):
-    D.sky(c, skia.Rect.MakeLTRB(-200, -200, W + 200, 1300), 'nuit')
-    for k, (x, w, h, colr) in enumerate(((-40, 300, 520, '#4B4766'), (270, 260, 640, '#3E3A58'), (540, 280, 560, '#46425E'), (830, 300, 600, '#3A3650'))):
-        shape(c, rrect(x, 1300 - h, w, h, 6), colr, 6)
-        for j in range(2):
-            for i in range(2):
-                lit = (k + i + j) % 3 == 0
-                shape(c, rrect(x + 40 + i * (w / 2 - 20), 1300 - h + 60 + j * 180, w / 2 - 70, 120, 6), '#F2D27A' if lit else '#1A1E33', 4)
-    c.drawRect(skia.Rect.MakeLTRB(-200, 1300, W + 200, H + 300), P('#2A2838'))
-    c.drawLine(-200, 1300, W + 200, 1300, P(LINE, 'stroke', 6))
-    for x in (160, 900):  # lampadaires
-        c.drawLine(x, 1300, x, 700, P('#111111', 'stroke', 16))
-        c.drawCircle(x, 690, 26, P('#FFE9A6'))
-        c.drawCircle(x, 690, 160, P('#FFE9A6', a=35))
+    DC.rue(c, gt)
 
 
-def maison_nuit(c):
-    p1.maison(c)
-    S.darkness(c, 0.55, [('spot', (540, 1100), 900)])
-
-
-def cinema(c, gt):
-    nuit_rue(c, gt)
-    shape(c, rrect(120, 560, 840, 760, 8), '#5A2A2A', 8)
-    shape(c, rrect(80, 460, 920, 150, 10), '#2B1B1B', 8)
-    letters = 'CINÉMA'
-    for k, ch in enumerate(letters):
-        on = not (k == 2 and int(gt * 7) % 3 == 0)
-        text(c, ch, 230 + k * 125, 580, 110, '#FFD23F' if on else '#5A4A1A', LINE, 6)
-    shape(c, rrect(380, 880, 320, 440, 8), '#1A1010', 6)
+def maison_nuit(c, gt=0.0):
+    DC.salon(c, gt)
+    S.darkness(c, 0.5, [('spot', (540, 1100), 950)])
 
 
 def stamp(c, txt, x, y, prog, colr=None, size=120, rot=-8):
@@ -129,7 +108,7 @@ def croix(c, x, y, s, prog):
 
 # ------------------------------------------------------------------ plans
 def s_hook(c, lt, gt):
-    maison_nuit(c)
+    maison_nuit(c, gt)
     info = D.person(c, 540, 2350, 1650, 'mere', 'fier', 'bas', t=gt, blink=False)
     p1.monstrify(c, info, gt, tongue=0.5 + 0.3 * math.sin(gt * 3))
     text(c, 'TA MÈRE', 540, 230, 150, '#FFFFFF', LINE, 18)
@@ -137,16 +116,19 @@ def s_hook(c, lt, gt):
 
 
 def s_depart(c, lt, gt):
-    nuit_rue(c, gt)
-    shape(c, rrect(620, 800, 360, 500, 8), '#4B4766', 6)  # ta maison
-    shape(c, rrect(700, 880, 200, 160, 6), '#F2D27A', 5)
-    info = {'head': (800, 950, 55)}
-    c.drawCircle(800, 960, 50, P('#2A1A3A'))
-    for k in (-1, 0, 1):
-        c.drawCircle(800 + k * 16, 950, 6, P('#FFE14D')); c.drawCircle(800 + k * 16, 968, 6, P('#FFE14D'))
-    D.person(c, lerp(380, 300, ease(lt / 1.8)), 1850, 760, 'toi', 'decide', 'lampe', t=gt * 2, prop='lampe', back=False, look=1)
+    DC.maison_dehors(c, gt)
+    def inside(cc):
+        DC.salon(cc, gt)
+        cc.drawRect(skia.Rect.MakeWH(W, H), P('#000000', a=60))
+        info = D.person(cc, 640, 1500, 700, 'mere', 'fier', 'bas', t=gt)
+        p1.monstrify(cc, info, gt, tongue=0.4)
+    DC.fenetre(c, 520, 560, 1000, 1000, inside, gt)
+    DC.buisson(c, 760, 1720, 1.1)
+    c.drawRect(skia.Rect.MakeLTRB(-200, 1700, W + 200, H + 300), P('#1E3A28'))
+    D.person(c, lerp(380, 300, ease(lt / 1.8)), 1900, 760, 'toi', 'decide', 'lampe', t=gt * 2, prop='lampe', look=1)
+    S.darkness(c, 0.35, [('spot', (760, 780), 420)])
     if gt > wt('VRAIE') - 0.1:
-        text(c, 'LA VRAIE ?', 380, 400, 140, '#FFFFFF', LINE, 16, scale=back_out((gt - wt('VRAIE') + 0.1) / 0.2))
+        text(c, 'LA VRAIE ?', 380, 330, 140, '#FFFFFF', LINE, 16, scale=back_out((gt - wt('VRAIE') + 0.1) / 0.2))
 
 
 def s_rappel(c, lt, gt):
@@ -158,30 +140,12 @@ def s_rappel(c, lt, gt):
 
 
 def lieu(c, gt, kind, lt):
-    nuit_rue(c, gt) if kind != 'parc' else None
-    if kind == 'parc':
-        D.sky(c, skia.Rect.MakeLTRB(-200, -200, W + 200, 1300), 'nuit')
-        c.drawRect(skia.Rect.MakeLTRB(-200, 1300, W + 200, H + 300), P('#1E3A28'))
-        for x in (180, 520, 880):
-            c.drawLine(x, 1300, x, 900, P('#3A2418', 'stroke', 40))
-            c.drawCircle(x, 820, 190, P('#2C5A3A')); c.drawCircle(x, 820, 190, P(LINE, 'stroke', 6))
-        shape(c, rrect(380, 1420, 320, 40, 8), '#6B4E2E', 5)
-        lab = 'LE PARC'
-    elif kind == 'gare':
-        shape(c, rrect(100, 600, 880, 700, 8), '#4E5866', 8)
-        shape(c, oval(540, 760, 120, 120), '#E9E4DA', 6)
-        c.drawLine(540, 760, 540, 690, P(LINE, 'stroke', 10)); c.drawLine(540, 760, 590, 760, P(LINE, 'stroke', 10))
-        lab = 'LA GARE'
-    else:
-        shape(c, rrect(240, 300, 600, 1000, 6), '#33405A', 8)
-        for j in range(6):
-            for i in range(3):
-                shape(c, rrect(290 + i * 180, 360 + j * 150, 140, 100, 4), '#1A1E33', 3)
-        lab = 'SON BOULOT'
+    {'parc': DC.parc, 'gare': DC.gare, 'bureau': DC.bureau}[kind](c, gt)
+    lab = {'parc': 'LE PARC', 'gare': 'LA GARE', 'bureau': 'SON BOULOT'}[kind]
     D.person(c, 540, 1850, 520, 'toi', 'peur', 'lampe', t=gt, prop='lampe')
-    S.darkness(c, 0.55, [('cone', (300, 1500), (700, 1100), 220)])
-    text(c, lab, 540, 330, 120, '#FFFFFF', LINE, 14)
-    croix(c, 540, 1050, 1.6, (lt - 0.25) / 0.45)
+    S.darkness(c, 0.45, [('cone', (300, 1500), (700, 1100), 240), ('spot', (540, 700), 600)])
+    text(c, lab, 540, 330 if kind != 'gare' else 590, 120, '#FFFFFF', LINE, 14)
+    croix(c, 540, 1180, 1.6, (lt - 0.25) / 0.45)
 
 
 def s_jour2(c, lt, gt):
@@ -208,42 +172,59 @@ def s_rien(c, lt, gt):
     text(c, 'RIEN.', 540, 1050, 260, '#FFFFFF', LINE, 20, scale=lerp(1.15, 1.0, ease_out(lt / 0.3)))
 
 
+def interieur_copie(cc, gt, h=640, fy=1750, zoom=1.0, eyes=0.0):
+    cc.save(); cc.translate(540, 1300); cc.scale(zoom, zoom); cc.translate(-540, -1300)
+    DC.salon(cc, gt)
+    im = D.person(cc, 860, 1650, 560, 'mere', 'fier', 'bas', t=gt, back=False, look=-1)
+    p1.monstrify(cc, im, gt, tongue=0.3)
+    info = D.person(cc, 540, fy, h, 'toi', 'fier', 'bas', t=gt, back=zoom < 1.3)
+    DC.table_diner(cc, 1550)
+    cc.restore()
+    return info
+
+
 def s_jour4(c, lt, gt):
-    z = 1 + 0.15 * ease(lt / 3.5)
-    c.save(); c.translate(540, 1000); c.scale(z, z); c.translate(-540, -1000)
-    maison_nuit(c)
-    shape(c, rrect(-40, 300, 260, 1100, 6), '#5A3E2E', 8)  # chambranle
+    z = 1 + 0.12 * ease(lt / 3.5)
     tf = wt('FIGES')
-    info = D.person(c, 360, 2050, 1100, 'toi', 'choc' if gt > tf - 0.1 else 'peur', 'bas', t=gt if gt < tf else tf, blink=False,
-                    bob=gt < tf)
+    c.save(); c.translate(540, 1000); c.scale(z, z); c.translate(-540, -1000)
+    DC.maison_dehors(c, gt)
+    DC.fenetre(c, 330, 620, 930, 1160, lambda cc: interieur_copie(cc, gt), gt)
+    c.drawRect(skia.Rect.MakeLTRB(-200, 1500, W + 200, H + 300), P('#1E3A28'))
+    D.person(c, 250, 1950, 900, 'toi', 'choc' if gt > tf - 0.1 else 'peur', 'peur', t=gt if gt < tf else tf, blink=False,
+             bob=gt < tf, look=1)
+    DC.buisson(c, 230, 1780, 1.3)
     c.restore()
-    stamp(c, 'JOUR 4', 540, 330, lt / 0.2, '#FFFFFF', 140, -5)
+    S.darkness(c, 0.3, [('spot', (630, 890), 600)])
+    stamp(c, 'JOUR 4', 540, 300, lt / 0.2, '#FFFFFF', 140, -5)
     if gt > tf - 0.05:
         c.drawRect(skia.Rect.MakeWH(W, H), P('#000000', a=90))
 
 
 def s_table(c, lt, gt):
-    z = 1 + 0.12 * ease(lt / 1.9)
-    c.save(); c.translate(540, 1300); c.scale(z, z); c.translate(-540, -1300)
-    maison_nuit(c)
-    D.person(c, 540, 1750, 640, 'toi', 'neutre', 'bas', t=gt, back=True)
-    p1.table(c, 1550)
+    z = 1 + 0.1 * ease(lt / 1.9)
+    c.save(); c.translate(540, 1000); c.scale(z, z); c.translate(-540, -1000)
+    DC.maison_dehors(c, gt)
+    DC.fenetre(c, 40, 260, 1040, 1500, lambda cc: interieur_copie(cc, gt), gt)
     c.restore()
-    S.darkness(c, 0.4, [('spot', (540, 1200), 650)])
+    c.drawPath(oval(140, 1650, 220, 160), P('#0E0F16', a=230))  # ta tête en amorce
+    c.drawPath(oval(140, 1950, 330, 260), P('#0E0F16', a=230))
 
 
 def s_copie(c, lt, gt):
-    z = 1 + 0.18 * ease(lt / 2.2)
-    c.save(); c.translate(540, 900); c.scale(z, z); c.translate(-540, -900)
-    maison_nuit(c)
-    info = D.person(c, 540, 2400, 1700, 'toi', 'fier', 'bas', t=gt, blink=False)
     ts = wt('SIX')
-    if gt > ts - 0.12:
-        p1.monstrify(c, info, gt, tongue=0.0, eyes=clamp((gt - ts + 0.12) / 0.3))
-    p1.table(c, 1720)
-    c.restore()
+    z = 1 + 0.12 * ease(lt / 2.2)
+    def inside(cc):
+        cc.save(); cc.translate(540, 900); cc.scale(z, z); cc.translate(-540, -900)
+        DC.salon(cc, gt)
+        info = D.person(cc, 540, 2400, 1700, 'toi', 'fier', 'bas', t=gt, blink=False)
+        if gt > ts - 0.12:
+            p1.monstrify(cc, info, gt, tongue=0.0, eyes=clamp((gt - ts + 0.12) / 0.3))
+        DC.table_diner(cc, 1720, assiettes=(540,))
+        cc.restore()
+    DC.maison_dehors(c, gt)
+    DC.fenetre(c, -30, 120, 1110, 1780, inside, gt, bars=False, rebord=False)
     if gt > ts - 0.1:
-        c.drawRect(skia.Rect.MakeWH(W, H), P(MONSTRE, a=50))
+        c.drawRect(skia.Rect.MakeLTRB(-200, -200, W + 200, H + 300), P(MONSTRE, a=50))
     if gt > wt('SOURIRE') - 0.1:
         text(c, 'TON SOURIRE', 540, 300, 100, '#FFFFFF', LINE, 12, alpha=255 if gt < wt('VOIX', 17.5) - 0.1 else 120)
     if gt > wt('VOIX', 17.5) - 0.1:
@@ -254,22 +235,21 @@ def s_copie(c, lt, gt):
 
 def s_sms(c, lt, gt):
     c.drawRect(skia.Rect.MakeLTRB(-200, -200, W + 200, H + 300), P('#0E0F16'))
+    DC.glow(c, 540, 900, 700, '#3A86FF', 40)
     vib = math.sin(gt * 90) * 10 if lt < 0.8 else 0
     c.save(); c.translate(vib, 0)
-    shape(c, rrect(250, 300, 580, 1200, 70), '#1A1A1A', 10)
-    c.drawRect(skia.Rect.MakeXYWH(280, 380, 520, 1040), P('#1E2433'))
-    text(c, 'MAMAN', 540, 470, 60, '#FFFFFF')
+    DC.telephone(c, gt, 540, 960, 1.0)
     tc = wt('CINÉMA')
     if gt > tc - 0.3:
-        D.bubble(c, 310, 560, 460, 180, (360, 760), (gt - tc + 0.3) / 0.2, '#3A86FF')
-        text(c, 'VIEUX CINÉMA.', 540, 670, 60, '#FFFFFF')
+        D.bubble(c, 300, 620, 460, 170, (340, 810), (gt - tc + 0.3) / 0.2, '#3A86FF')
+        text(c, 'VIEUX CINÉMA.', 530, 725, 60, '#FFFFFF')
     tv = wt('VIENS')
     if gt > tv - 0.1:
-        D.bubble(c, 310, 800, 460, 160, (360, 990), (gt - tv + 0.1) / 0.2, '#3A86FF')
-        text(c, 'VIENS VITE.', 540, 900, 64, '#FFFFFF')
+        D.bubble(c, 300, 850, 460, 160, (340, 1030), (gt - tv + 0.1) / 0.2, '#3A86FF')
+        text(c, 'VIENS VITE.', 530, 950, 64, '#FFFFFF')
     c.restore()
     if lt < 0.8:
-        text(c, 'BZZZ', 860, 300, 90, '#FFFFFF', LINE, 10, rot=10)
+        text(c, 'BZZZ', 900, 300, 90, '#FFFFFF', LINE, 10, rot=10)
 
 
 def s_cours(c, lt, gt):
@@ -285,22 +265,22 @@ def mere_reelle(c, gt, x=540, fy=2350, h=1650, emo='triste'):
 
 
 def s_retrouve(c, lt, gt):
-    cinema(c, gt)
-    D.person(c, 540, 1800, 620, 'mere2', 'triste', 'tend', t=gt)
-    S.darkness(c, 0.5, [('spot', (540, 1450), 520)])
+    DC.cinema_salle(c, gt)
+    D.person(c, 540, 1700, 600, 'mere2', 'triste', 'tend', t=gt)
+    S.darkness(c, 0.35, [('spot', (540, 1350), 520), ('spot', (540, 400), 600)])
     if gt > wt('DEUX', 24) - 0.1:
-        text(c, 'DEUX YEUX.', 540, 330, 120, '#FFFFFF', LINE, 14)
+        text(c, 'DEUX YEUX.', 540, 860, 120, '#FFFFFF', LINE, 14)
 
 
 def s_mere1(c, lt, gt):
-    cinema(c, gt)
+    DC.cinema_salle(c, gt)
     mere_reelle(c, gt)
-    S.darkness(c, 0.45, [('spot', (540, 1100), 750)])
+    S.darkness(c, 0.35, [('spot', (540, 1100), 750)])
     tc = wt('CHÉRI')
     bp = (gt - tc + 0.15) / 0.2
     if bp > 0:
         D.bubble(c, 70, 140, 940, 420, (520, 700), bp)
-        text(c, 'MON CHÉRI… T\'AS MAIGRI.', 540, 300, 72, LINE)
+        text(c, "MON CHÉRI… T'AS MAIGRI.", 540, 300, 72, LINE)
         if gt > wt('FAIT', 26.5) - 0.1:
             text(c, 'ÇA FAIT DES JOURS', 540, 410, 72, LINE)
             text(c, 'QUE JE TE CHERCHE.', 540, 500, 72, LINE)
@@ -309,19 +289,19 @@ def s_mere1(c, lt, gt):
 def s_derriere(c, lt, gt):
     z = 1 + 0.08 * ease(lt / 2.6)
     c.save(); c.translate(540, 1200); c.scale(z, z); c.translate(-540, -1200)
-    cinema(c, gt)
+    DC.cinema_salle(c, gt)
     td = wt('DEUXIÈME')
     u = ease((gt - td + 0.3) / 0.8)
-    D.person(c, 760, 1700, 560, 'mere2', 'neutre', 'bas', t=gt, blink=False)
-    D.person(c, 380, 1880, 680, 'mere2', 'triste', 'tend', t=gt)
+    D.person(c, 560, 1250, 380, 'mere2', 'neutre', 'bas', t=gt, blink=False)
+    D.person(c, 400, 1880, 700, 'mere2', 'triste', 'tend', t=gt)
     c.restore()
-    S.darkness(c, lerp(0.85, 0.5, u), [('spot', (380, 1500), 450), ('spot', (760, 1350), 380 * u + 10)])
+    S.darkness(c, lerp(0.8, 0.45, u), [('spot', (400, 1500), 450), ('spot', (560, 1050), 300 * u + 10), ('spot', (540, 400), 500)])
 
 
 def s_mere2(c, lt, gt):
-    cinema(c, gt)
+    DC.cinema_salle(c, gt)
     mere_reelle(c, gt, emo='decide')
-    S.darkness(c, 0.45, [('spot', (540, 1100), 750)])
+    S.darkness(c, 0.35, [('spot', (540, 1100), 750)])
     tc = wt('CHÉRI', 30.5)
     bp = (gt - tc + 0.15) / 0.2
     if bp > 0:
@@ -334,11 +314,11 @@ def s_mere2(c, lt, gt):
 
 
 def deux_meres(c, gt, flick=True):
-    cinema(c, gt)
-    a = D.person(c, 300, 1850, 700, 'mere2', 'triste', 'bas', t=gt, blink=False)
-    b = D.person(c, 780, 1850, 700, 'mere2', 'triste', 'bas', t=gt + 0.7, blink=False)
-    k = 0.55 + (0.25 if flick and int(gt * 9) % 5 == 0 else 0)
-    S.darkness(c, k, [('spot', (300, 1450), 420), ('spot', (780, 1450), 420)])
+    DC.cinema_salle(c, gt)
+    a = D.person(c, 330, 1880, 700, 'mere2', 'triste', 'bas', t=gt, blink=False)
+    b = D.person(c, 750, 1880, 700, 'mere2', 'triste', 'bas', t=gt + 0.7, blink=False)
+    k = 0.4 + (0.3 if flick and int(gt * 9) % 5 == 0 else 0)
+    S.darkness(c, k, [('spot', (330, 1480), 420), ('spot', (750, 1480), 420), ('spot', (540, 400), 600)])
     return a, b
 
 
