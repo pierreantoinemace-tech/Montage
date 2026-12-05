@@ -1,8 +1,7 @@
-[dramatic] Toute une salle de cinéma vient de se retourner vers toi. Et ils ont tous six yeux.
-[fast] Rappel : des monstres imitent nos voix, et toi seul vois leur vrai visage. Hier, deux mères devant toi. Une seule vraie.
-[excited] Vous avez choisi la première. Bonne réponse.
-[sarcastic] L'indice ? « Je t'ai gardé des pâtes. » Les pâtes, c'est le repas des monstres. Elle s'est trahie toute seule.
-[surprised] Son visage craque. Six yeux. Et derrière, dans le noir… tous les spectateurs se lèvent.
-[excited] Ta mère attrape l'extincteur. Pschhh ! Vous courez jusqu'à sa voiture.
-[dramatic] Elle démarre. Puis elle te regarde dans le rétro : « Ton père… il faut que je te dise un truc sur ton père. »
-[teasing] Tu veux la vérité sur ton père… ou tu sauves ta sœur d'abord ?
+[dramatic] Pourquoi t'es le seul à voir les monstres ? Ta mère vient de te donner la réponse.
+[fast] Rappel : des monstres imitent nos voix. Hier, deux mères devant toi. T'as choisi la première. Bonne réponse.
+[curious] La preuve ? La fausse a dit : « Je t'ai gardé des pâtes. » Les pâtes, c'était le dîner du jour 1. Et ce soir-là, ta vraie mère avait déjà disparu. La seule qui a pu te garder des pâtes… c'est celle qui les a servies.
+[tense] Vous fuyez en voiture. Ta mère ne dit rien. Puis elle lâche : « Tu sais pourquoi tu les vois ? Parce que ton père est l'un d'eux. Depuis dix-huit ans. »
+[dramatic] « T'es à moitié comme eux. »
+[surprised] Tu regardes dans le rétro. Ton reflet cligne des yeux. Toi, non.
+[teasing] Tu restes avec ta mère… ou tu retournes voir ton père ?
