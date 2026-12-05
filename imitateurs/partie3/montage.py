@@ -42,7 +42,7 @@ def _fix(words):
 
 V = S.Voix(HERE, fix={'RAPPELLE': 'RAPPEL', 'PATTES': 'PÂTES', 'COURTS': 'COURENT', 'PLEURENT': 'PLEURE'}, fix_fn=_fix)
 wt = V.wt
-END = round(V.end + 2.3, 2)
+END = round(V.end + 3.0, 2)
 
 
 # ------------------------------------------------------------------ éléments
@@ -359,8 +359,14 @@ PLAN = [
 ]
 
 
+class Final(p2.Sombre):
+    def frame(self, c, t):
+        super().frame(c, t)
+        S.subscribe_cta(c, t, V.end + 0.4)
+
+
 def build():
-    ep = p2.Sombre(HERE, V, PLAN, END, name='imitateurs_p3',
+    ep = Final(HERE, V, PLAN, END, name='imitateurs_p3',
                    key_y={'CAMP', 'MÈRE', 'VOIX', 'VISAGE', 'PREMIÈRE', 'PÂTES', 'VOITURE', 'GARDIEN', 'NORMAL', 'BARBECUE',
                           'ENFANTS', 'GRILLAGE', 'SOURIENT', 'CONFIANCE', 'PAREIL', 'MÈRES', 'FAUSSE'},
                    key_r={'MONSTRES', 'SIX', 'YEUX', 'PLEURE', 'CONTRARIÉE', 'BOUGER', 'MONSTRE'})
@@ -386,7 +392,7 @@ def events(ep):
            (wt('GARDIEN') - 0.1, L['tick'](), 0.6), (wt('OUI') - 0.05, 'impact', 0.5),
            (cu[12] + 0.05, boite, 0.6), (cu[12] + 1.7, boite, 0.5), (cu[13] + 0.05, glitch, 0.6),
            (wt('ARRÊTENT') - 0.1, 'impact', 0.9), (wt('ARRÊTENT'), 'heartbeat', 0.8),
-           (wt('TROP'), 'pop', 0.6), (wt('PLEURE', 37) - 0.15, 'pop', 0.6), (V.end + 0.2, 'ding', 0.4)]
+           (wt('TROP'), 'pop', 0.6), (wt('PLEURE', 37) - 0.15, 'pop', 0.6), (V.end + 0.2, 'ding', 0.4), (V.end + 0.4, 'pop', 0.6), (V.end + 0.5, 'ting', 0.5)]
     return ev
 
 

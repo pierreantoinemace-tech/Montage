@@ -310,3 +310,24 @@ def sfx_lib():
         return sfx.click(0.03) * 0.8
 
     return dict(knock=knock, growl=growl, thud=thud, crickets=crickets, wind=wind, tick=tick, sfx=sfx)
+
+
+def subscribe_cta(c, gt, t0, y=1580):
+    """Bouton « Abonne-toi pour la suite » avec cloche qui s'agite (écran final)."""
+    if gt < t0:
+        return
+    u = back_out((gt - t0) / 0.25)
+    pulse = 1 + 0.04 * math.sin((gt - t0) * 7)
+    c.save(); c.translate(540, y); c.scale(u * pulse, u * pulse)
+    shape(c, rrect(-330, -62, 660, 124, 62), '#FE2C55', 7)
+    text(c, '+ ABONNE-TOI', -30, 22, 64, '#FFFFFF')
+    # cloche
+    a = math.sin((gt - t0) * 18) * 18 * max(0, 1 - (gt - t0) / 1.5)
+    c.save(); c.translate(250, -6); c.rotate(a)
+    bell = skia.Path(); bell.moveTo(-30, 24); bell.quadTo(-30, -36, 0, -38); bell.quadTo(30, -36, 30, 24); bell.close()
+    shape(c, bell, '#FFD23F', 5)
+    c.drawCircle(0, 30, 8, P('#FFD23F'))
+    c.restore()
+    c.restore()
+    if gt > t0 + 0.25:
+        text(c, 'POUR NE PAS RATER LA SUITE', 540, y + 115, 48, '#FFFFFF', LINE, 8)
