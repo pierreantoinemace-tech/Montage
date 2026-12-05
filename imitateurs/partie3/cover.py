@@ -6,7 +6,7 @@ import skia
 from dessin import W, H, P, shape, rrect, oval, text, LINE, ST
 D, S, DC, p1, p2 = m.D, m.S, m.DC, m.p1, m.p2
 
-surf = skia.Surface(W, H); c = surf.getCanvas()
+surf = skia.Surface(W * 2, H * 2); c = surf.getCanvas(); c.scale(2, 2)
 m.camp_fond(c, 0.5)
 c.drawRect(skia.Rect.MakeWH(W, H), P('#05060C', a=120))
 # trois sourires figés en haut
@@ -32,10 +32,10 @@ text(c, 'QUI TU CROIS ?', 540, 1880, 120, ST['key'], LINE, 16)
 img = surf.makeImageSnapshot()
 img.save(os.path.join(HERE, 'couverture_9x16.png'), skia.kPNG)
 from PIL import Image
-Image.open(os.path.join(HERE, 'couverture_9x16.png')).crop((0, 240, 1080, 1680)).save(os.path.join(HERE, 'couverture_3x4.png'))
-s2 = skia.Surface(1920, 1080); c2 = s2.getCanvas()
+Image.open(os.path.join(HERE, 'couverture_9x16.png')).crop((0, 480, 2160, 3360)).save(os.path.join(HERE, 'couverture_3x4.png'))
+s2 = skia.Surface(3840, 2160); c2 = s2.getCanvas(); c2.scale(2, 2)
 c2.drawRect(skia.Rect.MakeLTRB(0, 0, 1920, 1080), P('#0E1020'))
-c2.save(); c2.translate(1280, 0); c2.scale(1080 / 1920, 1080 / 1920); c2.drawImage(img, 0, 0); c2.restore()
+c2.save(); c2.translate(1280, 0); c2.scale(1080 / 3840, 1080 / 3840); c2.drawImage(img, 0, 0); c2.restore()
 c2.drawRect(skia.Rect.MakeXYWH(1280, 0, 1080 * 1080 / 1920, 1080), P(LINE, 'stroke', 10))
 shape(c2, rrect(120, 140, 330, 90, 45), ST['accent'], 5)
 text(c2, 'PARTIE 3', 285, 205, 62, '#FFFFFF')
