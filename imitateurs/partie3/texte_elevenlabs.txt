@@ -1,7 +1,8 @@
 [dramatic] Ta mère vient d'avouer un truc. Le vrai toi est mort il y a dix ans. Et toi… t'es sa copie.
 [fast] Rappel : des monstres imitent nos voix, et toi seul vois leur vrai visage. Hier, deux mères. T'as choisi la première. La preuve ? Les pâtes du jour 1, c'est la fausse qui les avait servies.
-[tense] Dans la voiture, ta mère ne dit rien. Elle se gare devant une maison abandonnée. « Viens. Il faut que tu saches. »
-[tense] Au mur, des photos d'un petit garçon. Toi. Jusqu'à six ans. Puis plus rien.
-[dramatic] « Mon fils est mort à six ans. Le lendemain, un enfant a frappé à la porte. Il avait sa voix. Son sourire. Je l'ai gardé. »
-[surprised] « Ce petit garçon… c'est toi. Et la mère du cinéma… c'est elle qui t'a envoyé. »
-[teasing] Tu restes avec celle qui t'a élevé… ou tu rejoins celle qui t'a créé ?
+[tense] Ta mère t'emmène dans une maison abandonnée. Au mur, des photos d'un petit garçon. Toi. Jusqu'à six ans. Puis plus rien.
+[dramatic] « Mon fils est mort à six ans. Le lendemain, un enfant a frappé à la porte. Il avait sa voix. Je l'ai gardé. C'est toi. »
+[tense] Soudain… on frappe. Ta mère te pousse dans un placard. « Pas un bruit. »
+[tense] Par la fente, tu vois la porte s'ouvrir. Des enfants entrent. Dix. Vingt. Ils ont tous ton visage.
+[dramatic] Et ils disent tous en même temps, avec ta voix : « Maman… pourquoi t'as gardé que lui ? »
+[teasing] Tu sors du placard… ou tu restes caché ?
