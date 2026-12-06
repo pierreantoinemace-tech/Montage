@@ -129,7 +129,22 @@ def _membre(c, x0, y0, x1, y1, w, colr=NOIR):
     c.drawLine(x0, y0, x1, y1, P(colr, 'stroke', w))
 
 
-def silhouette(c, x, fy, h, kind='toi', pose='debout', t=0.0, face=0, colr=NOIR, rim=None, yeux=0.0, vent=0.0):
+def ik(x0, y0, x1, y1, L1, L2, bend=1):
+    dx, dy = x1 - x0, y1 - y0
+    d = max(1e-3, min(math.hypot(dx, dy), L1 + L2 - 0.5))
+    a = math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1))
+    base = math.atan2(dy, dx)
+    kx, ky = x0 + math.cos(base - bend * a) * L1, y0 + math.sin(base - bend * a) * L1
+    ex, ey = kx + math.cos(math.atan2(y1 - ky, x1 - kx)) * L2, ky + math.sin(math.atan2(y1 - ky, x1 - kx)) * L2
+    return (kx, ky), (ex, ey)
+
+
+def silhouette(c, x, fy, h, kind='toi', pose='debout', t=0.0, face=0, colr=NOIR, rim=None, yeux=0.0, vent=0.0,
+               feet=None, hands=None, body_y=0.0):
+    """feet / hands : listes de 2 points absolus (pieds, mains) résolus en cinématique inverse.
+    body_y : décalage vertical du corps (montée d'une marche, respiration…)."""
+    fy0 = fy
+    fy = fy + body_y
     """Silhouette pleine. pose : debout, marche, court, pointe, assis_lit, couche, bras_tendus, mains_visage.
     kind : toi, pere, mere, ombre (créature de la mer). Retourne (x tête, y tête, r)."""
     r = h * (0.095 if kind != 'toi' else 0.105)
@@ -141,7 +156,15 @@ def silhouette(c, x, fy, h, kind='toi', pose='debout', t=0.0, face=0, colr=NOIR,
     sx = x + lean * h * (1 if face >= 0 else -1)
     ph = t * (11 if pose == 'court' else 6)
     # jambes
-    if pose in ('marche', 'court'):
+    if feet:
+        dirn = 1 if face >= 0 else -1
+        for k, (fx, fyy) in enumerate(feet):
+            hx0 = x + (k - 0.5) * h * 0.05
+            (kx, ky), (ex, ey) = ik(hx0, hip, fx, fyy, h * 0.25, h * 0.25, bend=-dirn)
+            _membre(c, hx0, hip, kx, ky, stroke * 1.2, colr)
+            _membre(c, kx, ky, ex, ey, stroke * 1.05, colr)
+            c.drawPath(oval(ex + dirn * stroke * 0.4, ey - stroke * 0.2, stroke * 0.9, stroke * 0.45), P(colr))
+    elif pose in ('marche', 'court'):
         amp = 0.25 if pose == 'marche' else 0.45
         for s in (-1, 1):
             a = math.sin(ph) * amp * s
@@ -159,8 +182,14 @@ def silhouette(c, x, fy, h, kind='toi', pose='debout', t=0.0, face=0, colr=NOIR,
         return x - h * 0.55, fy - h * 0.12, r
     # torse
     tw = h * (0.22 if kind == 'pere' else 0.17)
-    if kind == 'mere':
-        c.drawPath(poly([(sx - tw * 0.5, sh), (sx + tw * 0.5, sh), (x + tw * 0.9, fy - h * 0.08), (x - tw * 0.9, fy - h * 0.08)]), P(colr))  # robe
+    if kind == 'mere':  # robe qui flotte dans le vent
+        pts = [(sx - tw * 0.5, sh), (sx + tw * 0.5, sh)]
+        for k in range(7):
+            u = k / 6
+            xx = lerp(x + tw * 0.9, x - tw * (0.9 + vent * 0.9), u) - vent * tw * 0.5 * u
+            yy = fy - h * 0.08 + math.sin(t * 5 + u * 6) * h * 0.02 * (0.4 + vent)
+            pts.append((xx, yy))
+        c.drawPath(poly(pts), P(colr))
     else:
         c.drawPath(rrect(sx - tw / 2, sh - r * 0.2, tw, hip - sh + r * 0.4, tw * 0.3), P(colr))
     if kind == 'toi':  # capuche
@@ -169,6 +198,13 @@ def silhouette(c, x, fy, h, kind='toi', pose='debout', t=0.0, face=0, colr=NOIR,
     arms = {'debout': [(0.15, 0.95), (-0.15, 0.95)], 'marche': [(0.35 * math.sin(ph), 0.9), (-0.35 * math.sin(ph), 0.9)],
             'court': [(0.9 * math.sin(ph), 0.7), (-0.9 * math.sin(ph), 0.7)], 'pointe': [(1.45, 0.0), (-0.15, 0.95)],
             'bras_tendus': [(1.5, 0.15), (1.5, 0.3)], 'mains_visage': [(2.3, 0.0), (2.5, 0.0)], 'assis_lit': [(0.5, 0.6), (-0.3, 0.9)]}.get(pose, [(0.15, 0.95), (-0.15, 0.95)])
+    if hands:
+        arms = []
+        for k, (tx, ty) in enumerate(hands):
+            (ex, ey), (hx, hy2) = ik(sx, sh + r * 0.1, tx, ty, h * 0.19, h * 0.19, bend=(1 if face >= 0 else -1))
+            _membre(c, sx, sh + r * 0.1, ex, ey, stroke, colr)
+            _membre(c, ex, ey, hx, hy2, stroke * 0.85, colr)
+            c.drawCircle(hx, hy2, stroke * 0.65, P(colr))
     for k, (a, _) in enumerate(arms):
         side = 1 if k == 0 else -1
         ang = math.pi / 2 - a * (face if face else side)
@@ -188,7 +224,7 @@ def silhouette(c, x, fy, h, kind='toi', pose='debout', t=0.0, face=0, colr=NOIR,
         c.drawPath(rrect(sx - r * 1.05, hy - r * 0.85, r * 2.1, r * 0.55, r * 0.25), P(colr))  # bonnet de marin
     if kind == 'mere':
         for k in range(6):  # cheveux longs dans le vent
-            a = math.sin(t * 2 + k) * 0.2
+            a = math.sin(t * 3 + k * 0.7) * (0.25 + vent * 0.5)
             p = skia.Path(); p.moveTo(sx - r * 0.6, hy - r * 0.5 + k * r * 0.15)
             p.quadTo(sx - r * (1.6 + vent), hy + k * r * 0.25 + a * r, sx - r * (2.2 + vent * 1.5), hy + r * (0.6 + k * 0.3) + a * 2 * r)
             c.drawPath(p, P(colr, 'stroke', r * 0.28))
