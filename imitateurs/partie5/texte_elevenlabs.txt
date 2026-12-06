@@ -1,8 +1,9 @@
-[dramatic] Pendant tout ce temps… on avait peur des mauvais monstres.
-[fast] Rappel : t'as montré tes six yeux. Et là, alarme. Ta fausse mère recule, toute pâle : [nervous] « Calme-toi, mon chéri… »
-[mischievously] Erreur. Parce que les monstres imitent les voix… et toi aussi. Alors tu prends son micro, et avec SA voix, tu dis : « Ouvrez toutes les grilles. » [laughs] Et ça marche. Franchement, faut changer de mot de passe.
-[excited] Les monstres déferlent dans le labo. [emotional] Et ta vraie mère te serre si fort… que tes six yeux pleurent en même temps.
-[tense] Mais au fond du labo, tu trouves des cuves. Des centaines. Dedans… des gens. Le facteur. La voisine. Tout le camp… avec le même sourire.
-[gasps] Des copies. [serious] Les imitateurs… c'était jamais les monstres. C'était eux.
-[warmly] Ce soir-là, ta vraie mère te sert des pâtes. Des vraies.
-[serious] Et toi… t'es sûr que les gens autour de toi sont des originaux ?
+[dramatic] [slowly] Pendant tout ce temps… [sighs] on avait peur des MAUVAIS monstres.
+[fast] Rappel : t'as montré tes six yeux. [alarmed] Et là… ALARME ! [tense] Ta fausse mère recule, toute pâle, [nervous] [shaky] « Calme-toi… mon chéri… calme-toi… »
+[mischievously] Erreur. [playfully] Parce que les monstres imitent les voix… et toi aussi. [confident] Alors tu prends son micro, et avec SA voix, tu dis : [firmly] « Ouvrez… toutes les grilles. »
+[laughs] Et ça marche ! [amused] Franchement… faut changer de mot de passe.
+[excited] Les monstres déferlent dans le labo ! [emotional] [voice breaking] Et ta vraie mère te serre si fort… [crying] que tes six yeux pleurent en même temps.
+[tense] [slowly] Mais au fond du labo… tu trouves des cuves. [shaky] Des centaines. [fearful] Et dedans… des gens. Le facteur. La voisine. Tout le camp… [horrified] avec le même sourire.
+[gasps] Des copies. [serious] [slowly] Les imitateurs… c'était jamais les monstres. [dramatic] C'était EUX.
+[warmly] [softly] Ce soir-là, ta vraie mère te sert des pâtes. [sighs happily] Des vraies.
+[serious] [slowly] Et toi… [ominous] t'es sûr que les gens autour de toi… sont des originaux ?
