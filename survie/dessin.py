@@ -458,6 +458,12 @@ def person(c, x, fy, h, kind, emo='neutre', arms='bas', t=0.0, blink=None, look=
                 c.drawRect(skia.Rect.MakeLTRB(x - r * 0.95, hcy - r * 0.86, x + r * 0.95, hcy - r * 0.76), P('#E8452C'))
     HAIR = {'mere': ('#6B3F2A', 'carre'), 'mere2': ('#6B3F2A', 'carre'), 'pere': ('#3A2418', 'court'), 'soeur': ('#2B1B12', 'queue'),
             'voisine': ('#C0392B', 'carre')}
+    if kind in HAIR and back:  # vue de dos : on voit la chevelure
+        hc, style = HAIR[kind]
+        long_ = r * (1.95 if style == 'carre' else 1.5)
+        shape(c, rrect(x - r * 1.02, hcy - r * 1.08, r * 2.04, long_, r * 0.95), hc)
+        if style == 'queue':
+            shape(c, oval(x, hcy + r * 0.75, r * 0.28, r * 0.5), hc)
     if kind in HAIR and not back:
         hc, style = HAIR[kind]
         hair = skia.Path()
