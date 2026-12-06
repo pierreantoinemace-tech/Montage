@@ -231,15 +231,17 @@ def mer_flash(c, gt, t_flash, n, near, seed):
         x = 540 + (rnd.uniform(-1, 1) * 480 if n > 1 else 0)
         d = rnd.uniform(0.7, 1.0) * near
         pos.append((x, d))
+    sea = mixc('#020208', '#5E7397', f)
     for x, d in sorted(pos, key=lambda p: p[1]):
         h = lerp(120, 1500, d)
         fy = lerp(1180, 2300, d)
-        a = int(255 * clamp(f * 2))
-        c.saveLayerAlpha(None, a)
+        wl = fy - h * 0.36  # ligne de flottaison : on ne voit que le haut du corps
+        c.save(); c.clipRect(skia.Rect.MakeLTRB(-200, -400, W + 200, wl))
         silhouette(c, x, fy, h, 'ombre', 'debout', t=0, colr=NOIR, yeux=0.6 if d > 0.5 else 0.0)
         c.restore()
-        # l'eau à mi-corps
-        c.drawRect(skia.Rect.MakeLTRB(x - h * 0.3, fy - h * 0.35, x + h * 0.3, fy + 10), P(mixc('#020208', '#4A5C7C', f), a=230))
+        for k in range(2):  # remous autour de la taille
+            rr = h * (0.2 + k * 0.1)
+            c.drawPath(oval(x, wl, rr, rr * 0.12), P(mixc('#000000', '#AFC2DD', f * 0.8), 'stroke', 3 + d * 4, a=200 - k * 80))
     c.drawPath(poly([(-200, H + 300), (-200, 1700), (300, 1650), (420, 1750), (420, H + 300)]), P(NOIR))  # rambarde de la galerie
     c.drawLine(-200, 1560, W + 200, 1560, P(NOIR, 'stroke', 18))
     for x in range(0, W + 100, 120):
@@ -276,15 +278,23 @@ def s_descend(c, lt, gt):
 
 
 def s_redresse(c, lt, gt):
+    """Ton père s'assoit au bord du lit, pose les pieds au sol et se lève."""
     chambre(c, gt)
-    lit(c, 200, 1450)
-    u = ease_out(lt / 0.5)
-    x, hy, r = silhouette(c, 420, 1460, lerp(700, 1050, u), 'pere', 'assis_lit', t=gt, face=1, rim='#FF9A3C')
-    c.drawPath(rrect(-40, 1330, 700, 140, 50), P(NOIR))
+    lit(c, 120, 1450)
+    c.drawPath(rrect(-200, 1330, 560, 150, 60), P(NOIR))  # couverture rejetée
+    u = ease((lt - 0.2) / 1.1)
+    x = lerp(400, 470, u)
+    h = 1000
+    floor = 1700
+    hip_assis, hip_debout = 1440, floor - h * 0.46
+    hip = lerp(hip_assis, hip_debout, u)
+    fy = hip + h * 0.46
+    feet = [(lerp(560, 450, u), floor), (lerp(620, 520, u), floor)]
+    hands = [(lerp(330, 560, u), lerp(1440, 1180, u)), (lerp(300, 380, u), lerp(1450, fy - h * 0.42, u))]  # appui sur le lit puis bras tendu
+    silhouette(c, x, fy, h, 'pere', 'debout', t=gt, face=1, rim='#FF9A3C', feet=feet, hands=hands)
     tl = wt('LIVIDE')
     if gt > tl - 0.1:
         titre(c, 'LIVIDE.', 330, 160, '#FFFFFF', tl, gt)
-
 
 def s_secours(c, lt, gt):
     vgrad(c, skia.Rect.MakeLTRB(-200, -200, W + 200, H + 300), ['#05040A', '#0B0814'])
