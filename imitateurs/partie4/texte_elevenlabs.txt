@@ -1,10 +1,10 @@
-[dramatic] Le jour où tu te souviens de qui tu es vraiment… c'est le pire jour de ta vie.
+[dramatic] Le jour où tu te souviens de qui tu es vraiment… [sighs] c'est le pire jour de ta vie.
 [fast] Rappel : t'as choisi les monstres. Alors tu cours vers eux. Mais tout devient flou, la grille se referme devant toi, et des mains t'attrapent.
 [tense] On te descend dans un laboratoire. Au bout du couloir, une pièce blanche, moitié chambre d'ado, moitié chambre d'hôpital.
-[tense] Ta mère s'approche, te caresse doucement la joue, et te dit : « Ça y est, mon chéri. Tu rentres enfin chez toi. »
-[dramatic] Et là… tout te revient.
-[serious] Tu n'as jamais été humain. Depuis ta naissance, tu as six yeux. Quand t'étais bébé, ils t'ont volé et ils t'ont lavé le cerveau, pour que tu voies tout le monde avec deux yeux… même toi dans le miroir.
-[serious] Puis ils t'ont placé dans une famille de monstres, avec une seule mission : les espionner, sans jamais savoir que t'étais l'un d'eux.
-[tense] Mais un matin, ton cerveau a commencé à lâcher. Tu voyais les deux visages en même temps. Alors t'as paniqué, et t'as fui. Et pour que personne ne remarque ton absence… ils t'ont remplacé par une copie.
-[dramatic] Et le monstre qui pleurait derrière la grille ce soir… c'était ta vraie mère.
-[teasing] Tu fais semblant d'avoir tout oublié… ou tu leur montres tes six yeux ?
+[calm] Ta mère s'approche, te caresse doucement la joue, et te dit : [warmly] « Ça y est, mon chéri. Tu rentres enfin chez toi. »
+[shaky] Et là… [gasps] tout te revient.
+[sad] Tu n'as jamais été humain. Depuis ta naissance, tu as six yeux. [voice breaking] Quand t'étais bébé, ils t'ont volé… et ils t'ont lavé le cerveau, pour que tu voies tout le monde avec deux yeux… même toi, dans le miroir.
+[sad] Puis ils t'ont placé dans une famille de monstres, avec une seule mission : les espionner. [sighs] Sans jamais savoir que t'étais l'un d'eux.
+[emotional] Mais un matin, ton cerveau a commencé à lâcher. Tu voyais les deux visages en même temps. Alors t'as paniqué, et t'as fui. [sad] Et pour que personne ne remarque ton absence… ils t'ont remplacé par une copie.
+[crying] Et le monstre qui pleurait derrière la grille ce soir… [voice breaking] c'était ta vraie mère.
+[serious] Tu fais semblant d'avoir tout oublié… ou tu leur montres tes six yeux ?
