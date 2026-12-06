@@ -1,0 +1,7 @@
+[dramatic] [slowly] Ton père t'a toujours dit : la lumière du phare ne doit JAMAIS s'éteindre. [tense] Ce soir… elle vient de lâcher.
+[curious] Il disait que c'était pour les bateaux. [amused] Il n'y a pas eu un seul bateau ici depuis 1994.
+[tense] Ton père a 40 de fièvre, cloué au lit. Alors tu montes seul tout en haut. L'ampoule grésille… [nervous] et s'allume par flashs.
+[fearful] Flash. Dans la mer, il y a quelqu'un debout. [shaky] Flash. Ils sont dix. [gasps] Flash. Ils sont plus près.
+[panicked] Tu redescends en courant. Ton père s'est redressé, livide, [shaky] « La lampe de secours… au sous-sol… vite. »
+[voice breaking] Puis il te prend la main, et il dit : [sad] « La dernière fois qu'elle s'est éteinte… ils ont pris ta mère. »
+[serious] Tu descends au sous-sol… ou tu restes avec ton père ?
