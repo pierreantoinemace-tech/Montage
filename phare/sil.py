@@ -160,7 +160,7 @@ def silhouette(c, x, fy, h, kind='toi', pose='debout', t=0.0, face=0, colr=NOIR,
         dirn = 1 if face >= 0 else -1
         for k, (fx, fyy) in enumerate(feet):
             hx0 = x + (k - 0.5) * h * 0.05
-            (kx, ky), (ex, ey) = ik(hx0, hip, fx, fyy, h * 0.25, h * 0.25, bend=-dirn)
+            (kx, ky), (ex, ey) = ik(hx0, hip, fx, fyy, h * 0.25, h * 0.25, bend=dirn)  # genou vers l'avant
             _membre(c, hx0, hip, kx, ky, stroke * 1.2, colr)
             _membre(c, kx, ky, ex, ey, stroke * 1.05, colr)
             c.drawPath(oval(ex + dirn * stroke * 0.4, ey - stroke * 0.2, stroke * 0.9, stroke * 0.45), P(colr))
@@ -201,7 +201,7 @@ def silhouette(c, x, fy, h, kind='toi', pose='debout', t=0.0, face=0, colr=NOIR,
     if hands:
         arms = []
         for k, (tx, ty) in enumerate(hands):
-            (ex, ey), (hx, hy2) = ik(sx, sh + r * 0.1, tx, ty, h * 0.19, h * 0.19, bend=(1 if face >= 0 else -1))
+            (ex, ey), (hx, hy2) = ik(sx, sh + r * 0.1, tx, ty, h * 0.19, h * 0.19, bend=(-1 if face >= 0 else 1))  # coude vers le bas
             _membre(c, sx, sh + r * 0.1, ex, ey, stroke, colr)
             _membre(c, ex, ey, hx, hy2, stroke * 0.85, colr)
             c.drawCircle(hx, hy2, stroke * 0.65, P(colr))
@@ -280,6 +280,6 @@ class Ombres(S.Episode):
             elif tk == 'fade':
                 c.drawRect(skia.Rect.MakeWH(W, H), P('#000000', a=int(255 * clamp(1 - abs(t - tb) / (self.TR / 2)))))
             elif tk == 'flash' and t >= tb:
-                c.drawRect(skia.Rect.MakeWH(W, H), P('#FFFFFF', a=int(255 * clamp(1 - (t - tb) / 0.22))))
+                c.drawRect(skia.Rect.MakeWH(W, H), P('#DCE6F5', a=int(110 * clamp(1 - (t - tb) / 0.3))))
         finition(c, t)
         self.captions(c, t)

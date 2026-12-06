@@ -97,8 +97,8 @@ def lanterne(c, gt, lamp):
 
 def lampe_flash(gt):
     """Ampoule mourante : flashs irréguliers."""
-    rnd = random.Random(int(gt * 18))
-    return 1.0 if rnd.random() > 0.55 else rnd.uniform(0, 0.2)
+    rnd = random.Random(int(gt * 7))  # clignotement plus lent et plus doux
+    return 0.8 if rnd.random() > 0.5 else rnd.uniform(0.3, 0.5)
 
 
 # ------------------------------------------------------------------ plans
@@ -222,7 +222,7 @@ def s_ampoule(c, lt, gt):
 
 def mer_flash(c, gt, t_flash, n, near, seed):
     """Nuit noire ; au flash, la mer apparaît avec les silhouettes debout dans l'eau."""
-    f = (0.22 + 0.78 * clamp(1 - (gt - t_flash) / 1.4) ** 1.4) if gt >= t_flash - 0.02 else 0.0
+    f = (0.22 + 0.5 * clamp(1 - (gt - t_flash) / 1.4) ** 1.4) if gt >= t_flash - 0.02 else 0.0
     vgrad(c, skia.Rect.MakeLTRB(-200, -200, W + 200, 1150), [mixc('#020208', '#8FA6C8', f), mixc('#04040C', '#DCE6F5', f)])
     vgrad(c, skia.Rect.MakeLTRB(-200, 1150, W + 200, H + 300), [mixc('#020208', '#5E7397', f), mixc('#000000', '#1A2236', f)])
     rnd = random.Random(seed)
@@ -427,7 +427,7 @@ def events(ep):
     drone = (np.sin(2 * np.pi * 49 * t) + 0.4 * np.sin(2 * np.pi * 73.5 * t)) * 0.16
     gres = sfx._bp(sfx.rng.standard_normal(int(1.5 * SR)), 2000, 7000) * (sfx.rng.random(int(1.5 * SR)) > 0.85) * 1.5
     ev = [(0.0, vagues, 0.5), (0.0, drone, 0.5), (0.0, 'impact', 0.6), (wt('LÂCHER') - 0.05, 'powerdown', 0.9),
-          (cu[3] + 0.1, 'ding', 0.2), (wt('40') - 0.1, 'impact', 0.4), (cu[6] + 0.05, gres, 0.6)]
+          (cu[3] + 0.1, 'ding', 0.2), (wt('40') - 0.1, 'impact', 0.4), (cu[6] + 0.05, gres, 0.25)]
     for k in range(6):
         ev.append((cu[5] + 0.1 + k * 0.22, Lb['tick'](), 0.4))  # pas dans l'escalier
     for k in (7, 8, 9):
