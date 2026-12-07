@@ -52,10 +52,11 @@ def affiche(c):
         c.drawLine(540 + side * 270, 380, 540 + side * 470, 380, P('#FFFFFF', 'stroke', 3, a=170))
     neon(c, 'LE PHARE', 540, 430, 150, '#FFFFFF', ACCENT, sigma=22, sw=12)
     # badge épisode
-    x, y = 540, 560
-    c.drawPath(rrect(x - 150, y - 50, 300, 76, 38), P('#0B0814', a=220))
-    c.drawPath(rrect(x - 150, y - 50, 300, 76, 38), P(ACCENT, 'stroke', 5))
-    text(c, 'ÉPISODE 1', x, y + 10, 48, ACCENT)
+    x, y = 540, 610
+    blurred(c, 16, lambda: c.drawPath(rrect(x - 260, y - 95, 520, 140, 70), P(ACCENT, a=170)))
+    c.drawPath(rrect(x - 260, y - 95, 520, 140, 70), P('#0B0814', a=230))
+    c.drawPath(rrect(x - 260, y - 95, 520, 140, 70), P(ACCENT, 'stroke', 7))
+    text(c, 'ÉPISODE 1', x, y + 18, 96, ACCENT, LINE, 6)
     # accroche
     neon(c, 'LA LUMIÈRE NE DOIT', 540, 1290, 92, '#FFFFFF', ACCENT, sigma=14, sw=10)
     neon(c, 'JAMAIS', 540, 1420, 140, '#FFD23F', ACCENT, sigma=20, sw=12)
