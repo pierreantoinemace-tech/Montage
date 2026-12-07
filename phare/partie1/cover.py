@@ -67,10 +67,12 @@ def main():
     surf = skia.Surface(W * SS, H * SS); c = surf.getCanvas(); c.scale(SS, SS)
     affiche(c)
     arr = surf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)
-    im = Image.fromarray(arr).convert('RGB').resize((W * OUT, H * OUT), Image.LANCZOS)
-    im.save(os.path.join(HERE, 'couverture_9x16.png'), optimize=True)
-    im.crop((0, 240 * OUT, W * OUT, 1680 * OUT)).save(os.path.join(HERE, 'couverture_3x4.png'), optimize=True)
-
+    big = Image.fromarray(arr).convert('RGB')
+    for nom, (w, h) in (('4k', (2160, 3840)), ('1080p', (1080, 1920))):
+        im = big.resize((w, h), Image.LANCZOS)
+        im.save(os.path.join(HERE, f'affiche_{nom}.png'), optimize=True)
+        k = w / W
+        im.crop((0, int(240 * k), w, int(1680 * k))).save(os.path.join(HERE, f'affiche_{nom}_3x4.png'), optimize=True)
 
 if __name__ == '__main__':
     main()
