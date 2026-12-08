@@ -1,6 +1,6 @@
 [dramatic] [slowly] Pour rallumer le phare, il faut descendre au sous-sol… [tense] le seul endroit où ton père t'a toujours interdit d'aller.
 [fast] Dehors, ils avancent toujours. Alors tu descends, avec la lampe de ton téléphone. [sighs] 4 % de batterie. [amused] Évidemment.
-[tense] Au fond, sous une vieille bâche, la lampe de secours. Tu appuies sur le bouton… [relieved] elle marche.
+[tense] Au fond, sous une vieille bâche, la lampe de secours. Et collé dessous… un journal de 1994. [slowly] « Naufrage au pied du phare. Douze pêcheurs disparus. »
 [fearful] Toc. Toc. Toc. Ça vient du hublot, au ras de l'eau. [slowly] Une main se colle contre la vitre… [voice breaking] puis un visage. Celui de ta mère.
 [sad] « Mon chéri… c'est moi. Ouvre-moi, s'il te plaît. »
 [panicked] En haut, ton père hurle : « Rallume ! Vite ! »
