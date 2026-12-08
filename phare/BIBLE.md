@@ -1,20 +1,26 @@
 # LE PHARE — bible de la série (à garder pour tous les épisodes)
 
 ## La vérité (révélée petit à petit)
-- 1994 : une nuit de tempête, la lumière du phare tombe en panne quelques minutes. Le chalutier « Marie-Jeanne » se fracasse sur les rochers. 12 pêcheurs meurent. Ton père était de garde.
-- Depuis, quand le phare s'éteint, les âmes des pêcheurs sortent de la mer et marchent vers l'île : ce sont les silhouettes. Elles ne sont PAS dangereuses, elles veulent juste rentrer / être vues.
-- Ton père, rongé par les remords, garde la lumière allumée toute la nuit pour ne jamais les revoir. Ce n'est pas l'île qu'il protège : c'est lui-même.
+- 1994 : une nuit de tempête, ton père, de garde, s'endort. La lumière du phare tombe en panne quelques minutes et il ne s'en rend pas compte. Le chalutier « Marie-Jeanne » se fracasse sur les rochers. 12 pêcheurs meurent.
+- Il l'a écrit dans le JOURNAL DE BORD de cette nuit-là (« Je me suis endormi. »). C'est son vrai secret : il est caché au sous-sol, c'est pour ça que le sous-sol est interdit.
+- Depuis, quand le phare s'éteint la nuit, les âmes des 12 pêcheurs sortent de la mer et marchent vers l'île : ce sont les silhouettes. Elles ne sont PAS dangereuses, elles veulent rentrer / être vues.
+- Ton père, rongé par les remords, garde la lumière allumée toute la nuit pour ne jamais revoir ceux qu'il n'a pas pu sauver. Ce n'est pas l'île qu'il protège : c'est lui-même.
 - « Il n'y a pas eu un seul bateau depuis 1994 » : plus personne ne pêche ici depuis le naufrage.
-- Ta mère : une nuit où la lumière s'est éteinte, elle est descendue vers eux pour les aider à trouver la paix. Elle est restée avec eux. Elle est vraiment ta mère, consciente, elle t'aime.
+- Ta mère : ton père a MENTI (« ils ont pris ta mère »). En réalité elle est morte dans la mer, une nuit de tempête, en partant en barque chercher les survivants d'un autre naufrage / en voulant rejoindre les âmes pour leur apporter la paix (version retenue : accident en mer, PAS de suicide explicite — voir note TikTok). Elle est aujourd'hui une âme parmi eux : c'est vraiment elle, consciente, elle t'aime.
+- Pourquoi il a menti : c'était plus facile de dire « ils l'ont prise » que d'avouer qu'elle était partie à cause de son erreur à lui.
 
 ## Règles (ne jamais les contredire)
-1. La lumière ne les retient pas physiquement : elle les rend invisibles / les empêche d'approcher.
-2. Dans le noir, ils avancent vers le phare.
-3. Ils ne font de mal à personne (les spectateurs ne doivent le comprendre que tard).
-4. Ta mère est une vraie personne, pas une imitation (pas de copie : c'est le concept des Imitateurs).
+1. Les âmes ne peuvent se manifester QUE LA NUIT. Le jour, elles restent sous l'eau, invisibles.
+2. La nuit, la lumière du phare les tient à distance (elles ne peuvent pas avancer dans le faisceau).
+3. Dans le noir complet, elles marchent vers le phare.
+4. Elles ne font de mal à personne (les spectateurs ne doivent le comprendre que tard).
+5. Ta mère est une vraie âme, pas une imitation (pas de copie : c'est le concept des Imitateurs).
+
+## Note TikTok
+- Le suicide explicite (mot, geste) peut faire limiter la vidéo par l'algorithme et toucher un public jeune : préférer « elle est morte dans la mer » / « une nuit de tempête », sans détailler.
 
 ## Arc prévu
 - Ép. 1 : la lumière lâche, ils approchent, « ils ont pris ta mère ».
 - Ép. 2 : le sous-sol interdit, le journal de 1994 (indice), ta mère au hublot.
-- Ép. 3 : (selon le vote) la vérité sur le naufrage, le père avoue.
-- Ép. 4/FIN : choisir entre la lumière (oublier) et le noir (les laisser rentrer, libérer le père).
+- Ép. 3 : le journal de bord (« Je me suis endormi »), le père avoue le naufrage ET le mensonge sur ta mère.
+- Ép. 4/FIN : choisir entre la lumière (oublier) et le noir (les laisser rentrer, libérer le père de sa culpabilité, dire adieu à ta mère).
