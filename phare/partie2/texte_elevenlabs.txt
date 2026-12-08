@@ -1,0 +1,7 @@
+[dramatic] [slowly] Pour rallumer le phare, il faut descendre au sous-sol… [tense] le seul endroit où ton père t'a toujours interdit d'aller.
+[fast] Dehors, ils avancent toujours. Alors tu descends, la lampe du téléphone qui tremble.
+[amused] Des étagères pleines de sardines… [sighs] trois cents boîtes. Personne ne mange de sardines ici.
+[tense] Au fond, la lampe de secours. Tu la soulèves… et dessous, il y a une photo. [shaky] Ta mère, debout sur le rocher, la nuit où elle a disparu. [gasps] Prise depuis la fenêtre du phare.
+[fearful] Toc. Toc. Toc. Ça vient du hublot, au ras de l'eau. [slowly] Une main se colle contre la vitre… [voice breaking] et la voix de ta mère dit : [sad] « Mon chéri… ne rallume pas. La lumière ne les retient pas… elle les appelle. »
+[panicked] En haut, ton père hurle : « Qu'est-ce que tu fabriques ?! »
+[serious] Tu rallumes le phare… ou tu écoutes ta mère ?
