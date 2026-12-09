@@ -33,4 +33,4 @@
 - Ép. 1 : la lumière lâche, ils approchent, « ils ont pris ta mère ».
 - Ép. 2 : le sous-sol interdit, le journal de 1994 (indice), ta mère au hublot.
 - Ép. 3 (choix gagnant : RALLUMER) : la lumière revient, ta mère disparaît du hublot. Le journal de bord (« Je me suis endormi »), le père avoue : les silhouettes sont les 12 pêcheurs ; ta mère n'a pas été « prise », elle est descendue vers eux pour les aider il y a dix ans (une nuit où la lumière s'était éteinte) et n'est jamais revenue. Question : pardonner au père ou éteindre le phare pour revoir ta mère.
-- Ép. 4/FIN : choisir entre la lumière (oublier) et le noir (les laisser rentrer, libérer le père de sa culpabilité, dire adieu à ta mère).
+- Ép. 4/FIN (choix : ÉTEINDRE) : noir total, les âmes montent vers le père, qui demande pardon ; un vieux pêcheur lui pose la main sur l'épaule et lui rend son bonnet perdu en 1994 (pardon). Ta mère te serre dans ses bras : « Tu as grandi… prends soin de lui. » À l'aube ils disparaissent. Chaque 14 mars, vous éteignez le phare et mettez une assiette de plus. Question : qui tu voudrais revoir si on éteignait la lumière ?
