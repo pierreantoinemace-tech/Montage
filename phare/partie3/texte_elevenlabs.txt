@@ -1,0 +1,6 @@
+[shaky] Ton père t'a menti pendant dix ans… sur la mort de ta mère.
+[fast] Rappel : quand le phare s'éteint, des silhouettes sortent de la mer. Et ce soir, ta mère frappait au hublot.
+[sad] Tu as rallumé le phare. [voice breaking] Sa main a glissé de la vitre… et elle a disparu.
+[tense] Sous la lampe de secours, il y avait un carnet. Le journal de bord. 14 mars 1994. Une seule phrase : [slowly] « Je me suis endormi. »
+[emotional] Ton père, qui n'a même pas pleuré devant le Roi Lion, s'effondre. [crying] « Cette nuit-là, douze pêcheurs sont morts… ce sont eux, dans la mer. [sobbing] Et ta mère, personne ne l'a prise. Elle est allée les aider… et elle n'est jamais revenue. »
+[serious] Tu pardonnes à ton père… ou tu éteins le phare pour revoir ta mère ?

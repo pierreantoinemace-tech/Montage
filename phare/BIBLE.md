@@ -16,11 +16,21 @@
 4. Elles ne font de mal à personne (les spectateurs ne doivent le comprendre que tard).
 5. Ta mère est une vraie âme, pas une imitation (pas de copie : c'est le concept des Imitateurs).
 
+## Chronologie
+- 1994 : naufrage du Marie-Jeanne (le père s'endort).
+- Il y a 10 ans : une nuit de panne, ta mère descend vers les âmes pour les aider ; elle meurt en mer. Le père te dit « ils l'ont prise ».
+- Aujourd'hui : épisodes 1 à 4.
+
+## Leçons TikTok (après le flop de l'ép. 2)
+- Image 0 lumineuse + danger/émotion visible + hook qui marche à froid (enjeu clair, pas « une porte interdite »).
+- Rappel d'une phrase juste après le hook.
+- 30-35 s max, silences seulement après 10 s.
+
 ## Note TikTok
 - Le suicide explicite (mot, geste) peut faire limiter la vidéo par l'algorithme et toucher un public jeune : préférer « elle est morte dans la mer » / « une nuit de tempête », sans détailler.
 
 ## Arc prévu
 - Ép. 1 : la lumière lâche, ils approchent, « ils ont pris ta mère ».
 - Ép. 2 : le sous-sol interdit, le journal de 1994 (indice), ta mère au hublot.
-- Ép. 3 : le journal de bord (« Je me suis endormi »), le père avoue le naufrage ET le mensonge sur ta mère.
+- Ép. 3 (choix gagnant : RALLUMER) : la lumière revient, ta mère disparaît du hublot. Le journal de bord (« Je me suis endormi »), le père avoue : les silhouettes sont les 12 pêcheurs ; ta mère n'a pas été « prise », elle est descendue vers eux pour les aider il y a dix ans (une nuit où la lumière s'était éteinte) et n'est jamais revenue. Question : pardonner au père ou éteindre le phare pour revoir ta mère.
 - Ép. 4/FIN : choisir entre la lumière (oublier) et le noir (les laisser rentrer, libérer le père de sa culpabilité, dire adieu à ta mère).
