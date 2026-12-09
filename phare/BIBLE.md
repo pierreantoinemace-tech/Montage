@@ -3,7 +3,7 @@
 ## La vérité (révélée petit à petit)
 - 1994 : une nuit de tempête, ton père, de garde, s'endort. La lumière du phare tombe en panne quelques minutes et il ne s'en rend pas compte. Le chalutier « Marie-Jeanne » se fracasse sur les rochers. 12 pêcheurs meurent.
 - Il l'a écrit dans le JOURNAL DE BORD de cette nuit-là (« Je me suis endormi. »). C'est son vrai secret : il est caché au sous-sol, c'est pour ça que le sous-sol est interdit.
-- Depuis, quand le phare s'éteint la nuit, les âmes des 12 pêcheurs sortent de la mer et marchent vers l'île : ce sont les silhouettes. Elles ne sont PAS dangereuses, elles veulent rentrer / être vues.
+- Le récif au pied du phare a fait des naufrages depuis toujours (1952, 1971, 1994… le journal de bord en est rempli). La mer « garde tous ceux qu'elle prend » : quand le phare s'éteint la nuit, TOUTES ces âmes (pas seulement les 12 du Marie-Jeanne) sortent de la mer et marchent vers l'île : ce sont les silhouettes. Elles ne sont PAS dangereuses, elles veulent rentrer / être vues.
 - Ton père, rongé par les remords, garde la lumière allumée toute la nuit pour ne jamais revoir ceux qu'il n'a pas pu sauver. Ce n'est pas l'île qu'il protège : c'est lui-même.
 - « Il n'y a pas eu un seul bateau depuis 1994 » : plus personne ne pêche ici depuis le naufrage.
 - Ta mère : ton père a MENTI (« ils ont pris ta mère »). En réalité elle est morte dans la mer, une nuit de tempête, en partant en barque chercher les survivants d'un autre naufrage / en voulant rejoindre les âmes pour leur apporter la paix (version retenue : accident en mer, PAS de suicide explicite — voir note TikTok). Elle est aujourd'hui une âme parmi eux : c'est vraiment elle, consciente, elle t'aime.
@@ -18,7 +18,7 @@
 
 ## Chronologie
 - 1994 : naufrage du Marie-Jeanne (le père s'endort).
-- Il y a 10 ans : une nuit de panne, ta mère descend vers les âmes pour les aider ; elle meurt en mer. Le père te dit « ils l'ont prise ».
+- Il y a 10 ans : ta mère « n'allait pas bien ». Une nuit, elle est descendue vers l'eau et n'est jamais remontée (suicide sous-entendu, JAMAIS dit ni montré, tout reste flou). Le père te dit « ils l'ont prise ».
 - Aujourd'hui : épisodes 1 à 4.
 
 ## Leçons TikTok (après le flop de l'ép. 2)
