@@ -1,6 +1,6 @@
-[shaky] Ton père t'a menti pendant dix ans… sur la mort de ta mère.
-[fast] Rappel : quand le phare s'éteint, des silhouettes sortent de la mer. Et ce soir, ta mère frappait au hublot.
-[sad] Tu as rallumé le phare. [voice breaking] Sa main a glissé de la vitre… et elle a disparu.
-[tense] Sous la lampe de secours, il y avait le journal de bord. Des pages entières de naufrages. 1952. 1971. 1994… [slowly] Et à côté de 1994, l'écriture de ton père : « Je me suis endormi. »
-[emotional] Ton père, qui n'a même pas pleuré devant le Roi Lion, s'effondre. [crying] « Ici, la mer garde tous ceux qu'elle prend… et ils reviennent quand il fait noir. [sobbing] Ta mère… personne ne l'a prise. Elle n'allait pas bien. Une nuit, elle est descendue vers l'eau… et elle n'est jamais remontée. »
-[serious] Tu pardonnes à ton père… ou tu éteins le phare pour revoir ta mère ?
+[dramatic] [shouting] Ton père t'a menti pendant DIX ANS… [intense] sur la mort de ta mère.
+[fast] [urgent] Rappel : quand le phare s'éteint, des silhouettes sortent de la mer. Et ce soir, ta mère frappait au hublot.
+[tense] Tu as rallumé le phare. [softly] [sad] Sa main a glissé de la vitre… et elle a disparu.
+[tense] [suspenseful] Sous la lampe de secours, il y avait le journal de bord. Des pages entières de naufrages. 1952. 1971. 1994… [slowly] [ominous] Et à côté de 1994, l'écriture de ton père : « Je me suis endormi. »
+[tense] Ton père, qui n'a même pas pleuré devant le Roi Lion, s'effondre. [deep voice] [gruff] [tired] « Ici, la mer garde tous ceux qu'elle prend… et ils reviennent quand il fait noir. [sighs] Ta mère… personne ne l'a prise. Elle n'allait pas bien. Une nuit, elle est descendue vers l'eau… et elle n'est jamais remontée. »
+[serious] [intense] Tu pardonnes à ton père… ou tu éteins le phare pour revoir ta mère ?
