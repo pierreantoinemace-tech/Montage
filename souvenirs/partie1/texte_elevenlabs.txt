@@ -4,5 +4,5 @@
 [tense] Ta mère, elle, a toujours été distante avec toi… comme avec une voisine. [sad] Jamais un câlin. Jamais un « je t'aime ». Juste un « bonne nuit » poli, chaque soir.
 [slowly] Le soir de tes vingt ans, dans son tiroir, tu trouves un reçu. [suspenseful] « Souvenirs vendus : un enfant. Huit ans de vie. » [gasps] Daté du jour de ton opération du cœur.
 [softly] [sad] Elle t'a sauvé… en t'oubliant.
-[tense] Ses souvenirs sont encore en boutique, mais ils coûtent une fortune. [serious] Et la seule chose assez précieuse que tu possèdes… ce sont tes souvenirs d'elle.
+[tense] Ses souvenirs sont toujours en vitrine. Le prix ? Plus que ce que tu gagneras en dix ans. [serious] Tu n'as qu'une seule chose qui vaut autant… tes souvenirs d'elle.
 [serious] [intense] Tu lui rends ses souvenirs… ou tu gardes les tiens ?
