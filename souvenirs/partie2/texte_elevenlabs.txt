@@ -1,10 +1,8 @@
-[dramatic] [intense] Pour rendre ses souvenirs à ta mère… il faut vendre les tiens.
-[fast] Rappel : dans ce monde, les souvenirs se vendent. Ta mère avait vendu tous ceux de toi pour payer ton opération.
-[tense] Tu poses le casque. [slowly] Chaque souvenir d'elle s'en va… dans une bille dorée.
-[smiling] Pile le même prix. [chuckles] La vendeuse t'offre même le sac.
-[softly] Tu rentres. Ta mère ouvre la porte… et tu ne sais plus qui c'est.
-[emotional] Elle pose le casque à son tour. Et là… elle te regarde comme personne ne t'a jamais regardé.
-[gentle] « Tu ne te souviens pas de moi ? Ce n'est pas grave. Moi aussi, j'ai appris à aimer quelqu'un que je ne connaissais pas. »
-[warmly] Et ce soir-là, pour la première fois… elle te dit « je t'aime ».
-[serious] Et toi… quel souvenir tu ne vendrais jamais ?
+[dramatic] [intense] Tu as vendu tous tes souvenirs de ta mère… pour lui rendre les siens.
+[fast] Rappel : dans ce monde, les souvenirs se vendent. Elle avait vendu tous ceux de toi pour payer ton opération.
+[tense] Mais au moment où tu prends la bille dorée, la vendeuse te retient. [serious] « On ne rend pas huit ans d'un coup. Le cerveau ne tiendrait pas. Un souvenir par soir. » [gasps] Deux mille neuf cent vingt soirs.
+[softly] Alors chaque soir, ta mère pose le casque… et elle te raconte. Ton premier bain. Ta peur du noir. [chuckles] La dent que t'as avalée.
+[warmly] Toi, tu ne t'en souviens plus. Alors tu découvres ton enfance… en même temps qu'elle.
+[gentle] Huit ans plus tard, le dernier soir, elle sourit.
+[warmly] « Ton premier mot… c'était "maman". »
 [warmly] Abonne-toi pour d'autres histoires.
