@@ -1,12 +1,11 @@
-"""Affiche LES SOUVENIRS — épisode 1 (v2, nouveaux personnages) : 4K + 1080p, 9:16 et 3:4."""
-import importlib.util, os, sys
+"""Affiche LES SOUVENIRS — épisode 1, version épurée (fond clair, une seule bille, typo nette) : 4K + 1080p, 9:16 et 3:4."""
+import importlib.util, math, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SERIE = os.path.dirname(HERE)
 ROOT = os.path.dirname(SERIE)
 sys.path.insert(0, SERIE)
 sys.path.insert(0, os.path.join(ROOT, 'survie'))
 import skia
-import persos as PS
 import lieux as LX
 from dessin import W, H, P, rrect, text, LINE
 
@@ -17,34 +16,37 @@ def _load(name, path):
 
 
 M = _load('souv1', os.path.join(HERE, 'montage.py'))
-C1 = _load('cover1', os.path.join(ROOT, 'phare', 'partie1', 'cover.py'))
 SS = 3
+VIOLET = '#3E2E52'
+CORAIL = '#E8553E'
 
 
 def affiche(c):
-    gt = 0.7
-    LX.rue_nuit(c, gt)
-    c.drawRect(skia.Rect.MakeWH(W, H), P('#000000', a=90))
-    LX.halo(c, 540, 1000, 700, LX.OR, 170, add=True)
-    LX.bocal(c, 540, 1180, 3.0, LX.OR, gt, scene=M.m_maman, seed=7)
-    c.saveLayerAlpha(None, 255)
-    PS.perso(c, 250, 2050, 1000, 'toi', 'triste', t=gt, look=1)
-    PS.perso(c, 850, 2050, 1000, 'maman', 'neutre', t=gt, look=-1)
+    gt = 0.6
+    LX.vgrad(c, skia.Rect.MakeLTRB(0, 0, W, H), ['#FFF6E8', '#FFE7CC'])
+    rnd = random.Random(12)
+    for _ in range(26):  # petites billes en filigrane
+        x, y, r = rnd.uniform(40, 1040), rnd.uniform(120, 1800), rnd.uniform(10, 28)
+        c.drawCircle(x, y, r, P(rnd.choice(LX.TEINTES), a=70))
+    cx, cy, R = 540, 930, 290
+    LX.halo(c, cx, cy, R * 1.9, LX.OR, 110)  # lueur dorée douce (claire, pas sombre)
+    p = skia.Paint(AntiAlias=True)
+    p.setShader(skia.GradientShader.MakeRadial((cx - R * 0.3, cy - R * 0.35), R * 1.4, [LX.col('#FFFFFF'), LX.col(LX.OR), LX.col('#E0A12E')], [0, 0.5, 1]))
+    c.drawCircle(cx, cy, R + 18, p)
+    clip = skia.Path(); clip.addCircle(cx, cy, R)
+    c.save(); c.clipPath(clip, doAntiAlias=True)
+    M.m_maman(c, cx, cy, R, gt)
     c.restore()
-    for y0, y1, a0, a1 in ((0, 650, 230, 0), (1300, H, 0, 240)):
-        g = skia.Paint(AntiAlias=True)
-        g.setShader(skia.GradientShader.MakeLinear([(0, y0), (0, y1)], [skia.Color(14, 10, 30, a0), skia.Color(14, 10, 30, a1)]))
-        c.drawRect(skia.Rect.MakeLTRB(0, y0, W, y1), g)
-    for side in (-1, 1):
-        c.drawLine(540 + side * 330, 380, 540 + side * 490, 380, P('#FFFFFF', 'stroke', 3, a=170))
-    C1.neon(c, 'LES SOUVENIRS', 540, 430, 130, '#FFFFFF', LX.OR, sigma=22, sw=12)
-    x, y = 540, 600
-    C1.blurred(c, 16, lambda: c.drawPath(rrect(x - 260, y - 95, 520, 140, 70), P(LX.OR, a=170)))
-    c.drawPath(rrect(x - 260, y - 95, 520, 140, 70), P('#1A1430', a=230))
-    c.drawPath(rrect(x - 260, y - 95, 520, 140, 70), P(LX.OR, 'stroke', 7))
-    text(c, 'ÉPISODE 1', x, y + 18, 96, LX.OR, LINE, 6)
-    C1.neon(c, "ELLE T'A OUBLIÉ", 540, 1470, 120, '#FFFFFF', LX.OR, sigma=16, sw=12)
-    C1.neon(c, 'POUR TE SAUVER', 540, 1620, 120, '#FFD23F', '#FF9A3C', sigma=20, sw=12)
+    c.drawCircle(cx, cy, R + 18, P(LINE, 'stroke', 10))
+    c.drawCircle(cx, cy, R, P('#FFFFFF', 'stroke', 6, a=160))
+    c.save(); c.translate(cx - R * 0.68, cy - R * 0.62); c.rotate(-40); c.drawPath(LX.oval(0, 0, R * 0.16, R * 0.06), P('#FFFFFF', a=220)); c.restore()  # reflet sur le bord
+    # titre
+    text(c, 'LES SOUVENIRS', 540, 420, 128, VIOLET)
+    c.drawPath(rrect(540 - 170, 470, 340, 84, 42), P(CORAIL))
+    text(c, 'ÉPISODE 1', 540, 532, 60, '#FFFFFF')
+    # accroche
+    text(c, "ELLE T'A OUBLIÉ", 540, 1420, 112, VIOLET)
+    text(c, 'POUR TE SAUVER', 540, 1550, 112, CORAIL)
 
 
 def main():
