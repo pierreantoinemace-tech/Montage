@@ -312,7 +312,7 @@ def sfx_lib():
     return dict(knock=knock, growl=growl, thud=thud, crickets=crickets, wind=wind, tick=tick, sfx=sfx)
 
 
-def subscribe_cta(c, gt, t0, y=1580):
+def subscribe_cta(c, gt, t0, y=1580, sub='POUR NE PAS RATER LA SUITE'):
     """Bouton « Abonne-toi pour la suite » avec cloche qui s'agite (écran final)."""
     if gt < t0:
         return
@@ -330,4 +330,4 @@ def subscribe_cta(c, gt, t0, y=1580):
     c.restore()
     c.restore()
     if gt > t0 + 0.25:
-        text(c, 'POUR NE PAS RATER LA SUITE', 540, y + 115, 48, '#FFFFFF', LINE, 8)
+        text(c, sub, 540, y + 115, 48, '#FFFFFF', LINE, 8)
