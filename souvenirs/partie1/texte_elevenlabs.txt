@@ -1,10 +1,8 @@
 [dramatic] [intense] Dans ce monde, on peut vendre ses souvenirs. Plus ils sont heureux… plus ils valent cher.
-[calm] Il y a des boutiques à chaque coin de rue. On pose un casque, on choisit un souvenir… et il devient une petite bille de lumière, rangée en rayon.
+[calm] On pose un casque… et le souvenir devient une bille de lumière, rangée en rayon.
 [smiling] Ton oncle a vendu son mariage. Il ne regrette rien… [chuckles] il ne s'en souvient plus.
-[tense] Ta mère, elle, a toujours été bizarre avec toi. Gentille. Polie. Mais distante… comme avec une voisine.
-[slowly] Le soir de tes vingt ans, dans son tiroir, tu trouves un vieux reçu.
-[suspenseful] « Souvenirs vendus : un enfant. Huit ans de vie. » [gasps] Daté du jour de ton opération du cœur.
-[softly] [sad] Elle n'avait pas l'argent. Alors elle t'a sauvé… en t'oubliant.
-[tense] À la boutique, ses souvenirs sont encore là, dans une bille dorée. [serious] Mais un souvenir ne s'achète pas avec de l'argent… seulement avec un autre souvenir. De même valeur.
-[serious] Pour lui rendre ses huit ans avec toi… il faudrait donner les tiens avec elle.
+[tense] Ta mère, elle, a toujours été distante avec toi… comme avec une voisine.
+[slowly] Le soir de tes vingt ans, dans son tiroir, tu trouves un reçu. [suspenseful] « Souvenirs vendus : un enfant. Huit ans de vie. » [gasps] Daté du jour de ton opération du cœur.
+[softly] [sad] Elle t'a sauvé… en t'oubliant.
+[tense] Ses souvenirs sont encore en boutique, mais ils coûtent une fortune. [serious] Et la seule chose assez précieuse que tu possèdes… ce sont tes souvenirs d'elle.
 [serious] [intense] Tu lui rends ses souvenirs… ou tu gardes les tiens ?
