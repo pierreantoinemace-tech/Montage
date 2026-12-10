@@ -200,7 +200,7 @@ def s_distante(c, lt, gt):
 def s_enfance(c, lt, gt):
     c.save(); cam(c, 540, 1100, 1.0 + 0.05 * lt)
     LX.chambre_enfant(c, gt)
-    PS.perso(c, 800, 1350, 520, 'enfant', 'triste', mains=[(690, 1050), (910, 1050)], t=gt, look=-1)  # bras ouverts dans son lit
+    PS.perso(c, 800, 1350, 520, 'enfant', 'triste', mains=[(640, 930), (960, 930)], t=gt, look=-1)  # bras ouverts dans son lit
     shape(c, rrect(560, 1250, 520, 170, 40), '#7FD3FF', 6)  # couette
     shape(c, rrect(-60, 330, 300, 1130, 8), '#FFE6A6', 8)  # porte ouverte sur le couloir éclairé
     halo(c, 100, 900, 600, '#FFE6A6', 110, add=True)
@@ -320,7 +320,7 @@ def s_rue(c, lt, gt):
     run = ease_out(lt / 1.6)
     x = lerp(-100, 560, run)
     sw = math.sin(gt * 9) * 80
-    PS.perso(c, x, 1920 - abs(math.sin(gt * 9)) * 30, 900, 'toi', 'decide', mains=[(x - 200 + sw, 1450), (x + 200 - sw, 1420)], t=gt * 3, back=True)
+    PS.perso(c, x, 1920 - abs(math.sin(gt * 9)) * 30, 900, 'toi', 'decide', mains=[(x - 190, 1380 + sw * 0.8), (x + 190, 1380 - sw * 0.8)], t=gt * 3, back=True)
     LX.finition(c, chaleur=0.1, vignette=200)
 
 

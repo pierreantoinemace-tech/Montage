@@ -35,6 +35,15 @@ def ik(x0, y0, x1, y1, L1, L2, bend=1):
     return x0 + math.cos(base + bend * a) * L1, y0 + math.sin(base + bend * a) * L1
 
 
+def coude(sx, sy, hx, hy, L, cote):
+    """Coude naturel : toujours sous la ligne épaule-main ; si le bras pend, légèrement vers l'extérieur."""
+    e1 = ik(sx, sy, hx, hy, L, L, 1)
+    e2 = ik(sx, sy, hx, hy, L, L, -1)
+    if abs(e1[1] - e2[1]) < L * 0.25:  # bras presque vertical : coude vers l'extérieur du corps
+        return e1 if (e1[0] - sx) * cote > (e2[0] - sx) * cote else e2
+    return e1 if e1[1] > e2[1] else e2
+
+
 def membre(c, pts, w, fill):
     p = skia.Path(); p.moveTo(*pts[0])
     for q in pts[1:]:
@@ -206,21 +215,31 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
     # jambes
     jupe = spec['bas'][1] == 'jupe'
     for s in (-1, 1):
-        lx = x + s * h * 0.075
-        membre(c, [(lx, hip_y - 10), (lx, fy - h * 0.05)], h * 0.11, spec['bas'][0] if not jupe else teinte(spec['peau'], -0.05))
+        lx = x + s * h * 0.072
+        w1, w2 = h * (0.13 if not jupe else 0.09), h * 0.075
+        leg = skia.Path()
+        leg.moveTo(lx - w1 / 2, hip_y - 10); leg.lineTo(lx + w1 / 2, hip_y - 10)
+        leg.quadTo(lx + w1 / 2 + h * 0.005, (hip_y + fy) / 2, lx + w2 / 2, fy - h * 0.04)
+        leg.lineTo(lx - w2 / 2, fy - h * 0.04)
+        leg.quadTo(lx - w1 / 2 - h * 0.005, (hip_y + fy) / 2, lx - w1 / 2, hip_y - 10); leg.close()
+        shape(c, leg, spec['bas'][0] if not jupe else teinte(spec['peau'], -0.05))
         shape(c, oval(lx + s * h * 0.03, fy - h * 0.03, h * 0.095, h * 0.045), spec['chaussures'])
         c.drawPath(oval(lx + s * h * 0.01, fy - h * 0.05, h * 0.05, h * 0.012), P('#FFFFFF', a=80))
     # bras (cible des mains)
     if mains is None:
         sw = math.sin(t * 1.6) * h * 0.01
-        mains = [(x - tw * 0.56, sh_y + h * 0.385 + sw), (x + tw * 0.56, sh_y + h * 0.385 - sw)]
+        mains = [(x - tw * 0.40 - h * 0.05, sh_y + h * 0.43 + sw), (x + tw * 0.40 + h * 0.05, sh_y + h * 0.43 - sw)]  # bras presque tendus le long du corps
     def bras():
         for k, s in enumerate((-1, 1)):
-            sx, sy = x + s * tw * 0.44, sh_y + h * 0.04
+            sx, sy = x + s * tw * 0.40, sh_y + h * 0.05
             hx, hy = mains[k]
-            ex, ey = ik(sx, sy, hx, hy, h * 0.2, h * 0.2, bend=-s)
-            membre(c, [(sx, sy), (ex, ey), (hx, hy)], h * 0.08, spec['haut'][0])
-            shape(c, oval(hx, hy, h * 0.043, h * 0.043), spec['peau'], LW * 0.8)
+            ex, ey = coude(sx, sy, hx, hy, h * 0.2, s)
+            membre(c, [(sx, sy), (ex, ey), (hx, hy)], h * 0.075, spec['haut'][0])
+            ang = math.atan2(hy - ey, hx - ex)
+            c.save(); c.translate(hx, hy); c.rotate(math.degrees(ang) - 90)
+            shape(c, rrect(-h * 0.04, -h * 0.025, h * 0.08, h * 0.075, h * 0.035), spec['peau'], LW * 0.8)  # main douce
+            c.drawPath(oval(s * -h * 0.035, -h * 0.005, h * 0.017, h * 0.03), P(teinte(spec['peau'], -0.12)))  # pouce
+            c.restore()
     if not back:
         bras()
     # torse
@@ -228,11 +247,16 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
     flare = h * 0.07 if jupe else 0
     belly = h * 0.07 if spec.get('ventre') else 0
     tor = skia.Path()
-    tor.moveTo(x - tw / 2, sh_y + h * 0.05); tor.quadTo(x - tw / 2, sh_y, x - tw / 2 + 14, sh_y)
-    tor.lineTo(x + tw / 2 - 14, sh_y); tor.quadTo(x + tw / 2, sh_y, x + tw / 2, sh_y + h * 0.05)
-    tor.quadTo(x + tw / 2 + belly, (sh_y + bottom) / 2 + h * 0.05, x + tw / 2 + flare, bottom)
-    tor.lineTo(x - tw / 2 - flare, bottom)
-    tor.quadTo(x - tw / 2 - belly, (sh_y + bottom) / 2 + h * 0.05, x - tw / 2, sh_y + h * 0.05)
+    mid = (sh_y + bottom) / 2
+    tor.moveTo(x - tw * 0.18, sh_y - h * 0.005)
+    tor.quadTo(x, sh_y - h * 0.02, x + tw * 0.18, sh_y - h * 0.005)
+    tor.cubicTo(x + tw * 0.46, sh_y, x + tw * 0.53, sh_y + h * 0.02, x + tw * 0.5, sh_y + h * 0.09)  # épaule ronde
+    tor.cubicTo(x + tw * 0.44 + belly * 1.4, mid - h * 0.02, x + tw * 0.40 + belly * 1.2, mid + h * 0.05, x + tw * 0.47 + flare, bottom - h * 0.03)
+    tor.quadTo(x + tw * 0.49 + flare, bottom, x + tw * 0.38 + flare, bottom)
+    tor.quadTo(x, bottom + h * 0.012, x - tw * 0.38 - flare, bottom)
+    tor.quadTo(x - tw * 0.49 - flare, bottom, x - tw * 0.47 - flare, bottom - h * 0.03)
+    tor.cubicTo(x - tw * 0.40 - belly * 1.2, mid + h * 0.05, x - tw * 0.44 - belly * 1.4, mid - h * 0.02, x - tw * 0.5, sh_y + h * 0.09)
+    tor.cubicTo(x - tw * 0.53, sh_y + h * 0.02, x - tw * 0.46, sh_y, x - tw * 0.18, sh_y - h * 0.005)
     tor.close()
     coul = spec['haut'][0]
     degrade(c, tor, teinte(coul, 0.12), teinte(coul, -0.12), sh_y, bottom)
@@ -257,7 +281,7 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
     # tête
     coul_ch, style = spec['cheveux']
     cheveux_derriere(c, x, hcy, r, coul_ch, style, t)
-    shape(c, rrect(x - r * 0.3, hcy + r * 0.7, r * 0.6, r * 0.5, r * 0.2), spec['peau'])  # cou
+    shape(c, rrect(x - r * 0.24, hcy + r * 0.7, r * 0.48, r * 0.5, r * 0.2), spec['peau'])  # cou
     head = oval(x, hcy, r * 0.95, r * 1.05)
     p = skia.Paint(AntiAlias=True)
     p.setShader(skia.GradientShader.MakeRadial((x - r * 0.3, hcy - r * 0.35), r * 1.5, [col(teinte(spec['peau'], 0.25)), col(spec['peau']), col(teinte(spec['peau'], -0.12))], [0, 0.55, 1]))
