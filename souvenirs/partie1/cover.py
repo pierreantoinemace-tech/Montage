@@ -31,9 +31,6 @@ def affiche(c):
     PS.perso(c, 250, 2050, 1000, 'toi', 'triste', t=gt, look=1)
     PS.perso(c, 850, 2050, 1000, 'maman', 'neutre', t=gt, look=-1)
     c.restore()
-    vg = skia.Paint(AntiAlias=True)
-    vg.setShader(skia.GradientShader.MakeRadial((540, 1000), 1150, [skia.Color(0, 0, 0, 0), skia.Color(10, 6, 24, 220)], [0.45, 1.0]))
-    c.drawRect(skia.Rect.MakeWH(W, H), vg)
     for y0, y1, a0, a1 in ((0, 650, 230, 0), (1300, H, 0, 240)):
         g = skia.Paint(AntiAlias=True)
         g.setShader(skia.GradientShader.MakeLinear([(0, y0), (0, y1)], [skia.Color(14, 10, 30, a0), skia.Color(14, 10, 30, a1)]))

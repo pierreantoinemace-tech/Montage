@@ -17,6 +17,7 @@ import lieux as LX
 from lieux import OR, halo, bille, bocal, flou
 
 JAUNE = ST['key']
+SAFE_CX, SAFE_W = 500, 800   # zone sûre TikTok : haut 160 px, bas 480 px (y > 1440), colonne d'icônes à droite (x > 940)
 
 
 def _fix(words):
@@ -46,8 +47,9 @@ def titre(c, s, y, size, colr='#FFFFFF', t0=None, gt=0.0, rot=0):
     sc = back_out((gt - t0 + 0.1) / 0.2) if t0 is not None else 1.0
     if sc <= 0:
         return
-    flou(c, 10, lambda: text(c, s, 540, y + 10, size, '#000000', '#000000', 14, rot=rot, scale=sc))
-    text(c, s, 540, y, size, colr, LINE, 14, rot=rot, scale=sc)
+    k = min(1.0, SAFE_W / max(1, D.measure(s, size)))
+    flou(c, 10, lambda: text(c, s, SAFE_CX, y + 10, size * k, '#000000', '#000000', 14, rot=rot, scale=sc))
+    text(c, s, SAFE_CX, y, size * k, colr, LINE, 14, rot=rot, scale=sc)
 
 
 def cam(c, cx, cy, z, dx=0.0, dy=0.0):
@@ -102,10 +104,10 @@ def s_prix(c, lt, gt):
     LX.finition(c)
     th = wt('HEUREUX')
     if gt > th - 0.1:
-        titre(c, '+ HEUREUX', 1100, 110, '#FFFFFF', th, gt)
+        titre(c, '+ HEUREUX', 760, 110, '#FFFFFF', th, gt)
     tc = wt('CHER')
     if gt > tc - 0.1:
-        titre(c, '= + CHER', 1240, 120, JAUNE, tc, gt)
+        titre(c, '= + CHER', 900, 120, JAUNE, tc, gt)
 
 
 def s_casque(c, lt, gt):
@@ -309,10 +311,10 @@ def s_hopital(c, lt, gt):
     LX.finition(c, chaleur=0.2)
     ts = wt('SAUVÉ')
     if gt > ts - 0.1:
-        titre(c, "ELLE T'A SAUVÉ…", 1620, 90, '#FFFFFF', ts, gt)
+        titre(c, "ELLE T'A SAUVÉ…", 1150, 90, '#FFFFFF', ts, gt)
     to = wt("T'OUBLIANT")
     if gt > to - 0.1:
-        titre(c, "EN T'OUBLIANT.", 1750, 100, JAUNE, to, gt)
+        titre(c, "EN T'OUBLIANT.", 1280, 100, JAUNE, to, gt)
 
 
 def s_rue(c, lt, gt):
@@ -328,13 +330,13 @@ def s_vitrine(c, lt, gt):
     c.save(); cam(c, 540, 1000, 1.6 + 0.08 * lt, 0, 100)
     LX.rue_nuit(c, gt)
     c.restore()
-    halo(c, 540, 900, 600, OR, 150, add=True)
-    bocal(c, 540, 1050, 2.6, OR, gt, scene=m_maman, seed=7)
-    shape(c, rrect(330, 1130, 420, 170, 14), '#F7EEDC', 6)
-    text(c, 'MAMAN — 8 ANS', 540, 1190, 48, LINE)
+    halo(c, 500, 780, 600, OR, 150, add=True)
+    bocal(c, 500, 900, 2.6, OR, gt, scene=m_maman, seed=7)
+    shape(c, rrect(290, 980, 420, 170, 14), '#F7EEDC', 6)
+    text(c, 'MAMAN — 8 ANS', 500, 1040, 48, LINE)
     tp = wt('PRIX')
     if gt > tp - 0.1:
-        text(c, '480 000 €', 540, 1270, 72, '#B3261E', scale=back_out((gt - tp + 0.1) / 0.2))
+        text(c, '480 000 €', 500, 1120, 72, '#B3261E', scale=back_out((gt - tp + 0.1) / 0.2))
     c.drawRect(skia.Rect.MakeWH(W, H), P('#BFE3F2', a=30))  # la vitre
     for k in range(3):
         c.drawPath(poly([(100 + k * 300, H), (220 + k * 300, H), (520 + k * 300, 0), (400 + k * 300, 0)]), P('#FFFFFF', a=18))
@@ -381,7 +383,7 @@ def s_choix(c, lt, gt):
     c.restore()
     c.drawLine(540, 0, 540, H, P(LINE, 'stroke', 12))
     LX.finition(c)
-    S.choice_buttons(c, gt, wt('RENDS') - 0.05, wt('GARDES') - 0.05, 'LUI RENDRE ?', 'GARDER ?', V.end + 0.2)
+    boutons_choix(c, gt, wt('RENDS') - 0.05, wt('GARDES') - 0.05, 'LUI RENDRE ?', 'GARDER ?', V.end + 0.2)
 
 
 def _c(word, after=0, nth=1, d=0.08):
@@ -407,14 +409,52 @@ PLAN = [
 ]
 
 
+def boutons_choix(c, gt, t_a, t_b, a_txt, b_txt, t_end):
+    pulse = lambda ph: 1 + 0.03 * math.sin(gt * 6 + ph)
+    for (t0, y, colr, txt, ph) in ((t_a, 720, '#3FB950', a_txt, 0), (t_b, 1010, ST['accent'], b_txt, 2)):
+        if gt > t0:
+            sc = back_out((gt - t0) / 0.22) * pulse(ph)
+            c.save(); c.translate(SAFE_CX, y); c.scale(sc, sc)
+            shape(c, rrect(-360, -125, 720, 230, 56), colr, 10)
+            f = 130 if D.measure(txt, 130) < 640 else 130 * 640 / D.measure(txt, 130)
+            text(c, txt, 0, f * 0.4, f, '#FFFFFF', LINE, 14)
+            c.restore()
+    if gt > t_end:
+        text(c, 'RÉPONDS EN COMMENTAIRE', SAFE_CX, 1215, 60, JAUNE, LINE, 10, scale=back_out((gt - t_end) / 0.25))
+
+
 class Final(S.Episode):
+    def captions(self, c, t):
+        for a, b in self.no_cap:
+            if a <= t < b:
+                return
+        for s0, e, ch in self.chunks:
+            if s0 <= t < e:
+                f = 96
+                words = [w['t'] for w in ch]
+                ws = [D.measure(x, f) for x in words]
+                total = sum(ws) + 26 * (len(ws) - 1)
+                sc = min(1.0, SAFE_W / total)
+                pop = lerp(0.82, 1.0, back_out((t - s0) / 0.12))
+                c.save(); c.translate(SAFE_CX, self.cap_y); c.scale(sc * pop, sc * pop)
+                x = -total / 2
+                for wd, ww, w in zip(words, ws, ch):
+                    colr = ST['key'] if wd in self.key_y else ('#FF5A3C' if wd in self.key_r else '#FFFFFF')
+                    text(c, wd, x, 0, f, colr, LINE, 20, align='left', alpha=255 if t >= w['s'] - 0.03 else 150)
+                    x += ww + 26
+                c.restore()
+                return
+
     def frame(self, c, t):
         super().frame(c, t)
-        S.subscribe_cta(c, t, V.end + 0.4)
+        if t > V.end + 0.4:  # bouton d'abonnement dans la zone sûre
+            c.save(); c.translate(SAFE_CX - 540, 0)
+            S.subscribe_cta(c, t, V.end + 0.4, y=1310)
+            c.restore()
 
 
 def build():
-    ep = Final(HERE, V, PLAN, END, name='souvenirs_p1',
+    ep = Final(HERE, V, PLAN, END, name='souvenirs_p1', cap_y=1280,
                key_y={'SOUVENIRS', 'HEUREUX', 'CHER', 'CASQUE', 'BILLE', 'LUMIÈRE', 'MARIAGE', 'MÈRE', 'VINGT', 'REÇU', 'SAUVÉ', 'VITRINE', 'PRIX', "D'ELLE", 'RENDS', 'GARDES'},
                key_r={'VENDRE', 'VENDU', 'VENDUS', 'DISTANTE', 'VOISINE', 'JAMAIS', 'CÂLIN', 'ENFANT', 'HUIT', 'CŒUR', "T'OUBLIANT", 'DIX'})
     cu = ep.cuts

@@ -251,6 +251,4 @@ def rue_nuit(c, gt, cam=0.0):
 def finition(c, chaleur=0.5, vignette=170):
     p = skia.Paint(Color=skia.Color(255, 190, 120, int(28 * chaleur))); p.setBlendMode(skia.BlendMode.kSoftLight)
     c.drawRect(skia.Rect.MakeWH(W, H), p)
-    vg = skia.Paint(AntiAlias=True)
-    vg.setShader(skia.GradientShader.MakeRadial((540, 900), 1300, [skia.Color(0, 0, 0, 0), skia.Color(10, 6, 20, vignette)], [0.5, 1.0]))
-    c.drawRect(skia.Rect.MakeWH(W, H), vg)
+    # (plus de vignette sombre sur les côtés)
