@@ -1,0 +1,10 @@
+[dramatic] [intense] Pour rendre ses souvenirs à ta mère… il faut vendre les tiens.
+[fast] Rappel : dans ce monde, les souvenirs se vendent. Ta mère avait vendu tous ceux de toi pour payer ton opération.
+[tense] Tu poses le casque. [slowly] Chaque souvenir d'elle s'en va… dans une bille dorée.
+[smiling] Pile le même prix. [chuckles] La vendeuse t'offre même le sac.
+[softly] Tu rentres. Ta mère ouvre la porte… et tu ne sais plus qui c'est.
+[emotional] Elle pose le casque à son tour. Et là… elle te regarde comme personne ne t'a jamais regardé.
+[gentle] « Tu ne te souviens pas de moi ? Ce n'est pas grave. Moi aussi, j'ai appris à aimer quelqu'un que je ne connaissais pas. »
+[warmly] Et ce soir-là, pour la première fois… elle te dit « je t'aime ».
+[serious] Et toi… quel souvenir tu ne vendrais jamais ?
+[warmly] Abonne-toi pour d'autres histoires.
