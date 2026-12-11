@@ -21,32 +21,115 @@ def _noir(w):
     return skia.ImageFilters.ColorFilter(skia.ColorFilters.Blend(col(LINE), skia.BlendMode.kSrcIn), skia.ImageFilters.Dilate(w, w))
 
 
-def calque(c, fn, contour=0.0, ombre=None, flou=0.0, gris=0.0, voile=None):
-    """Dessine fn(c) dans un calque : contour épais extérieur, flou de profondeur, désaturation, voile de brume, ombre portée (dx, dy, sigma, alpha)."""
-    f = None
-    if contour > 0:
-        f = skia.ImageFilters.Merge([_noir(contour), None])
-    if voile is not None:  # brume atmosphérique : on mélange la couleur vers la teinte du ciel
+def _matrice_voile(voile, gris):
+    m = None
+
+    def mul(a, b):  # composition de matrices couleur 4x5 : a puis b
+        A = np.array(a, np.float64).reshape(4, 5); B = np.array(b, np.float64).reshape(4, 5)
+        A4 = np.vstack([A, [0, 0, 0, 0, 1]]); B4 = np.vstack([B, [0, 0, 0, 0, 1]])
+        return list((B4 @ A4)[:4].ravel())
+    if voile is not None:
         coul, k = voile
         r, g, b = [int(coul[i:i + 2], 16) / 255 for i in (1, 3, 5)]
         m = [1 - k, 0, 0, 0, r * k, 0, 1 - k, 0, 0, g * k, 0, 0, 1 - k, 0, b * k, 0, 0, 0, 1, 0]
-        f = skia.ImageFilters.ColorFilter(skia.ColorFilters.Matrix(m), f)
     if gris > 0:
         s = 1 - gris
         lr, lg, lb = 0.2126 * gris, 0.7152 * gris, 0.0722 * gris
-        m = [lr + s, lg, lb, 0, 0, lr, lg + s, lb, 0, 0, lr, lg, lb + s, 0, 0, 0, 0, 0, 1, 0]
-        f = skia.ImageFilters.ColorFilter(skia.ColorFilters.Matrix(m), f)
-    if flou > 0:
-        f = skia.ImageFilters.Blur(flou, flou, skia.TileMode.kDecal, f)
+        g2 = [lr + s, lg, lb, 0, 0, lr, lg + s, lb, 0, 0, lr, lg, lb + s, 0, 0, 0, 0, 0, 1, 0]
+        m = g2 if m is None else mul(m, g2)
+    return m
+
+
+_NOIR = None
+
+
+def calque(c, fn, contour=0.0, ombre=None, flou=0.0, gris=0.0, voile=None):
+    """Dessine fn(c) en calque : contour épais extérieur (silhouette redessinée en couronne), ombre portée floutée
+    en basse résolution, flou de profondeur, brume / désaturation (filtres couleur)."""
+    clip = c.getLocalClipBounds()
+    rec = skia.PictureRecorder()
+    rc = rec.beginRecording(clip, skia.RTreeFactory()())
+    fn(rc)
+    pic = rec.finishRecordingAsPicture()
+    cr = pic.cullRect()
+    b = skia.Rect.MakeLTRB(cr.left(), cr.top(), cr.right(), cr.bottom())
+    b.outset(contour + 2, contour + 2)
+    if not b.intersect(clip.makeOutset(60, 60)):
+        return
+    noir = skia.Paint(); noir.setColorFilter(skia.ColorFilters.Blend(col(LINE), skia.BlendMode.kSrcIn))
+    n_dir = 12 if contour > 3 else 8
+
+    def couronne(cv):
+        for k in range(n_dir):
+            a = 2 * math.pi * k / n_dir
+            cv.save(); cv.translate(math.cos(a) * contour, math.sin(a) * contour); cv.drawPicture(pic); cv.restore()
+
     if ombre:
-        dx, dy, s, a = ombre
-        f = skia.ImageFilters.DropShadow(dx, dy, s, s, skia.Color(20, 14, 30, a), f)
-    p = skia.Paint()
-    if f is not None:
-        p.setImageFilter(f)
-    c.saveLayer(None, p)
-    fn(c)
-    c.restore()
+        dx, dy, sg, al = ombre
+        ds = c.getTotalMatrix().getScaleX()
+        lr = max(0.08, ds / 4)
+        bb = b.makeOutset(sg * 3, sg * 3)
+        sw, sh = int(bb.width() * lr) + 2, int(bb.height() * lr) + 2
+        if sw * sh < 40_000_000:
+            surf = skia.Surface(sw, sh); cc = surf.getCanvas(); cc.scale(lr, lr); cc.translate(-bb.left(), -bb.top())
+            pp = skia.Paint()
+            pp.setColorFilter(skia.ColorFilters.Blend(skia.Color(20, 14, 30, al), skia.BlendMode.kSrcIn))
+            pp.setImageFilter(skia.ImageFilters.Blur(sg, sg))
+            cc.saveLayer(None, pp)
+            cc.drawPicture(pic)
+            if contour:
+                couronne(cc)
+            cc.restore()
+            img = surf.makeImageSnapshot()
+            c.drawImageRect(img, skia.Rect.MakeWH(sw, sh), skia.Rect.MakeXYWH(bb.left() + dx, bb.top() + dy, sw / lr, sh / lr),
+                            skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kNone))
+    m = _matrice_voile(voile, gris)
+    p = None
+    if m is not None or flou > 0:
+        p = skia.Paint()
+        if m is not None:
+            p.setColorFilter(skia.ColorFilters.Matrix(m))
+        if flou > 0:
+            p.setImageFilter(skia.ImageFilters.Blur(flou, flou))
+        c.saveLayer(b.makeOutset(flou * 3, flou * 3), p)
+    if contour:
+        c.saveLayer(b, noir)
+        couronne(c)
+        c.restore()
+    c.drawPicture(pic)
+    if p is not None:
+        c.restore()
+
+
+_CACHE = {}
+_ORDRE = []
+
+
+def calque_fixe(c, cle, fn, marge=380, **kw):
+    """Calque statique mis en cache : rendu (avec ses filtres) une seule fois dans une image, puis simplement replacé."""
+    vis = c.getLocalClipBounds()
+    res = c.getTotalMatrix().getScaleX()
+    e = _CACHE.get(cle)
+    if e is not None:
+        r, rs, img = e
+        if not (r.contains(vis) and rs >= res * 0.85):
+            e = None
+    if e is None:
+        r = vis.makeOutset(marge, marge)
+        rs = min(res * 1.15, 9000 / max(r.width(), r.height()))
+        surf = skia.Surface(max(1, int(r.width() * rs)), max(1, int(r.height() * rs)))
+        cc = surf.getCanvas(); cc.scale(rs, rs); cc.translate(-r.left(), -r.top())
+        calque(cc, fn, **kw)
+        img = surf.makeImageSnapshot()
+        e = (r, rs, img)
+        _CACHE[cle] = e
+        if cle in _ORDRE:
+            _ORDRE.remove(cle)
+        _ORDRE.append(cle)
+        while len(_ORDRE) > 6:
+            _CACHE.pop(_ORDRE.pop(0), None)
+    r, rs, img = e
+    c.drawImageRect(img, skia.Rect.MakeWH(img.width(), img.height()), r, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kNone))
 
 
 def vgrad(c, rect, cols, pos=None):
@@ -78,9 +161,11 @@ def tour(c, x, y_top, w, prof, coul, cote, fen, seed=0, y_bas=H + 200, allume=0.
     """Tour vue de face avec une face latérale fuyante (impression 3D). cote : -1 face à gauche, 1 face à droite."""
     rnd = random.Random(seed)
     sx = x + (w if cote > 0 else 0)
-    side = poly([(sx, y_top), (sx + cote * prof, y_top + prof * 0.35), (sx + cote * prof, y_bas), (sx, y_bas)])
+    yb2 = min(y_bas, c.getLocalClipBounds().bottom() + 200)
+    side = poly([(sx, y_top), (sx + cote * prof, y_top + prof * 0.35), (sx + cote * prof, yb2), (sx, yb2)])
     shape(c, side, cote_c := teinte(coul, -0.28), lw)
-    shape(c, rrect(x, y_top, w, y_bas - y_top, 4), coul, lw)
+    yb_vis = min(y_bas, c.getLocalClipBounds().bottom() + 200)
+    shape(c, rrect(x, y_top, w, yb_vis - y_top, 4), coul, lw)
     # toit
     shape(c, poly([(x - 6, y_top), (x + w + 6, y_top), (x + w + 6, y_top + 14), (x - 6, y_top + 14)]), teinte(coul, -0.15), lw)
     fw = fen
@@ -90,7 +175,11 @@ def tour(c, x, y_top, w, prof, coul, cote, fen, seed=0, y_bas=H + 200, allume=0.
     nx = max(1, int((w - fw * 0.6) // pas_x))
     x0 = x + (w - (nx - 1) * pas_x - fw) / 2
     y = y_top + 40
-    while y < y_bas:
+    b = c.getLocalClipBounds()
+    if y < b.top() - pas_y:
+        y += ((b.top() - pas_y - y) // pas_y) * pas_y
+    y_fin = min(y_bas, b.bottom() + pas_y)
+    while y < y_fin:
         for i in range(nx):
             lit = rnd.random() < allume
             fc = fen_lum if lit else (teinte(coul, -0.42) if not nuit else '#1C2140')
