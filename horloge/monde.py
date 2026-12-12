@@ -77,7 +77,7 @@ def _maisons():
     return _QUART
 
 
-def quartiers(c, gt=0.0, eteint=(), lum=(), numeros=True):
+def quartiers(c, gt=0.0, eteint=(), lum=(), numeros=True, dessin_maisons=True):
     """Anneau des 12 quartiers vu de dessus (coordonnées monde, centre 0,0)."""
     # sol extérieur (nuages)
     c.drawCircle(0, 0, R2 + 900, P('#DCEAF2'))
@@ -98,7 +98,7 @@ def quartiers(c, gt=0.0, eteint=(), lum=(), numeros=True):
         x0, y0 = pol(a, R1 + 10); x1, y1 = pol(a, R2 - 10)
         c.drawLine(x0, y0, x1, y1, P('#E9E2D6', 'stroke', 30))
     for n, items in enumerate(_maisons(), 1):
-        for it in items:
+        for it in (items if dessin_maisons else ()):
             if it[0] == 'arbre':
                 _, a, r, s = it
                 x, y = pol(a, r)
@@ -236,11 +236,150 @@ def ville(c, m, h, gt=0.0, sec=None, cle='ville', eteint=(), lum=(), gens=(2, 3)
     if fond:
         vgrad(c, skia.Rect.MakeLTRB(0, 0, W, H), ['#7EC4F0', '#DCEAF2'])
     c.save(); c.concat(m)
-    K.calque_fixe(c, (cle, tuple(eteint), tuple(lum)), lambda cc: (quartiers(cc, 0, eteint, lum, numeros=False), gouffre(cc, 0)), contour=0,
+    K.calque_fixe(c, (cle, tuple(eteint), tuple(lum)), lambda cc: (quartiers(cc, 0, eteint, lum, numeros=False, dessin_maisons=False), gouffre(cc, 0)), contour=0,
                   borne=skia.Rect.MakeLTRB(-R2 - 900, -R2 - 900, R2 + 900, R2 + 900))
+    c.restore()
+    maisons_volume(c, m, eteint, lum)
+    c.save(); c.concat(m)
     calque(c, lambda cc: aiguilles(cc, h, gt, sec, gens), contour=0, ombre=(110, 160, 40, 150))
     c.restore()
     if nums:
         numeros(c, m, gt, pop, taille_num)
     if persos:
         calque(c, lambda cc: persos(cc, m), contour=4, ombre=(10, 14, 8, 100))
+
+
+# ------------------------------------------------------------------ volumes : maisons debout sur la carte (2,5D)
+def _maison_vol(c, x, y, w, toit, mur, k_lum=0.0, k_dim=0.0):
+    h = w * 0.85
+    sw = w * 0.32  # mur latéral
+    if k_dim:
+        mur, toit = teinte(mur, -0.45 * k_dim), teinte(toit, -0.45 * k_dim)
+    lw = max(1.2, w * 0.05)
+    c.drawPath(oval(x + sw * 0.5, y + 2, w * 0.75, w * 0.18), P('#000000', a=55))
+    shape(c, poly([(x + w / 2, y), (x + w / 2 + sw, y - sw * 0.5), (x + w / 2 + sw, y - h - sw * 0.5), (x + w / 2, y - h)]), teinte(mur, -0.25), lw)
+    shape(c, rrect(x - w / 2, y - h, w, h, w * 0.04), mur, lw)
+    shape(c, poly([(x - w / 2 - w * 0.06, y - h), (x + w / 2 + w * 0.06, y - h), (x + w / 2 + sw, y - h - sw * 0.5), (x + w * 0.1 + sw * 0.4, y - h - w * 0.55 - sw * 0.3), (x, y - h - w * 0.55)]), toit, lw)
+    fen = '#FFE7A0' if k_lum > 0.2 else ('#3A4470' if k_dim > 0.5 else '#BFE3F2')
+    for i in (-1, 1):
+        c.drawRect(skia.Rect.MakeXYWH(x + i * w * 0.22 - w * 0.1, y - h * 0.72, w * 0.2, h * 0.24), P(fen))
+    c.drawRect(skia.Rect.MakeXYWH(x - w * 0.09, y - h * 0.38, w * 0.18, h * 0.38), P(teinte(mur, -0.4)))
+
+
+def _arbre_vol(c, x, y, s):
+    c.drawPath(oval(x, y + 2, s * 0.7, s * 0.2), P('#000000', a=50))
+    c.drawRect(skia.Rect.MakeXYWH(x - s * 0.1, y - s * 0.9, s * 0.2, s * 0.9), P('#6B4226'))
+    shape(c, oval(x, y - s * 1.2, s * 0.62, s * 0.58), '#5FA35A', max(1.2, s * 0.05))
+    c.drawCircle(x - s * 0.2, y - s * 1.35, s * 0.18, P('#7FC37A'))
+
+
+def maisons_volume(c, m, eteint=(), lum=(), kmax=3.2):
+    items = []
+    for n, its in enumerate(_maisons(), 1):
+        for it in its:
+            x, y = pol(it[1], it[2])
+            sx, sy, k = projette(m, x, y)
+            if k <= 0 or k > kmax or sx < -200 or sx > W + 200 or sy < -100 or sy > H + 400:
+                continue
+            items.append((sy, sx, k, n, it))
+    items.sort(key=lambda e: e[0])
+    rnd = random.Random(1)
+    for sy, sx, k, n, it in items:
+        if it[0] == 'arbre':
+            _arbre_vol(c, sx, sy, it[3] * k * 1.6)
+        else:
+            mur = COUL_Q[(n + int(it[2])) % 12]
+            _maison_vol(c, sx, sy, it[3] * k * 1.25, it[4], teinte(mur, 0.15), 1.0 if n in lum else 0.0, 1.0 if n in eteint else 0.0)
+
+
+# ------------------------------------------------------------------ décors du mécanisme
+def mur_pierre(c, x0, y0, x1, y1, coul='#6A5A4A', gt=0.0):
+    c.drawRect(skia.Rect.MakeLTRB(x0, y0, x1, y1), P(coul))
+    rnd = random.Random(int(x0 + y0) % 97)
+    hb = 70
+    y = y0
+    row = 0
+    while y < y1:
+        off = (row % 2) * 70
+        x = x0 - off
+        while x < x1:
+            w = rnd.uniform(110, 160)
+            c.drawPath(rrect(x + 4, y + 4, w - 8, hb - 8, 8), P(teinte(coul, rnd.uniform(-0.12, 0.1))))
+            x += w
+        y += hb; row += 1
+    c.drawRect(skia.Rect.MakeLTRB(x0, y0, x1, y1), P(LINE, 'stroke', 6))
+
+
+def lampe(c, x, y, gt, coul='#FFD27A', fil=200):
+    c.drawLine(x, y - fil, x, y, P(LINE, 'stroke', 5))
+    halo(c, x, y + 30, 320, coul, 150)
+    shape(c, poly([(x - 50, y), (x + 50, y), (x + 30, y - 30), (x - 30, y - 30)]), '#3A3A44', 5)
+    c.drawCircle(x, y + 16, 22, P('#FFF3C4')); c.drawCircle(x, y + 16, 22, P(LINE, 'stroke', 4))
+
+
+def tuyau(c, pts, coul='#8C6A4A', w=34):
+    p = skia.Path(); p.moveTo(*pts[0])
+    for q in pts[1:]:
+        p.lineTo(*q)
+    c.drawPath(p, P(LINE, 'stroke', w + 10)); c.drawPath(p, P(coul, 'stroke', w))
+    c.drawPath(p, P(teinte(coul, 0.3), 'stroke', w * 0.25))
+    for q in pts[1:-1]:
+        c.drawCircle(q[0], q[1], w * 0.75, P(teinte(coul, -0.15))); c.drawCircle(q[0], q[1], w * 0.75, P(LINE, 'stroke', 5))
+
+
+def passerelle(c, x0, x1, y, coul='#4A4A58'):
+    shape(c, rrect(x0, y, x1 - x0, 40, 6), coul, 6)
+    for x in range(int(x0), int(x1), 60):
+        c.drawLine(x, y + 6, x + 40, y + 34, P(teinte(coul, 0.2), 'stroke', 4))
+    for x in range(int(x0) + 30, int(x1), 140):
+        c.drawLine(x, y, x, y - 150, P(LINE, 'stroke', 7))
+    c.drawLine(x0, y - 150, x1, y - 150, P(LINE, 'stroke', 9)); c.drawLine(x0, y - 80, x1, y - 80, P(LINE, 'stroke', 5))
+
+
+def balancier(c, x, y, L, ang):
+    c.save(); c.translate(x, y); c.rotate(ang)
+    c.drawLine(0, 0, 0, L, P(LINE, 'stroke', 22)); c.drawLine(0, 0, 0, L, P('#C9A24A', 'stroke', 14))
+    c.drawCircle(0, L, 110, P('#C9A24A')); c.drawCircle(0, L, 110, P(LINE, 'stroke', 7))
+    c.drawCircle(0, L, 60, P('#E0B84A')); c.drawCircle(-30, L - 40, 22, P('#FFF3C4', a=200))
+    c.restore()
+    c.drawCircle(x, y, 26, P(LINE))
+
+
+def salle_fond(c, gt, vitesse=1.0):
+    """Fond de la salle des machines : mur de pierre, grandes arches avec vue sur le gouffre, poutres."""
+    mur_pierre(c, -600, -600, W + 600, H + 600, '#6A5A4A')
+    for ax in (-140, 540, 1220):
+        p = skia.Path(); p.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(ax - 210, 260, 420, 820), 210, 210))
+        c.save(); c.clipPath(p, doAntiAlias=True)
+        g = skia.Paint(); g.setShader(skia.GradientShader.MakeLinear([(0, 260), (0, 1080)], [col('#3A4470'), col('#05060F')]))
+        c.drawRect(skia.Rect.MakeXYWH(ax - 210, 260, 420, 820), g)
+        for k in range(5):
+            c.drawPath(oval(ax + math.sin(gt * 0.3 + k) * 80, 500 + k * 110, 160, 26), P('#B8C4E8', a=35))
+        c.restore()
+        c.drawPath(p, P(LINE, 'stroke', 10))
+        c.drawPath(p, P('#8C7A66', 'stroke', 22, a=160))
+    c.drawRect(skia.Rect.MakeLTRB(-600, 140, W + 600, 210), P('#5A3A22')); c.drawRect(skia.Rect.MakeLTRB(-600, 140, W + 600, 210), P(LINE, 'stroke', 6))
+    for x in range(-500, W + 600, 360):
+        c.drawRect(skia.Rect.MakeLTRB(x, -600, x + 60, 210), P('#5A3A22')); c.drawRect(skia.Rect.MakeLTRB(x, -600, x + 60, 210), P(LINE, 'stroke', 5))
+    c.drawRect(skia.Rect.MakeLTRB(-600, 1560, W + 600, H + 600), P('#4A3E34')); c.drawLine(-600, 1560, W + 600, 1560, P(LINE, 'stroke', 7))
+    for x in range(-600, W + 600, 120):
+        c.drawLine(x, 1560, x - 80, H + 600, P('#3A3028', 'stroke', 4))
+
+
+def salle_milieu(c, gt, vitesse=1.0):
+    a = gt * 20 * vitesse
+    engrenage(c, 280, 820, 360, 22, a, '#C9A24A', 7)
+    engrenage(c, 760, 1200, 260, 16, -a * 1.38 + 6, '#B8873A', 7)
+    engrenage(c, 980, 560, 200, 12, -a * 1.8, '#D9B45A', 6)
+    for (x, y) in ((280, 820), (760, 1200), (980, 560)):  # axes
+        c.drawRect(skia.Rect.MakeXYWH(x - 14, y - 14, 28, 28), P('#3A3A44'))
+    tuyau(c, [(-100, 400), (120, 400), (120, 1500), (-100, 1500)], '#8C6A4A', 30)
+    tuyau(c, [(W + 100, 1000), (980, 1000), (980, 1550)], '#6A7A8A', 26)
+
+
+def salle_avant(c, gt, vitesse=1.0, pend=True):
+    if pend:
+        balancier(c, 540, -120, 1100, math.sin(gt * 2.2 * vitesse) * 16)
+    lampe(c, 160, 260, gt)
+    lampe(c, 920, 220, gt)
+    passerelle(c, -200, W + 200, 1580)

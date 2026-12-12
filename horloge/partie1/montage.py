@@ -52,8 +52,9 @@ def bord_lointain(c, y, gt, coul='#E8C8A0', nums=(5, 6, 7), dx=0.0, lum=False):
     while x < 4000:
         w = rnd.uniform(70, 130); h = rnd.uniform(90, 200)
         coulm = rnd.choice(M.COUL_Q)
+        shape(c, poly([(x + w, y), (x + w + 26, y - 14), (x + w + 26, y - h - 14), (x + w, y - h)]), K.teinte(coulm, -0.25), 4)
         shape(c, rrect(x, y - h, w, h, 4), coulm, 4)
-        shape(c, poly([(x - 8, y - h), (x + w + 8, y - h), (x + w / 2, y - h - 50)]), rnd.choice(M.TOITS), 4)
+        shape(c, poly([(x - 8, y - h), (x + w + 8, y - h), (x + w + 30, y - h - 14), (x + w / 2 + 14, y - h - 62), (x + w / 2, y - h - 50)]), rnd.choice(M.TOITS), 4)
         for k in range(int(h // 50)):
             c.drawRect(skia.Rect.MakeXYWH(x + w * 0.3, y - h + 20 + k * 50, w * 0.4, 24), P('#FFE7A0' if lum and rnd.random() < 0.6 else '#5A6A8A'))
         x += w + rnd.uniform(4, 20)
@@ -305,11 +306,13 @@ def s_lina(c, lt, gt):
         x = -400
         while x < 1600:
             w = rnd.uniform(240, 330); h = rnd.uniform(500, 800)
-            shape(c, rrect(x, 1480 - h, w, h, 6), rnd.choice(M.COUL_Q), 6)
+            cm = rnd.choice(M.COUL_Q)
+            shape(c, poly([(x + w, 1480), (x + w + 40, 1460), (x + w + 40, 1480 - h - 20), (x + w, 1480 - h)]), K.teinte(cm, -0.25), 6)
+            shape(c, rrect(x, 1480 - h, w, h, 6), cm, 6)
             shape(c, poly([(x - 14, 1480 - h), (x + w + 14, 1480 - h), (x + w / 2, 1480 - h - 120)]), rnd.choice(M.TOITS), 6)
             for k in range(int(h // 170)):
                 shape(c, rrect(x + w * 0.25, 1480 - h + 40 + k * 170, w * 0.5, 100, 6), '#BFE3F2', 4)
-            x += w + 30
+            x += w + 70
         c.drawRect(skia.Rect.MakeLTRB(-3000, 1480, 4000, 3000), P('#D9CBB4')); c.drawLine(-3000, 1480, 4000, 1480, P(LINE, 'stroke', 6))
         c.drawLine(880, 1480, 880, 900, P(LINE, 'stroke', 12))
         c.drawPath(rrect(760, 680, 240, 240, 50), P('#FFFFFF')); c.drawPath(rrect(760, 680, 240, 240, 50), P(LINE, 'stroke', 8))
@@ -405,18 +408,13 @@ def s_repart(c, lt, gt):
 
 
 def s_ralentit(c, lt, gt):
-    """Gros plan sur le mécanisme : les engrenages tournent de plus en plus lentement, la trotteuse hoquette."""
+    """Dans la salle des machines : tout ralentit, le balancier traîne, la trotteuse hoquette."""
     lent = lerp(1.0, 0.15, ease(lt / 4.2))
-    a = gt * 20 * lent
+    tt = gt * lent
     z = lerp(1.0, 1.15, lt / 4.2)
-    vgrad(c, skia.Rect.MakeLTRB(0, 0, W, H), ['#2A1E14', '#4A3420'])
-
-    def meca(c):
-        engrenage(c, 380, 760, 420, 22, a, '#C9A24A', 7)
-        engrenage(c, 860, 1250, 300, 16, -a * 1.4 + 6, '#B8873A', 7)
-        engrenage(c, 240, 1500, 220, 12, -a * 1.9, '#D9B45A', 6)
-        engrenage(c, 920, 520, 180, 10, -a * 2.3, '#A87A30', 6)
-    plan(c, [(1.0, meca, dict(contour=2, ombre=(18, 26, 14, 140)))], 0, 0, z)
+    plan(c, [(0.5, lambda c: M.salle_fond(c, tt), dict(contour=2)),
+             (0.8, lambda c: M.salle_milieu(c, tt, 1.0), dict(contour=2, ombre=(18, 26, 14, 140), anim=True)),
+             (1.1, lambda c: M.salle_avant(c, tt, 1.0), dict(contour=2, ombre=(18, 26, 14, 120), anim=True))], lerp(-40, 40, lt / 4.2), 0, z)
     sec = int(gt * lent * 1.5) % 60
     horloge_txt(c, f'18:00:{sec:02d}', 300, 100, '#FFFFFF')
     tr = wt('RALENTIT', 47.5)
@@ -464,34 +462,45 @@ def s_mauvais(c, lt, gt):
 
 
 def s_descend(c, lt, gt):
-    """Plongée dans le puits du mécanisme : Lina descend l'échelle entre les engrenages."""
+    """Plongée dans le puits du mécanisme : murs de pierre, lampes, engrenages dans les parois ; Lina descend l'échelle."""
     u = lt / 2.28
-    vgrad(c, skia.Rect.MakeLTRB(0, 0, W, H), ['#4A3420', '#0E0A06'])
+    off = lt * 520
 
-    def couche(k):
-        def f(c):
-            rnd = random.Random(k)
-            for j in range(4):
-                engrenage(c, rnd.uniform(-100, 1180), rnd.uniform(-200, 2100), rnd.uniform(140, 320) * (0.6 + k * 0.3), rnd.randint(10, 20),
-                          gt * (10 + j * 4) * (1 if j % 2 else -1), rnd.choice(['#C9A24A', '#B8873A', '#8C6A2A']), 5)
-        return f
-    for k, p in enumerate((0.4, 0.7)):
-        z = lerp(0.8, 1.5, u) ** p
-        c.save(); c.translate(540, 960); c.scale(z, z); c.rotate(gt * 3 * (k + 1)); c.translate(-540, -960)
-        calque(c, couche(k), contour=2, voile=('#0E0A06', 0.5 - k * 0.25), ombre=(10, 14, 10, 120))
-        c.restore()
-    # échelle et Lina vue de dessus (de dos)
-    c.drawLine(470, -100, 470, 2100, P('#8C5A3C', 'stroke', 16)); c.drawLine(610, -100, 610, 2100, P('#8C5A3C', 'stroke', 16))
-    for y in range(-100 + int(lt * 300) % 120, 2100, 120):
-        c.drawLine(470, y, 610, y, P('#8C5A3C', 'stroke', 12))
+    def puits(c):
+        M.mur_pierre(c, -300, -800, W + 300, H + 1600, '#5A4A3C')
+        g = skia.Paint(); g.setShader(skia.GradientShader.MakeLinear([(0, -800), (0, H + 1600)], [K.col('#000000', 0), K.col('#000000', 220)]))
+        c.drawRect(skia.Rect.MakeLTRB(-300, -800, W + 300, H + 1600), g)
+        for k in range(6):  # engrenages encastrés dans les parois
+            y = -600 + k * 520
+            x = -60 if k % 2 == 0 else W + 60
+            engrenage(c, x, y, 260, 16, gt * 14 * (1 if k % 2 else -1), ['#C9A24A', '#B8873A', '#8C6A2A'][k % 3], 6)
+        for k in range(5):  # lampes murales
+            y = -400 + k * 560
+            M.lampe(c, 200 if k % 2 else 880, y, gt, fil=60)
+        M.tuyau(c, [(950, -800), (950, H + 1600)], '#6A7A8A', 30)
+
+    plan(c, [(0.6, puits, dict(contour=2)),], 0, off * 0.6 - 200, 1.0)
+    c.drawLine(470, -100, 470, 2100, P(LINE, 'stroke', 22)); c.drawLine(610, -100, 610, 2100, P(LINE, 'stroke', 22))
+    c.drawLine(470, -100, 470, 2100, P('#8C5A3C', 'stroke', 14)); c.drawLine(610, -100, 610, 2100, P('#8C5A3C', 'stroke', 14))
+    for y in range(-100 - int(off) % 120 + 120, 2100, 120):
+        c.drawLine(470, y, 610, y, P(LINE, 'stroke', 16)); c.drawLine(470, y, 610, y, P('#A87A4A', 'stroke', 10))
     calque(c, lambda c: PS.perso(c, 540, 1500, 620, 'lina', 'decide', mains=[(470, 1000 + math.sin(gt * 6) * 40), (610, 1000 - math.sin(gt * 6) * 40)], t=gt, back=True, ombre=False, bob=False), **{k: v for k, v in KW_PERSO.items() if k != 'anim'})
+    halo(c, 540, 300, 500, '#FFD27A', 80)
 
 
 def levier_scene(c, gt, tire=0.0, main=True):
-    vgrad(c, skia.Rect.MakeLTRB(-300, -300, W + 300, H + 300), ['#2A1E14', '#120C08'])
-    engrenage(c, 860, 500, 380, 20, gt * 2, '#8C6A2A', 6)
-    engrenage(c, 150, 1500, 300, 16, -gt * 3, '#7A5A22', 6)
+    M.salle_fond(c, gt * 0.3)
+    M.salle_milieu(c, gt * 0.3)
+    M.passerelle(c, -200, W + 200, 1580)
+    M.lampe(c, 540, 330, gt, fil=330)
+    M.tuyau(c, [(300, 1580), (300, 1250), (160, 1250), (160, -100)], '#8C6A4A', 28)
+    for k, x in enumerate((820, 940)):  # manomètres
+        c.drawCircle(x, 1000, 60, P('#F7EEDC')); c.drawCircle(x, 1000, 60, P(LINE, 'stroke', 7))
+        a = math.radians(-120 + 60 * k + math.sin(gt * 3 + k) * 20)
+        c.drawLine(x, 1000, x + math.sin(a) * 45, 1000 - math.cos(a) * 45, P(ROUGE, 'stroke', 6))
     shape(c, rrect(300, 900, 480, 640, 30), '#5A4A3A', 7)  # boîtier
+    for j in range(4):
+        c.drawCircle(330 + j * 140 if j < 2 else 330 + (j - 2) * 420, 930 if j < 2 else 1510, 12, P('#3A2E24'))
     shape(c, rrect(380, 1380, 320, 60, 14), '#3A2E24', 5)
     c.save(); c.translate(540, 1410); c.rotate(lerp(-35, 35, tire))
     shape(c, rrect(-24, -460, 48, 460, 20), '#B8BEC8', 6)
