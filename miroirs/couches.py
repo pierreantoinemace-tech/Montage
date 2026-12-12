@@ -105,10 +105,17 @@ _CACHE = {}
 _ORDRE = []
 
 
-def calque_fixe(c, cle, fn, marge=380, **kw):
+def calque_fixe(c, cle, fn, marge=380, borne=None, **kw):
     """Calque statique mis en cache : rendu (avec ses filtres) une seule fois dans une image, puis simplement replacé."""
     vis = c.getLocalClipBounds()
-    res = c.getTotalMatrix().getScaleX()
+    if borne is not None:
+        vis = skia.Rect.MakeLTRB(max(vis.left(), borne.left()), max(vis.top(), borne.top()), min(vis.right(), borne.right()), min(vis.bottom(), borne.bottom()))
+        marge = min(marge, 60)
+    m = c.getTotalMatrix()
+    res = math.hypot(m.getScaleX(), m.getSkewY())
+    if m.hasPerspective():
+        res = max(math.hypot(m.mapXY(x, y).x() - m.mapXY(x + 1, y).x(), m.mapXY(x, y).y() - m.mapXY(x + 1, y).y())
+                  for x, y in ((vis.left(), vis.top()), (vis.right(), vis.bottom()), (vis.centerX(), vis.centerY()), (vis.left(), vis.bottom())))
     e = _CACHE.get(cle)
     if e is not None:
         r, rs, img = e
@@ -116,6 +123,8 @@ def calque_fixe(c, cle, fn, marge=380, **kw):
             e = None
     if e is None:
         r = vis.makeOutset(marge, marge)
+        if borne is not None:
+            r.intersect(borne)
         rs = min(res * 1.15, 9000 / max(r.width(), r.height()))
         surf = skia.Surface(max(1, int(r.width() * rs)), max(1, int(r.height() * rs)))
         cc = surf.getCanvas(); cc.scale(rs, rs); cc.translate(-r.left(), -r.top())
