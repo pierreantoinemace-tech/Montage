@@ -33,7 +33,7 @@ def affiche(c):
     c.drawRect(skia.Rect.MakeLTRB(0, 1640, W, H), p)
     # Tom, tout petit, qui frappe
     PS.ombre_sol(c, 250, 1700, 470)
-    MT.calque(c, lambda cc: PS.perso(cc, 250, 1700, 470, 'tom', 'triste', mains=[(190, 1470), (372, 1390)], t=0.6, look=0.8, ombre=False, bob=False),
+    MT.calque(c, lambda cc: PS.perso(cc, 250, 1700, 470, 'tom', 'triste', mains=[(170, 1600), (372, 1390)], t=0.6, look=0.8, ombre=False, bob=False),
               contour=5, ombre=(14, 18, 12, 90))
     text(c, 'TOC', 520, 1340, 80, '#CFE0FF', LINE, 8, rot=8)
     text(c, 'LA NUIT  ·  PARTIE 1', MT.SAFE_CX, 330, 44, '#FFFFFF')
