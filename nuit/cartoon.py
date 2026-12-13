@@ -4,6 +4,7 @@ Même tête / même visage que persos.perso ; signature compatible : perso(c, x,
 import math
 import skia
 import persos as PS
+import visage as VZ
 from persos import CAST, teinte, col, LW
 from dessin import P, shape, rrect, oval, poly, LINE
 
@@ -88,9 +89,26 @@ def basket(c, ax, ay, fy, s, coul, sg, lw):
     c.drawPath(oval(cx - s * 0.2, fy - s * 0.42, s * 0.12, s * 0.07), P('#FFFFFF', a=110))
 
 
-def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=None, mouth=None, back=False, ombre=True, bob=True, casque=False):
+def _tete(x, hcy, r):
+    """Tête avec un vrai menton (plus douce qu'un cercle)."""
+    p = skia.Path()
+    p.moveTo(x, hcy - r * 1.05)
+    p.cubicTo(x + r * 0.6, hcy - r * 1.05, x + r * 0.97, hcy - r * 0.6, x + r * 0.96, hcy + r * 0.05)
+    p.cubicTo(x + r * 0.95, hcy + r * 0.55, x + r * 0.62, hcy + r * 0.95, x, hcy + r * 1.07)
+    p.cubicTo(x - r * 0.62, hcy + r * 0.95, x - r * 0.95, hcy + r * 0.55, x - r * 0.96, hcy + r * 0.05)
+    p.cubicTo(x - r * 0.97, hcy - r * 0.6, x - r * 0.6, hcy - r * 1.05, x, hcy - r * 1.05)
+    p.close()
+    return p
+
+
+def _rot(px, py, ox, oy, deg):
+    a = math.radians(deg); dx, dy = px - ox, py - oy
+    return ox + dx * math.cos(a) - dy * math.sin(a), oy + dx * math.sin(a) + dy * math.cos(a)
+
+
+def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=None, mouth=None, back=False, ombre=True, bob=True, casque=False, poids=-1):
     spec = CAST[qui]
-    lw = LW
+    lw = LW * 0.8
     r = h * spec.get('tete', 0.15)
     enfant = spec.get('tete', 0.15) >= 0.2
     if ombre:
@@ -106,125 +124,130 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
     haut, h_style, h2 = spec['haut']
     bas, b_style = spec['bas'][0], spec['bas'][1]
     jupe = b_style == 'jupe'
-    court = h_style in ('rayures', 'hawai')  # t-shirt : avant-bras nus
+    court = h_style in ('rayures', 'hawai')
     peau = spec['peau']
+    # ---------- pose : poids sur une jambe, hanches décalées, épaules et tête inclinées (courbe en S)
+    pd = poids
+    xh = x + pd * h * 0.014
+    rot = 2.2 * pd + math.sin(t * 0.9) * 0.4
     # ---------- jambes
-    sole = h * (0.075 if not enfant else 0.09)
+    sole = h * (0.06 if not enfant else 0.075)
+    wl = [h * 0.105, h * 0.082, h * 0.07] if not enfant else [h * 0.12, h * 0.1, h * 0.088]
     for sg in (-1, 1):
-        hx0 = x + sg * tw * 0.42
-        kx, ky = x + sg * tw * 0.47, hip_y + (fy_b - hip_y) * 0.5
-        ax_, ay_ = x + sg * tw * 0.5, fy_b - sole * 0.75
-        wl = [h * 0.12, h * 0.095, h * 0.085] if not enfant else [h * 0.13, h * 0.11, h * 0.1]
-        leg = tube([(hx0, hip_y - h * 0.02), (kx, ky), (ax_, ay_)], wl)
+        appui = sg == pd
+        hx0, hy0 = _rot(xh + sg * tw * 0.42, hip_y - h * 0.02, xh, hip_y, -rot * 0.8)
+        if appui:
+            ax_, ay_ = x + sg * tw * 0.18, fy_b - sole * 0.75
+            kx, ky = (hx0 + ax_) / 2 + sg * h * 0.004, (hy0 + ay_) / 2
+        else:
+            ax_, ay_ = x + sg * tw * 0.62, fy_b - sole * 0.75 - h * 0.006
+            kx, ky = (hx0 + ax_) / 2 - sg * h * 0.022, (hy0 + ay_) / 2
+        leg = tube([(hx0, hy0), (kx, ky), (ax_, ay_)], wl)
         cel(c, leg, bas if not jupe else teinte(peau, -0.04), d * 0.8, lw)
         if not jupe:
             c.drawLine(kx - sg * wl[1] * 0.25, ky - h * 0.015, kx - sg * wl[1] * 0.05, ky + h * 0.012, P(teinte(bas, -0.3), 'stroke', lw * 0.55))
             c.drawLine(ax_ - wl[2] * 0.5, ay_ - h * 0.012, ax_ + wl[2] * 0.5, ay_ - h * 0.012, P(teinte(bas, -0.3), 'stroke', lw * 0.6))
-        basket(c, ax_, ay_, fy_b, sole * 1.6, spec['chaussures'], sg, lw)
-    # ---------- jupe
+        basket(c, ax_, ay_, fy_b - (0 if appui else h * 0.006), sole * 1.45, spec['chaussures'], sg, lw)
+    # ---------- haut du corps, incliné autour du bassin
+    c.save(); c.translate(xh, hip_y); c.rotate(rot); c.translate(-xh, -hip_y)
+    if mains is not None:  # les mains restent à leur place absolue
+        mains = [_rot(mx, my, xh, hip_y, -rot) for (mx, my) in mains]
+    X = xh
     if jupe:
         sk = skia.Path()
-        sk.moveTo(x - tw * 0.9, hip_y - h * 0.05); sk.lineTo(x + tw * 0.9, hip_y - h * 0.05)
-        sk.cubicTo(x + tw * 1.2, hip_y + h * 0.08, x + tw * 1.35, hip_y + h * 0.16, x + tw * 1.4, hip_y + h * 0.2)
-        sk.quadTo(x, hip_y + h * 0.235, x - tw * 1.4, hip_y + h * 0.2)
-        sk.cubicTo(x - tw * 1.35, hip_y + h * 0.16, x - tw * 1.2, hip_y + h * 0.08, x - tw * 0.9, hip_y - h * 0.05)
+        sk.moveTo(X - tw * 0.9, hip_y - h * 0.05); sk.lineTo(X + tw * 0.9, hip_y - h * 0.05)
+        sk.cubicTo(X + tw * 1.2, hip_y + h * 0.08, X + tw * 1.35, hip_y + h * 0.16, X + tw * 1.4, hip_y + h * 0.2)
+        sk.quadTo(X, hip_y + h * 0.235, X - tw * 1.4, hip_y + h * 0.2)
+        sk.cubicTo(X - tw * 1.35, hip_y + h * 0.16, X - tw * 1.2, hip_y + h * 0.08, X - tw * 0.9, hip_y - h * 0.05)
         sk.close()
         cel(c, sk, bas, d, lw)
         for k in (-0.5, 0.0, 0.5):
-            c.drawLine(x + tw * k * 0.9, hip_y + h * 0.02, x + tw * k * 1.3, hip_y + h * 0.2, P(teinte(bas, -0.25), 'stroke', lw * 0.6))
-    # ---------- torse
-    cou = r * 0.32
-    tor = _torse(x, sh_y, hip_y, tw, h, cou)
+            c.drawLine(X + tw * k * 0.9, hip_y + h * 0.02, X + tw * k * 1.3, hip_y + h * 0.2, P(teinte(bas, -0.25), 'stroke', lw * 0.6))
+    cou = r * 0.3
+    tor = _torse(X, sh_y, hip_y, tw, h, cou)
     cel(c, tor, haut, d, lw, 0.26, 0.18, trait=False)
     if not back:
         c.save(); c.clipPath(tor, doAntiAlias=True)
         if h_style == 'rayures':
             for k in range(14):
                 y = sh_y + k * (hip_y - sh_y) / 7
-                c.drawRect(skia.Rect.MakeLTRB(x - tw * 1.2, y, x + tw * 1.2, y + (hip_y - sh_y) / 14), P(h2, a=230))
+                c.drawRect(skia.Rect.MakeLTRB(X - tw * 1.2, y, X + tw * 1.2, y + (hip_y - sh_y) / 14), P(h2, a=230))
+            c.drawRect(skia.Rect.MakeLTRB(X + tw * 0.45, sh_y, X + tw * 1.2, hip_y + h * 0.05), P('#000000', a=30))
         elif h_style in ('bomber', 'cire'):
-            c.drawLine(x, sh_y + h * 0.02, x, hip_y, P(teinte(haut, -0.35), 'stroke', lw * 0.7))  # fermeture
+            c.drawLine(X, sh_y + h * 0.02, X, hip_y, P(teinte(haut, -0.35), 'stroke', lw * 0.7))
             for k in range(6):
-                c.drawLine(x - h * 0.006, sh_y + h * 0.04 + k * (hip_y - sh_y) / 6.5, x + h * 0.006, sh_y + h * 0.04 + k * (hip_y - sh_y) / 6.5, P('#D0D0D8', 'stroke', lw * 0.5))
-            for sg in (-1, 1):  # poches
-                c.drawLine(x + sg * tw * 0.35, hip_y - (hip_y - sh_y) * 0.38, x + sg * tw * 0.6, hip_y - (hip_y - sh_y) * 0.15, P(teinte(haut, -0.35), 'stroke', lw * 0.6))
-            c.drawRect(skia.Rect.MakeLTRB(x - tw * 1.2, hip_y - h * 0.03, x + tw * 1.2, hip_y + h * 0.05), P(teinte(haut, -0.2)))  # bas côtelé
+                yy = sh_y + h * 0.04 + k * (hip_y - sh_y) / 6.5
+                c.drawLine(X - h * 0.006, yy, X + h * 0.006, yy, P('#D0D0D8', 'stroke', lw * 0.5))
+            for sg in (-1, 1):
+                c.drawLine(X + sg * tw * 0.35, hip_y - (hip_y - sh_y) * 0.38, X + sg * tw * 0.6, hip_y - (hip_y - sh_y) * 0.15, P(teinte(haut, -0.35), 'stroke', lw * 0.6))
+            c.drawRect(skia.Rect.MakeLTRB(X - tw * 1.2, hip_y - h * 0.03, X + tw * 1.2, hip_y + h * 0.05), P(teinte(haut, -0.2)))
             for k in range(12):
-                xx = x - tw + k * tw / 6
+                xx = X - tw + k * tw / 6
                 c.drawLine(xx, hip_y - h * 0.028, xx, hip_y + h * 0.02, P(teinte(haut, -0.35), 'stroke', lw * 0.35))
         elif h_style == 'gilet':
-            pv = poly([(x - cou * 1.1, sh_y - 2), (x, sh_y + (hip_y - sh_y) * 0.55), (x + cou * 1.1, sh_y - 2)])
-            c.drawPath(pv, P(h2))
-            c.drawRect(skia.Rect.MakeLTRB(x - tw * 0.12, sh_y + (hip_y - sh_y) * 0.5, x + tw * 0.12, hip_y + h * 0.05), P(teinte(haut, -0.12)))
+            c.drawPath(poly([(X - cou * 1.1, sh_y - 2), (X, sh_y + (hip_y - sh_y) * 0.55), (X + cou * 1.1, sh_y - 2)]), P(h2))
+            c.drawRect(skia.Rect.MakeLTRB(X - tw * 0.12, sh_y + (hip_y - sh_y) * 0.5, X + tw * 0.12, hip_y + h * 0.05), P(teinte(haut, -0.12)))
             for k in range(4):
-                c.drawCircle(x + tw * 0.05, sh_y + (hip_y - sh_y) * (0.58 + k * 0.11), h * 0.006, P(teinte(haut, -0.45)))
+                c.drawCircle(X + tw * 0.05, sh_y + (hip_y - sh_y) * (0.58 + k * 0.11), h * 0.006, P(teinte(haut, -0.45)))
         elif h_style == 'robe':
             for k in range(3):
-                c.drawLine(x - tw, sh_y + (k + 1) * (hip_y - sh_y) / 4, x + tw, sh_y + (k + 1) * (hip_y - sh_y) / 4, P(h2, 'stroke', lw * 0.6, a=140))
+                c.drawLine(X - tw, sh_y + (k + 1) * (hip_y - sh_y) / 4, X + tw, sh_y + (k + 1) * (hip_y - sh_y) / 4, P(h2, 'stroke', lw * 0.6, a=140))
         elif h_style == 'hawai':
-            PS.motif(c, tor, x, sh_y, hip_y, tw * 2, 'hawai', h2, t)
-        # plis de tissu à la taille
+            PS.motif(c, tor, X, sh_y, hip_y, tw * 2, 'hawai', h2, t)
         for sg in (-1, 1):
-            c.drawLine(x + sg * tw * 0.75, sh_y + (hip_y - sh_y) * 0.62, x + sg * tw * 0.5, sh_y + (hip_y - sh_y) * 0.72, P(teinte(haut, -0.3), 'stroke', lw * 0.45))
+            c.drawLine(X + sg * tw * 0.75, sh_y + (hip_y - sh_y) * 0.62, X + sg * tw * 0.5, sh_y + (hip_y - sh_y) * 0.72, P(teinte(haut, -0.3), 'stroke', lw * 0.45))
+        c.drawPath(oval(X, sh_y + h * 0.01, cou * 2.2, h * 0.03), P(teinte(haut, -0.4), a=120))  # ombre portée de la tête
         c.restore()
-        # col
         if h_style in ('bomber', 'cire'):
-            colp = skia.Path(); colp.moveTo(x - cou * 1.35, sh_y - h * 0.012)
-            colp.quadTo(x, sh_y + h * 0.04, x + cou * 1.35, sh_y - h * 0.012); colp.lineTo(x + cou * 1.1, sh_y + h * 0.012)
-            colp.quadTo(x, sh_y + h * 0.065, x - cou * 1.1, sh_y + h * 0.012); colp.close()
+            colp = skia.Path(); colp.moveTo(X - cou * 1.35, sh_y - h * 0.012)
+            colp.quadTo(X, sh_y + h * 0.04, X + cou * 1.35, sh_y - h * 0.012); colp.lineTo(X + cou * 1.1, sh_y + h * 0.012)
+            colp.quadTo(X, sh_y + h * 0.065, X - cou * 1.1, sh_y + h * 0.012); colp.close()
             cel(c, colp, teinte(haut, -0.18), d * 0.4, lw * 0.8)
         elif h_style in ('rayures', 'hawai'):
-            c.drawPath(oval(x, sh_y + h * 0.004, cou * 1.05, h * 0.016), P(teinte(haut, -0.2), 'stroke', lw * 1.1))
+            c.drawPath(oval(X, sh_y + h * 0.004, cou * 1.05, h * 0.016), P(teinte(haut, -0.2), 'stroke', lw * 1.1))
     c.drawPath(tor, P(LINE, 'stroke', lw))
-    # ---------- bras
+    # bras
     L = (hip_y - sh_y) * 0.52 + h * 0.02
-    wa = h * (0.078 if not enfant else 0.085)
+    wa = h * (0.07 if not enfant else 0.08)
     if mains is None:
         sw = math.sin(t * 1.6) * h * 0.006
         mains = []
         for sg in (-1, 1):
-            sx = x + sg * (tw - wa * 0.35)
-            mains.append((sx + sg * 0.16 * L, sh_y + wa * 0.4 + math.sqrt((1.9 * L) ** 2 - (0.16 * L) ** 2) + sg * sw))
+            sx = X + sg * (tw - wa * 0.35)
+            ex_ = 0.2 if sg == pd else 0.12
+            mains.append((sx + sg * ex_ * L, sh_y + wa * 0.4 + math.sqrt((1.9 * L) ** 2 - (ex_ * L) ** 2) + sg * sw))
     for k, sg in enumerate((-1, 1)):
-        sx, sy = x + sg * (tw - wa * 0.35), sh_y + wa * 0.4
+        sx, sy = X + sg * (tw - wa * 0.35), sh_y + wa * 0.4
         hx, hy = mains[k]
         ex, ey = PS.coude(sx, sy, hx, hy, L, sg)
         ang = math.atan2(hy - ey, hx - ex)
         wx, wy = hx - math.cos(ang) * wa * 0.25, hy - math.sin(ang) * wa * 0.25
         if court:
-            cel(c, tube([(sx, sy), (ex, ey), (wx, wy)], [wa * 0.8, wa * 0.72, wa * 0.62]), peau, d * 0.6, lw)
+            cel(c, tube([(sx, sy), (ex, ey), (wx, wy)], [wa * 0.78, wa * 0.7, wa * 0.58]), peau, d * 0.6, lw)
             mx, my = sx + (ex - sx) * 0.6, sy + (ey - sy) * 0.6
-            cel(c, tube([(sx, sy), (mx, my)], [wa * 1.12, wa * 1.08]), haut, d * 0.7, lw)
+            sl = tube([(sx, sy), (mx, my)], [wa * 1.1, wa * 1.05])
+            cel(c, sl, haut, d * 0.7, lw)
             if h_style == 'rayures':
-                c.save(); c.clipPath(tube([(sx, sy), (mx, my)], [wa * 1.12, wa * 1.08]), doAntiAlias=True)
+                c.save(); c.clipPath(sl, doAntiAlias=True)
                 ang0 = math.atan2(my - sy, mx - sx); nx, ny = -math.sin(ang0), math.cos(ang0)
                 for j in range(3):
                     u = (j + 0.6) / 3.2
                     cx_, cy_ = sx + (mx - sx) * u, sy + (my - sy) * u
                     c.drawLine(cx_ - nx * wa, cy_ - ny * wa, cx_ + nx * wa, cy_ + ny * wa, P(h2, 'stroke', wa * 0.22))
                 c.restore()
+                c.drawPath(sl, P(LINE, 'stroke', lw))
         else:
-            cel(c, tube([(sx, sy), (ex, ey), (wx, wy)], [wa * 1.02, wa * 0.92, wa * 0.82]), haut, d * 0.7, lw)
-            c.drawLine(ex - math.sin(ang) * wa * 0.2, ey + math.cos(ang) * wa * 0.2, ex + math.cos(ang) * wa * 0.3, ey + math.sin(ang) * wa * 0.3, P(teinte(haut, -0.3), 'stroke', lw * 0.45))  # pli au coude
-            cuff = tube([(wx - math.cos(ang) * wa * 0.3, wy - math.sin(ang) * wa * 0.3), (wx, wy)], [wa * 0.9, wa * 0.9])
+            cel(c, tube([(sx, sy), (ex, ey), (wx, wy)], [wa * 1.02, wa * 0.9, wa * 0.78]), haut, d * 0.7, lw)
+            c.drawLine(ex - math.sin(ang) * wa * 0.2, ey + math.cos(ang) * wa * 0.2, ex + math.cos(ang) * wa * 0.3, ey + math.sin(ang) * wa * 0.3, P(teinte(haut, -0.3), 'stroke', lw * 0.45))
+            cuff = tube([(wx - math.cos(ang) * wa * 0.3, wy - math.sin(ang) * wa * 0.3), (wx, wy)], [wa * 0.86, wa * 0.86])
             cel(c, cuff, teinte(haut, -0.15), d * 0.3, lw * 0.8)
-        main(c, hx, hy, ang, wa * 0.95, peau, sg, lw)
-    # ---------- tête (identique à persos.perso)
-    coul_ch, style = spec['cheveux']
-    PS.cheveux_derriere(c, x, hcy, r, coul_ch, style, t)
-    nk = skia.Path(); nk.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(x - r * 0.25, hcy + r * 0.6, x + r * 0.25, sh_y + h * 0.01), r * 0.15, r * 0.15))
+        main(c, hx, hy, ang, wa * 0.82, peau, sg, lw)
+    # ---------- tête, légèrement penchée à l'opposé des épaules
+    c.save(); c.translate(X, sh_y); c.rotate(-rot * 1.8); c.translate(-X, -sh_y)
+    nk = skia.Path(); nk.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(X - r * 0.23, hcy + r * 0.6, X + r * 0.23, sh_y + h * 0.01), r * 0.15, r * 0.15))
     cel(c, nk, peau, d * 0.5, lw)
-    c.drawPath(oval(x, hcy + r * 0.98, r * 0.24, r * 0.08), P(teinte(peau, -0.3)))  # ombre du menton
-    head = oval(x, hcy, r * 0.95, r * 1.05)
-    p = skia.Paint(AntiAlias=True)
-    p.setShader(skia.GradientShader.MakeRadial((x - r * 0.3, hcy - r * 0.35), r * 1.5, [col(teinte(peau, 0.25)), col(peau), col(teinte(peau, -0.12))], [0, 0.55, 1]))
-    c.drawPath(head, p); c.drawPath(head, P(LINE, 'stroke', LW))
-    if back:
-        if style != 'chauve':
-            shape(c, rrect(x - r * 1.0, hcy - r * 1.08, r * 2.0, r * (2.1 if style == 'longs' else (1.7 if style in ('carre', 'chignon') else 1.3)), r * 0.9), coul_ch)
-        if style == 'chignon':
-            shape(c, oval(x, hcy - r * 0.6, r * 0.42, r * 0.36), coul_ch)
-    else:
-        PS.visage(c, x, hcy, r, spec, emo, look, blink, mouth)
-        PS.cheveux_devant(c, x, hcy, r, coul_ch, style, t)
-    return dict(head=(x, hcy, r), hands=mains, sh=(sh_y, tw))
+    c.drawPath(oval(X, hcy + r * 1.0, r * 0.22, r * 0.07), P(teinte(peau, -0.3)))
+    VZ.tete(c, X, hcy, r, spec, emo, look, blink, t, back, LW * 0.85)
+    c.restore()
+    c.restore()
+    return dict(head=(X, hcy, r), hands=mains, sh=(sh_y, tw))
