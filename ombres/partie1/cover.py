@@ -14,31 +14,27 @@ CORAIL = '#E8553E'
 
 
 def affiche(c):
-    # mur de briques au couchant, cadré serré
-    c.save(); c.translate(540, 960); c.scale(1.35, 1.35); c.translate(-560, -1000)
-    MT.ciel_vivant(c, 0.6, soleil=(1100, 380))
-    MT.mur_brique(c, -300, -300, 1500, 1600, '#C98A6A', 4)
-    MT.traits_taille(c, 160, 1600, 1.0)
-    c.drawRect(skia.Rect.MakeLTRB(-3000, 1600, 4000, 3000), P('#6A5A4E')); c.drawLine(-3000, 1600, 4000, 1600, P(LINE, 'stroke', 6))
-    MT.silhouette(c, lambda cc: PS.perso(cc, 720, 1600, 980, 'mere', 'fier', mains=[(525, 1020), (860, 1200)], t=0.6, ombre=False, bob=False), a=185, flou=3)
-    c.restore()
-    # rayons de lumière chaude venant de la droite
-    p = skia.Paint(AntiAlias=True); p.setBlendMode(skia.BlendMode.kScreen)
-    for k in range(5):
-        y0 = 200 + k * 180
-        p.setShader(skia.GradientShader.MakeLinear([(1100, y0), (0, y0 + 700)], [K.col('#FFD9A0', 90), K.col('#FFD9A0', 0)]))
-        c.drawPath(poly([(1100, y0), (1100, y0 + 60), (0, y0 + 760), (0, y0 + 640)]), p)
-    MT.chaud(c, 110)
-    # Inès au premier plan, en larmes, qui tend la main vers l'ombre
-    MT.calque(c, lambda cc: PS.perso(cc, 290, 1930, 900, 'ines', 'triste', mains=[(200, 1650), (520, 1060)], t=0.6, look=0.9, ombre=False, bob=False),
-              contour=6, ombre=(20, 28, 16, 120))
-    K.halo(c, 528, 1030, 110, '#FFE7A0', 230)  # les deux mains qui se frôlent
-    # titre et accroche (dans la zone 3:4)
-    MT.titre(c, 'LES OMBRES DU SOIR', 330, 100, '#FFFFFF')
-    c.drawPath(rrect(MT.SAFE_CX - 150, 375, 300, 76, 38), P(CORAIL)); c.drawPath(rrect(MT.SAFE_CX - 150, 375, 300, 76, 38), P(LINE, 'stroke', 6))
-    text(c, 'PARTIE 1', MT.SAFE_CX, 433, 54, '#FFFFFF')
-    MT.titre(c, 'MAMAN REVIENT', 1490, 100, '#FFFFFF')
-    MT.titre(c, 'MAIS PAS CHEZ NOUS', 1610, 100, MT.JAUNE)
+    # mur nu, dégradé doux du couchant
+    p = skia.Paint(AntiAlias=True)
+    p.setShader(skia.GradientShader.MakeLinear([(0, 0), (0, 1640)], [K.col('#F6CF9A'), K.col('#EFA07E'), K.col('#D9837A')], [0, 0.6, 1]))
+    c.drawRect(skia.Rect.MakeLTRB(0, 0, W, 1640), p)
+    K.halo(c, 980, 180, 900, '#FFF1D0', 150)
+    # sol
+    p.setShader(skia.GradientShader.MakeLinear([(0, 1640), (0, H)], [K.col('#8A5E66'), K.col('#4E3446')]))
+    c.drawRect(skia.Rect.MakeLTRB(0, 1640, W, H), p)
+    c.drawLine(0, 1640, W, 1640, P('#6E4656', 'stroke', 4))
+    # la grande ombre de maman, floue et douce
+    MT.silhouette(c, lambda cc: PS.perso(cc, 760, 1640, 940, 'mere', 'fier', mains=[(515, 1205), (900, 1320)], t=0.6, ombre=False, bob=False), a=150, flou=5)
+    # Inès, petite, qui tend la main
+    PS.ombre_sol(c, 250, 1730, 560)
+    MT.calque(c, lambda cc: PS.perso(cc, 250, 1730, 560, 'ines', 'triste', mains=[(190, 1560), (500, 1215)], t=0.6, look=0.9, ombre=False, bob=False),
+              contour=5, ombre=(14, 18, 12, 90))
+    K.halo(c, 507, 1210, 90, '#FFF4C8', 230)
+    K.halo(c, 507, 1210, 30, '#FFFFFF', 220)
+    # textes
+    text(c, 'LES OMBRES DU SOIR  ·  PARTIE 1', MT.SAFE_CX, 330, 44, '#FFFFFF')
+    MT.titre(c, 'MAMAN REVIENT', 470, 104, '#FFFFFF')
+    MT.titre(c, 'MAIS PAS CHEZ NOUS', 590, 104, MT.JAUNE)
 
 
 def main():
