@@ -14,8 +14,8 @@ CORAIL = '#E8553E'
 
 def affiche(c):
     c.save(); c.translate(540, 960); c.scale(1.05, 1.05); c.translate(-540, -900)
-    MT.ciel(c, soleil=(980, 520))
-    MT.garage(c, 0.6, 1.0, traits=True)
+    MT.ciel_vivant(c, 0.6, soleil=(980, 520))
+    MT.garage_complet(c, 0.6, 1.0, traits=True)
     c.restore()
     MT.chaud(c, 100)
     MT.titre(c, 'LES OMBRES DU SOIR', 400, 110, '#FFFFFF')
