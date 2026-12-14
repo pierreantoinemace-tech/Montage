@@ -21,18 +21,20 @@ def affiche(c):
     # mur de la maison et la porte, à plat
     c.drawRect(skia.Rect.MakeLTRB(0, 760, W, 1640), P('#3E4A78'))
     c.drawLine(0, 760, W, 760, P('#2A3360', 'stroke', 8))
-    shape(c, rrect(330, 840, 420, 800, 8), '#4A3A4A', 8)
+    shape(c, rrect(330, 840, 420, 800, 8), '#8C5A3C', 8)
     for k in range(2):
-        shape(c, rrect(370, 890 + k * 370, 340, 320, 10), '#3E3040', 5)
-    shape(c, rrect(440, 1190, 200, 36, 6), '#2A2230', 4)
-    c.drawCircle(700, 1250, 16, P('#C9A23A'))
+        shape(c, rrect(370, 890 + k * 370, 340, 320, 10), '#7A4C32', 5)
+    shape(c, rrect(440, 1190, 200, 36, 6), '#5A3A26', 4); c.drawRect(skia.Rect.MakeXYWH(448, 1194, 184, 28), P('#B8B8C0'))
+    c.drawCircle(380, 1250, 16, P('#E0C060'))
     # lumière chaude qui passe sous la porte
     K.halo(c, 540, 1645, 260, '#FFC870', 200)
     c.drawRect(skia.Rect.MakeLTRB(340, 1632, 740, 1644), P('#FFD98A'))
     p.setShader(skia.GradientShader.MakeLinear([(0, 1640), (0, H)], [K.col('#2E365E'), K.col('#151A33')]))
     c.drawRect(skia.Rect.MakeLTRB(0, 1640, W, H), p)
+    MT.nuit_voile(c, 0.35)
     # Tom, tout petit, qui frappe
     PS.ombre_sol(c, 250, 1700, 470)
+    MT.ombre_mur(c, lambda cc: PS.perso(cc, 250, 1700, 470, 'tom', 'triste', mains=[(170, 1600), (372, 1390)], t=0.6, look=0.8, ombre=False, bob=False), dx=70, dy=14)
     MT.calque(c, lambda cc: PS.perso(cc, 250, 1700, 470, 'tom', 'triste', mains=[(170, 1600), (372, 1390)], t=0.6, look=0.8, ombre=False, bob=False),
               contour=5, ombre=(14, 18, 12, 90))
     text(c, 'TOC', 520, 1340, 80, '#CFE0FF', LINE, 8, rot=8)

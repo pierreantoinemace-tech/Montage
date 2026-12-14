@@ -39,7 +39,7 @@ PS.CAST['tom'] = dict(peau='#E2B592', cheveux=('#3A2418', 'boucles'), haut=('#F2
 PS.CAST['maman_n'] = dict(peau='#E8BFA0', cheveux=('#3A2418', 'carre'), haut=('#7FC8C0', 'gilet', '#E8F6F4'), bas=('#5FA8A0', 'pantalon'),
                           chaussures='#F4F4F4', levres='#B8475A', cils=True, largeur=0.31, iris='#6A4A2A')
 PS.CAST['papa_n'] = dict(peau='#E2B592', cheveux=('#3A2418', 'court'), haut=('#8A4A3A', 'cire', '#6E3A2E'), bas=('#3B3F52', 'jean'),
-                         chaussures='#4A2E22', moustache='#3A2418', largeur=0.38, iris='#6A4A2A')
+                         chaussures='#4A2E22', moustache='#3A2418', largeur=0.38, iris='#6A4A2A', montre=True)
 
 
 def _fix(words):
@@ -185,7 +185,7 @@ def entree(c, gt, nuit=1.0, photo=True):
         c.drawRect(skia.Rect.MakeXYWH(890, 580, 180, 230), P('#FFE6A6'))
         clip = skia.Path(); clip.addRect(skia.Rect.MakeXYWH(890, 580, 180, 230))
         c.save(); c.clipPath(clip, doAntiAlias=True)
-        PS.perso(c, 980, 1150, 600, 'papa_n', 'fier', t=0.6, ombre=False, bob=False)
+        PS.perso(c, 990, 1150, 600, 'papa_n', 'fier', mains=[(915, 700), (1050, 880)], t=0.6, ombre=False, bob=False)
         c.restore()
         c.drawRect(skia.Rect.MakeXYWH(890, 580, 180, 230), P(LINE, 'stroke', 5))
         c.drawLine(890, 600, 1070, 790, P('#2A2A2A', 'stroke', 14, a=160))  # ruban de deuil
@@ -297,11 +297,12 @@ def porche(c, gt):
         for x in range(-800 + (y // 70 % 2) * 70, W + 800, 140):
             c.drawLine(x, y, x, y + 70, P('#7C6A8A', 'stroke', 4))
     shape(c, rrect(250, 560, 600, 1140, 10), '#4A3A4A', 9)  # chambranle
-    shape(c, rrect(290, 600, 520, 1100, 6), '#7A4C3A', 7)
+    shape(c, rrect(290, 600, 520, 1100, 6), '#8C5A3C', 7)
     for k in range(2):
-        shape(c, rrect(340, 660 + k * 520, 420, 440, 10), '#6A3E2E', 5)
-    shape(c, rrect(430, 1110, 240, 44, 8), '#2A2230', 5)  # fente à courrier
-    c.drawCircle(760, 1160, 20, P('#C9A23A')); c.drawCircle(760, 1160, 20, P(LINE, 'stroke', 5))
+        shape(c, rrect(340, 660 + k * 520, 420, 440, 10), '#7A4C32', 5)
+    shape(c, rrect(420, 1120, 260, 46, 8), '#5A3A26', 5)  # fente à courrier (même place que dedans)
+    c.drawRect(skia.Rect.MakeXYWH(430, 1124, 240, 38), P('#B8B8C0'))
+    c.drawCircle(360, 1160, 22, P('#E0C060')); c.drawCircle(360, 1160, 22, P(LINE, 'stroke', 5))
     shape(c, rrect(890, 700, 120, 80, 10), '#C9A23A', 5); text(c, '12', 950, 760, 54, '#3A2A20')
     shape(c, rrect(160, 1700, 780, 70, 8), '#6E5A50', 6)  # marche
     shape(c, rrect(350, 1690, 400, 30, 6), '#B8875A', 4)  # paillasson
@@ -312,33 +313,89 @@ def porche(c, gt):
     halo(c, 120, 200, 900, LUNE, 70)
 
 
+def contre_jour(c, fn, dx=-9, dy=-7, coul=LUNE, a=200, flou=5):
+    """Liseré de lumière de lune sur le contour d'un personnage : silhouette claire floutée, décalée, derrière lui."""
+    p = skia.Paint()
+    p.setColorFilter(skia.ColorFilters.Blend(K.col(coul, a), skia.BlendMode.kSrcIn))
+    p.setImageFilter(skia.ImageFilters.Blur(flou, flou))
+    c.saveLayer(None, p)
+    c.translate(dx, dy)
+    fn(c)
+    c.restore()
+    fn(c)
+
+
+def brume(c, gt, y=1500, a=70, n=4):
+    """Bandes de brume bleutée qui dérivent lentement au ras du sol."""
+    for k in range(n):
+        x = (gt * (30 + k * 12) + k * 400) % 2200 - 900
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(skia.GradientShader.MakeRadial((x + 500, y + k * 60), 600, [K.col('#B8C8F0', a), K.col('#B8C8F0', 0)]))
+        c.save(); c.translate(x + 500, y + k * 60); c.scale(1, 0.22); c.translate(-(x + 500), -(y + k * 60))
+        c.drawCircle(x + 500, y + k * 60, 600, p)
+        c.restore()
+
+
+def ombre_mur(c, fn, dx=85, dy=18, a=120, flou=3):
+    """Ombre portée du personnage sur le mur / la porte derrière lui (lune en haut à gauche)."""
+    p = skia.Paint()
+    p.setColorFilter(skia.ColorFilters.Blend(K.col('#0E1330', a), skia.BlendMode.kSrcIn))
+    p.setImageFilter(skia.ImageFilters.Blur(flou, flou))
+    c.saveLayer(None, p); c.translate(dx, dy); fn(c); c.restore()
+
+
+def ombre_sol2(c, fn, x, fy, sk=-0.9, sy=-0.22, a=110, flou=4):
+    """Ombre portée couchée au sol, étirée dans le sens opposé à la lumière."""
+    p = skia.Paint()
+    p.setColorFilter(skia.ColorFilters.Blend(K.col('#120C20', a), skia.BlendMode.kSrcIn))
+    p.setImageFilter(skia.ImageFilters.Blur(flou, flou))
+    c.saveLayer(None, p)
+    c.translate(x, fy); c.concat(skia.Matrix.MakeAll(1, sk, 0, 0, sy, 0, 0, 0, 1)); c.translate(-x, -fy)
+    fn(c)
+    c.restore()
+
+
 # ------------------------------------------------------------------ plans
 def s_hook(c, lt, gt):
-    """Grue qui descend du ciel (le soleil tombe en accéléré) jusqu'au vélo oublié dans la rue ; la nuit arrive, le vélo disparaît."""
-    cx, cy, z, r = DC.camera(lt, 3.86, [(0, 0, -480, 1.0, 0), (0.32, 0, 0, 1.0, 0), (1, 60, 40, 1.22, 0)], gt, 0.4)
-    u = clamp(lt / 3.0)
-    disp = clamp((lt - 3.05) / 0.35)
-    plan(c, [(0.05, lambda c: ciel(c, u), None),
-             (0.25, lambda c: skyline(c, u, y=1200), dict(contour=0, anim=True)),
-             (0.5, lambda c: (rue(c, gt, clamp(u * 1.4), u, seed=8, y=1500), nuit_voile(c, u * 0.6)), dict(contour=2, anim=True)),
-             (1.0, lambda c: (c.drawRect(skia.Rect.MakeLTRB(-3000, 1700, 4000, 3000), P('#6A5E52')), nuit_voile(c, u * 0.6)), dict(contour=0, anim=True)),
-             (1.0, lambda c: (DC.velo(c, 600, 1800, 1.1, '#E8553E') if disp < 1 else None), dict(contour=3, ombre=(14, 20, 10, int(100 * (1 - disp))), anim=True, voile=('#FFFFFF', disp) if disp > 0 else None)),
-             (1.7, lambda c: DC.lampadaire(c, 1250 - lt * 60, 2300, 2100, False), dict(contour=3, flou=5, anim=True))],
-         cx, cy, z, r)
-    if 0 < disp < 1:
-        sx = 540 + (600 - 540 - cx) * z
-        halo(c, sx, 1700, 320 * (1 - disp), '#CFE0FF', int(220 * (1 - disp)))
+    """Ouverture choc : Tom seul la nuit, frappe à la porte en sanglotant (contre-jour de lune, brume)…
+    puis coupe franche sur la rue : un vélo oublié s'efface dans la nuit."""
+    if lt < 2.05:
+        cx, cy, z, r = DC.camera(lt, 2.05, [(0, 0, 120, 1.0, 0), (1, -30, 0, 1.2, 0)], gt, 0.5)
+        sang = math.sin(gt * 18) * 4
+
+        def tom(c):
+            f = lambda cc: PS.perso(cc, 200, 1760 + sang, 600, 'tom', 'triste', mains=[(150, 1600), (lerp(300, 330, abs(math.sin(gt * 9))), 1320)], t=gt, look=0.8, ombre=False)
+            ombre_mur(c, f)
+            contre_jour(c, f)
+        plan(c, [(0.8, lambda c: porche(c, gt), dict(contour=2)), (1.0, lambda c: (tom(c), nuit_voile(c, 0.2)), dict(contour=5, anim=True))], cx, cy, z, r)
+        brume(c, gt, 1750, 60)
+        if (gt * 3) % 1 < 0.22:
+            text(c, 'TOC', 560, 1000, 90, '#CFE0FF', LINE, 9, rot=8)
+    else:
+        l2 = lt - 2.05
+        cx, cy, z, r = DC.camera(l2, 1.7, [(0, 0, 0, 1.05, 0), (1, 40, 30, 1.2, 0)], gt, 0.3)
+        disp = clamp((l2 - 0.7) / 0.5)
+        plan(c, [(0.05, lambda c: ciel(c, 1.0), None),
+                 (0.25, lambda c: skyline(c, 1.0, y=1200), dict(contour=0)),
+                 (0.5, lambda c: (rue(c, gt, 1.0, 1.0, seed=8, y=1500), nuit_voile(c, 0.6)), dict(contour=2)),
+                 (1.0, lambda c: (c.drawRect(skia.Rect.MakeLTRB(-3000, 1700, 4000, 3000), P('#6A5E52')), nuit_voile(c, 0.6)), dict(contour=0)),
+                 (1.0, lambda c: (DC.velo(c, 600, 1800, 1.1, '#E8553E') if disp < 1 else None, nuit_voile(c, 0.3)), dict(contour=3, anim=True, voile=('#CFE0FF', disp) if disp > 0 else None))],
+             cx, cy, z, r)
+        brume(c, gt, 1700, 60)
+        if 0 < disp < 1:
+            halo(c, 540 + (600 - 540 - cx) * z, 1700, 320 * (1 - disp), '#CFE0FF', int(220 * (1 - disp)))
     titre(c, 'CE QUI RESTE DEHORS', 300, 100)
     titre(c, 'LA NUIT LE GARDE', 420, 120, JAUNE)
 
 
 def s_sirene(c, lt, gt):
-    """Contre-plongée sur la tour de la sirène qui hurle, puis panoramique vers les gens qui courent rentrer."""
+    """Contre-plongée sur la tour de la sirène qui hurle ; les passants se figent et lèvent la tête."""
     cx, cy, z, r = DC.camera(lt, 2.46, [(0, 0, -200, 1.15, -4), (1, 0, 60, 1.0, 3)], gt, 0.9)
     plan(c, [(0.05, lambda c: ciel(c, 0.15), None),
              (0.5, lambda c: rue(c, gt, 0.2, 0.0, seed=11, y=1500), dict(contour=2, voile=('#E8807A', 0.25))),
              (0.8, lambda c: sirene(c, 540, 1300, gt, True, 1.3), None),
-             (1.0, lambda c: [PS.perso(c, (x + lt * 500) % 1700 - 300, 1900 + k * 30, 640, q, 'choc', t=gt * 2 + k, look=0.9) for k, (x, q) in enumerate(((0, 'client'), (500, 'mamie2'), (950, 'voisin')))], KW_PERSO)],
+             (1.0, lambda c: [(ombre_sol2(c, lambda cc, x=x, q=q, k=k, lk=lk, pd=pd: PS.perso(cc, x, 1900 + k * 30, 640, q, 'choc', t=gt + k, look=lk, poids=pd, ombre=False), x, 1900 + k * 30, sk=0.9),
+                              PS.perso(c, x, 1900 + k * 30, 640, q, 'choc', t=gt + k, look=lk, poids=pd)) for k, (x, q, lk, pd) in enumerate(((80, 'client', 0.5, 1), (540, 'mamie2', -0.3, -1), (960, 'voisin', -0.6, 1)))], KW_PERSO)],
          cx, cy, z, r)
     chaud(c, 70)
     ts = wt('SIRÈNE', 5)
@@ -361,6 +418,7 @@ def s_frapper(c, lt, gt):
     cx, cy, z, r = DC.camera(lt, 1.92, [(0, -160, 0, 1.05, 0), (1, 120, -40, 1.12, 0)], gt, 0.4)
     plan(c, [(0.05, lambda c: ciel(c, 1.0), None),
              (0.6, lambda c: (rue(c, gt, 1.0, 1.0, seed=5, y=1550), nuit_voile(c, 0.55)), dict(contour=2))], cx, cy, z, r)
+    brume(c, gt, 1600, 70)
     tf = wt('FRAPPER', 9.7)
     if gt > tf - 0.3:
         for k, (x, y) in enumerate(((240, 1150), (760, 900), (470, 1450))):
@@ -455,8 +513,8 @@ def s_promesse(c, lt, gt):
     tj = wt('JAMAIS', 23.5)
 
     def gens(c):
+        PS.perso(c, 830, 2750, 1850, 'maman_n', 'decide' if gt > tj - 0.2 else 'triste', mains=[(500, 1720), (560, 1900)], t=gt, look=-0.8, ombre=False, bob=False)
         PS.perso(c, 300, 2550, 1500, 'nathan', 'triste', t=gt, look=0.7, ombre=False, bob=False)
-        PS.perso(c, 830, 2750, 1850, 'maman_n', 'decide' if gt > tj - 0.2 else 'triste', mains=[(560, 1690), (620, 1830)], t=gt, look=-0.8, ombre=False, bob=False)
     plan(c, [(0.6, lambda c: O1.chambre(c, gt, False, True), dict(contour=2, flou=6)), (1.0, gens, KW_PERSO)], cx, cy, z, r)
     nuit_voile(c, 0.2)
     halo(c, 900, 300, 600, '#FFD98A', 60)
@@ -489,13 +547,13 @@ def s_hopital(c, lt, gt):
 
 
 def s_chat(c, lt, gt):
-    """Plongée depuis la fenêtre : Tom court après le chat dans la rue, la sirène hurle, le ciel s'assombrit."""
-    cx, cy, z, r = DC.camera(lt, 2.54, [(0, 0, -60, 1.0, 0), (1, 160, 0, 1.1, 0)], gt, 0.6)
-    xt = lerp(200, 820, clamp(lt / 2.4))
-    plan(c, [(0.05, lambda c: ciel(c, 0.4), None),
+    """Plongée depuis la fenêtre : Tom, accroupi dans la rue, tend la main vers le chat ; la sirène hurle, le ciel s'assombrit."""
+    cx, cy, z, r = DC.camera(lt, 2.54, [(0, 0, -60, 1.0, 0), (1, 60, 40, 1.18, 0)], gt, 0.6)
+    plan(c, [(0.05, lambda c: ciel(c, 0.4 + 0.2 * lt / 2.5), None),
              (0.6, lambda c: (rue(c, gt, 0.6, 0.3, seed=21, y=1300), nuit_voile(c, 0.2)), dict(contour=2)),
-             (1.0, lambda c: (c.drawRect(skia.Rect.MakeLTRB(-3000, 1500, 4000, 3000), P('#7A6E62')), DC.chat(c, xt + 260, 1700, 0.9, gt * 3, '#E0A243'),
-                              PS.perso(c, xt, 1760, 520, 'tom', 'fier', mains=[(xt + 60, 1420), (xt + 90, 1440)], t=gt * 3, look=0.9)), KW_PERSO)],
+             (1.0, lambda c: (c.drawRect(skia.Rect.MakeLTRB(-3000, 1500, 4000, 3000), P('#7A6E62')), DC.chat(c, 760, 1720, 0.9, gt, '#E0A243'),
+                              ombre_sol2(c, lambda cc: PS.perso(cc, 460, 1760, 520, 'tom', 'fier', mains=[(400, 1600), (lerp(560, 620, 0.5 + 0.5 * math.sin(gt * 2)), 1580)], t=gt, look=0.9, poids=1, ombre=False), 460, 1760),
+                              PS.perso(c, 460, 1760, 520, 'tom', 'fier', mains=[(400, 1600), (lerp(560, 620, 0.5 + 0.5 * math.sin(gt * 2)), 1580)], t=gt, look=0.9, poids=1)), KW_PERSO)],
          cx, cy, z, r)
     nuit_voile(c, 0.2)
     sirene(c, 960, 700, gt, True, 0.45)
@@ -514,13 +572,15 @@ def s_verrouillee(c, lt, gt):
             c.drawRect(skia.Rect.MakeLTRB(290, 600, 810, 1700), P('#FFD98A', a=int(255 * lum)))
             halo(c, 550, 1500, 700, '#FFD98A', int(160 * lum))
         c.save(); c.translate(290, 0); c.scale(lerp(0.1, 1.0, f), 1); c.translate(-290, 0)
-        shape(c, rrect(290, 600, 520, 1100, 6), '#7A4C3A', 7)
+        shape(c, rrect(290, 600, 520, 1100, 6), '#8C5A3C', 7)
         for k in range(2):
-            shape(c, rrect(340, 660 + k * 520, 420, 440, 10), '#6A3E2E', 5)
+            shape(c, rrect(340, 660 + k * 520, 420, 440, 10), '#7A4C32', 5)
         c.restore()
         nuit_voile(c, 0.3 * f)
     plan(c, [(0.8, decor, dict(contour=2, anim=True)),
-             (1.0, lambda c: (PS.perso(c, 560, 2000, 760, 'tom', 'choc', t=gt, look=0.0, blink=False), nuit_voile(c, 0.2 + 0.2 * f)), KW_PERSO)], cx, cy, z, r)
+             (1.0, lambda c: (ombre_mur(c, lambda cc: PS.perso(cc, 560, 2000, 760, 'tom', 'choc', t=gt, look=0.0, blink=False, ombre=False), a=int(120 * f)),
+                              contre_jour(c, lambda cc: PS.perso(cc, 560, 2000, 760, 'tom', 'choc', t=gt, look=0.0, blink=False), a=int(200 * f)), nuit_voile(c, 0.2 + 0.2 * f)), dict(contour=5, anim=True))], cx, cy, z, r)
+    brume(c, gt, 1800, int(60 * f))
     if lt > 0.25:
         text(c, 'CLAC', 820, 900, 120, '#FFFFFF', LINE, 10, rot=-6, scale=back_out(clamp((lt - 0.25) / 0.15)))
 
@@ -540,8 +600,12 @@ def s_peur(c, lt, gt):
     kk = (gt * 3) % 1
 
     def tom(c):
-        PS.perso(c, 200, 1760, 600, 'tom', 'triste', mains=[(150, 1450), (lerp(300, 330, abs(math.sin(gt * 9))), 1320)], t=gt, look=0.8)
-    plan(c, [(0.8, lambda c: porche(c, gt), dict(contour=2)), (1.0, lambda c: (tom(c), nuit_voile(c, 0.25)), KW_PERSO)], cx, cy, z, r)
+        sang = math.sin(gt * 18) * 4  # sanglots
+        f = lambda cc: PS.perso(cc, 200, 1760 + sang, 600, 'tom', 'triste', mains=[(150, 1600), (lerp(300, 330, abs(math.sin(gt * 9))), 1320)], t=gt, look=0.8, ombre=False)
+        ombre_mur(c, f)
+        contre_jour(c, f)
+    plan(c, [(0.8, lambda c: porche(c, gt), dict(contour=2)), (1.0, lambda c: (tom(c), nuit_voile(c, 0.2)), dict(contour=5, anim=True))], cx, cy, z, r)
+    brume(c, gt, 1750, 60)
     if kk < 0.22:
         text(c, 'TOC', 560, 1000, 90, '#CFE0FF', LINE, 9, rot=8)
 
@@ -566,6 +630,10 @@ def s_fente(c, lt, gt):
     def scene(c):
         entree(c, gt, photo=False)
         porte(c, 540, 1500, verrou=1.0, fente=f, gt=gt)
+        if f > 0:
+            p = skia.Paint(AntiAlias=True)
+            p.setShader(skia.GradientShader.MakeLinear([(540, 950), (540, 1700)], [K.col(LUNE, int(150 * f)), K.col(LUNE, 0)]))
+            c.drawPath(poly([(420, 962), (660, 962), (900, 1750), (180, 1750)]), p)
         if d > 0:
             yy = lerp(-560, -380, d * d) + 1500
             shape(c, oval(540, yy, 34, 34), '#E0C060', 5); c.drawCircle(540, yy, 22, P('#F4F1E8'))
@@ -655,14 +723,24 @@ def build():
 
 
 def events(ep):
+    """Bruitages volontairement bas (une musique sera ajoutée sur TikTok) + ambiance de nuit très discrète."""
     L = S.sfx_lib(); cu = ep.cuts
-    return [(0.0, L['wind'](4), 0.3), (2.7, 'sparkle', 0.5), (cu[1], 'hum', 0.5), (wt('VERROUILLENT', 7.9) - 0.1, 'impact', 0.5),
-            (wt('VERROUILLENT', 7.9) + 0.15, 'impact', 0.4), (wt('VERROUILLENT', 7.9) + 0.4, 'impact', 0.4),
-            (wt('FRAPPER', 9.7) - 0.2, L['thud'](), 0.5), (cu[4], 'heartbeat', 0.3), (cu[5], L['wind'](3), 0.3),
-            (cu[6], 'ting', 0.3), (wt('JAMAIS', 23.5), 'impact', 0.6), (cu[9], 'hum', 0.4), (cu[10] + 0.3, 'impact', 0.6),
-            (wt('FRAPPÉ', 31) - 0.1, L['thud'](), 0.6), (wt('FRAPPÉ', 31) + 0.22, L['thud'](), 0.6), (wt('FRAPPÉ', 31) + 0.54, L['thud'](), 0.6),
-            (cu[13], 'heartbeat', 0.5), (wt('GLISSÉ', 37.2), 'scrub', 0.4), (wt('GLISSÉ', 37.2) + 0.5, 'ting', 0.5), (cu[15], 'impact', 0.5),
-            (wt("J'OUVRE", 39.5) - 0.1, 'pop', 0.6), (wt('TIENS', 41.5) - 0.1, 'pop', 0.6), (wt('RÉPONDS', 42.6), 'ting', 0.5)]
+    ev = [(0.0, L['thud'](), 0.3), (0.33, L['thud'](), 0.3), (0.66, L['thud'](), 0.3), (2.05, L['wind'](2), 0.15), (2.9, 'sparkle', 0.2),
+          (cu[1], 'hum', 0.25), (wt('VERROUILLENT', 7.9) - 0.1, 'impact', 0.25),
+          (wt('VERROUILLENT', 7.9) + 0.15, 'impact', 0.2), (wt('VERROUILLENT', 7.9) + 0.4, 'impact', 0.2),
+          (wt('FRAPPER', 9.7) - 0.2, L['thud'](), 0.25), (cu[5], L['wind'](3), 0.12),
+          (cu[6], 'ting', 0.15), (wt('JAMAIS', 23.5), 'impact', 0.3), (cu[9], 'hum', 0.2), (cu[10] + 0.3, 'impact', 0.3),
+          (wt('FRAPPÉ', 31) - 0.1, L['thud'](), 0.3), (wt('FRAPPÉ', 31) + 0.22, L['thud'](), 0.3), (wt('FRAPPÉ', 31) + 0.54, L['thud'](), 0.3),
+          (wt('GLISSÉ', 37.2), 'scrub', 0.2), (wt('GLISSÉ', 37.2) + 0.5, 'ting', 0.25), (cu[15], 'impact', 0.25),
+          (wt("J'OUVRE", 39.5) - 0.1, 'pop', 0.3), (wt('TIENS', 41.5) - 0.1, 'pop', 0.3), (wt('RÉPONDS', 42.6), 'ting', 0.25)]
+    t = cu[3]  # ambiance : vent de nuit très bas + coups lointains dans la ville
+    while t < END - 2:
+        ev.append((t, L['wind'](3), 0.06)); t += 2.8
+    for t in (9.9, 12.4, 15.2, 20.6, 33.8, 36.4):
+        ev.append((t, L['thud'](), 0.07))
+    for k, t in enumerate((39.7, 40.5, 41.2, 41.8, 42.3, 42.75, 43.15)):  # cœur qui accélère jusqu'au choix
+        ev.append((t, 'heartbeat', 0.12 + 0.02 * k))
+    return ev
 
 
 if __name__ == '__main__':

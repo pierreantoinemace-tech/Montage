@@ -64,14 +64,21 @@ def _torse(x, sh_y, hip_y, tw, h, cou):
 
 
 def main(c, hx, hy, ang, s, peau, sg, lw):
-    """Main cartoon : paume ronde, pouce, trois doigts suggérés."""
+    """Main cartoon : paume ronde, quatre doigts dodus légèrement repliés, pouce détaché, ongles suggérés."""
     c.save(); c.translate(hx, hy); c.rotate(math.degrees(ang) - 90)
-    pm = skia.Path(); pm.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-s * 0.5, -s * 0.2, s * 0.5, s * 0.95), s * 0.45, s * 0.45))
-    po = skia.Path(); po.addOval(skia.Rect.MakeLTRB(-s * 0.5 - s * 0.32 if sg < 0 else s * 0.18, s * 0.05, -s * 0.18 if sg < 0 else s * 0.5 + s * 0.32, s * 0.45))
-    m = _op(pm, po, skia.PathOp.kUnion_PathOp)
-    cel(c, m, peau, s * 0.14, lw * 0.85, 0.22, 0.2)
-    for k in (-0.17, 0.12):
-        c.drawLine(k * s, s * 0.62, k * s, s * 0.92, P(teinte(peau, -0.35), 'stroke', lw * 0.5))
+    m = skia.Path(); m.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-s * 0.46, -s * 0.18, s * 0.46, s * 0.62), s * 0.36, s * 0.36))
+    for k in range(4):  # doigts
+        fx = -s * 0.33 + k * s * 0.22
+        L = s * (0.36 if k in (1, 2) else 0.3)
+        f = skia.Path(); f.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(fx - s * 0.11, s * 0.4, fx + s * 0.11, s * 0.4 + L + s * 0.12), s * 0.11, s * 0.11))
+        m = _op(m, f, skia.PathOp.kUnion_PathOp)
+    th = skia.Path(); th.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-s * 0.12, -s * 0.12, s * 0.12, s * 0.42), s * 0.12, s * 0.12))
+    mt = skia.Matrix(); mt.setRotate(-sg * 38); mt.postTranslate(-sg * s * 0.48, s * 0.18); th.transform(mt)
+    m = _op(m, th, skia.PathOp.kUnion_PathOp)
+    cel(c, m, peau, s * 0.12, lw * 0.85, 0.2, 0.18)
+    for k in range(3):  # séparation des doigts
+        fx = -s * 0.22 + k * s * 0.22
+        c.drawLine(fx, s * 0.5, fx, s * 0.78, P(teinte(peau, -0.35), 'stroke', lw * 0.45))
     c.restore()
 
 
@@ -242,6 +249,12 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
             cuff = tube([(wx - math.cos(ang) * wa * 0.3, wy - math.sin(ang) * wa * 0.3), (wx, wy)], [wa * 0.86, wa * 0.86])
             cel(c, cuff, teinte(haut, -0.15), d * 0.3, lw * 0.8)
         main(c, hx, hy, ang, wa * 0.82, peau, sg, lw)
+        if spec.get('montre') and k == 0:  # la montre de papa, au poignet gauche
+            mx_, my_ = wx - math.cos(ang) * wa * 0.15, wy - math.sin(ang) * wa * 0.15
+            c.drawPath(tube([(mx_ - math.cos(ang) * wa * 0.12, my_ - math.sin(ang) * wa * 0.12), (mx_ + math.cos(ang) * wa * 0.12, my_ + math.sin(ang) * wa * 0.12)], [wa * 0.95, wa * 0.95]), P('#5A3A26'))
+            c.drawCircle(mx_, my_, wa * 0.38, P('#E0C060')); c.drawCircle(mx_, my_, wa * 0.38, P(LINE, 'stroke', lw * 0.8))
+            c.drawCircle(mx_, my_, wa * 0.26, P('#F4F1E8'))
+            c.drawCircle(mx_ - wa * 0.1, my_ - wa * 0.1, wa * 0.08, P('#FFFFFF'))
     # ---------- tête, légèrement penchée à l'opposé des épaules
     c.save(); c.translate(X, sh_y); c.rotate(-rot * 1.8); c.translate(-X, -sh_y)
     nk = skia.Path(); nk.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(X - r * 0.23, hcy + r * 0.6, X + r * 0.23, sh_y + h * 0.01), r * 0.15, r * 0.15))
