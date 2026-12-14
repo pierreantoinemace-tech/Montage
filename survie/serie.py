@@ -259,10 +259,12 @@ class Episode:
         global _EP
         _EP = self
         with Pool(int(os.environ.get('RENDU_PROCS', 4)), maxtasksperchild=int(os.environ.get('RENDU_RECYCLE', 0)) or None) as pool:
-            for k, b in enumerate(pool.imap(_raw_global, [(k / FPS, 2) for k in range(n)], chunksize=4)):
-                enc.stdin.write(b)
-                if k % 60 == 0:
-                    print(f'{k}/{n}', flush=True)
+            lot = int(os.environ.get('RENDU_LOT', 48))  # par lots : la mémoire reste bornée même si une image est lente
+            for k0 in range(0, n, lot):
+                for j, b in enumerate(pool.imap(_raw_global, [(k / FPS, 2) for k in range(k0, min(n, k0 + lot))], chunksize=2)):
+                    enc.stdin.write(b)
+                    if (k0 + j) % 60 == 0:
+                        print(f'{k0 + j}/{n}', flush=True)
         enc.stdin.close(); enc.wait()
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out4, '-vf', 'scale=1080:1920:flags=lanczos',
                         '-c:v', 'libx264', '-profile:v', 'high', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',

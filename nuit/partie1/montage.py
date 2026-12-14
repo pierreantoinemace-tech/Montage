@@ -313,7 +313,7 @@ def porche(c, gt):
     halo(c, 120, 200, 900, LUNE, 70)
 
 
-def contre_jour(c, fn, dx=-9, dy=-7, coul=LUNE, a=200, flou=5):
+def contre_jour(c, fn, dx=-9, dy=-7, coul=LUNE, a=200, flou=5, dessine=True):
     """Liseré de lumière de lune sur le contour d'un personnage : silhouette claire floutée, décalée, derrière lui."""
     p = skia.Paint()
     p.setColorFilter(skia.ColorFilters.Blend(K.col(coul, a), skia.BlendMode.kSrcIn))
@@ -322,7 +322,8 @@ def contre_jour(c, fn, dx=-9, dy=-7, coul=LUNE, a=200, flou=5):
     c.translate(dx, dy)
     fn(c)
     c.restore()
-    fn(c)
+    if dessine:
+        fn(c)
 
 
 def brume(c, gt, y=1500, a=70, n=4):
@@ -363,11 +364,10 @@ def s_hook(c, lt, gt):
         cx, cy, z, r = DC.camera(lt, 2.05, [(0, 0, 120, 1.0, 0), (1, -30, 0, 1.2, 0)], gt, 0.5)
         sang = math.sin(gt * 18) * 4
 
-        def tom(c):
-            f = lambda cc: PS.perso(cc, 200, 1760 + sang, 600, 'tom', 'triste', mains=[(150, 1600), (lerp(300, 330, abs(math.sin(gt * 9))), 1320)], t=gt, look=0.8, ombre=False)
-            ombre_mur(c, f)
-            contre_jour(c, f)
-        plan(c, [(0.8, lambda c: porche(c, gt), dict(contour=2)), (1.0, lambda c: (tom(c), nuit_voile(c, 0.2)), dict(contour=5, anim=True))], cx, cy, z, r)
+        f = lambda cc: PS.perso(cc, 200, 1760 + sang, 600, 'tom', 'triste', mains=[(150, 1600), (lerp(300, 330, abs(math.sin(gt * 9))), 1320)], t=gt, look=0.8, ombre=False)
+        plan(c, [(0.8, lambda c: porche(c, gt), dict(contour=2)),
+                 (1.0, lambda c: (ombre_mur(c, f), contre_jour(c, f, dessine=False)), None),
+                 (1.0, lambda c: (f(c), nuit_voile(c, 0.2)), dict(contour=5, anim=True))], cx, cy, z, r)
         brume(c, gt, 1750, 60)
         if (gt * 3) % 1 < 0.22:
             text(c, 'TOC', 560, 1000, 90, '#CFE0FF', LINE, 9, rot=8)
@@ -394,8 +394,9 @@ def s_sirene(c, lt, gt):
     plan(c, [(0.05, lambda c: ciel(c, 0.15), None),
              (0.5, lambda c: rue(c, gt, 0.2, 0.0, seed=11, y=1500), dict(contour=2, voile=('#E8807A', 0.25))),
              (0.8, lambda c: sirene(c, 540, 1300, gt, True, 1.3), None),
-             (1.0, lambda c: [(ombre_sol2(c, lambda cc, x=x, q=q, k=k, lk=lk, pd=pd: PS.perso(cc, x, 1900 + k * 30, 640, q, 'choc', t=gt + k, look=lk, poids=pd, ombre=False), x, 1900 + k * 30, sk=0.9),
-                              PS.perso(c, x, 1900 + k * 30, 640, q, 'choc', t=gt + k, look=lk, poids=pd)) for k, (x, q, lk, pd) in enumerate(((80, 'client', 0.5, 1), (540, 'mamie2', -0.3, -1), (960, 'voisin', -0.6, 1)))], KW_PERSO)],
+             (1.0, lambda c: [ombre_sol2(c, lambda cc, x=x, q=q, k=k, lk=lk, pd=pd: PS.perso(cc, x, 1900 + k * 30, 640, q, 'choc', t=gt + k, look=lk, poids=pd, ombre=False), x, 1900 + k * 30, sk=0.9)
+                              for k, (x, q, lk, pd) in enumerate(((80, 'client', 0.5, 1), (540, 'mamie2', -0.3, -1), (960, 'voisin', -0.6, 1)))], None),
+             (1.0, lambda c: [PS.perso(c, x, 1900 + k * 30, 640, q, 'choc', t=gt + k, look=lk, poids=pd) for k, (x, q, lk, pd) in enumerate(((80, 'client', 0.5, 1), (540, 'mamie2', -0.3, -1), (960, 'voisin', -0.6, 1)))], KW_PERSO)],
          cx, cy, z, r)
     chaud(c, 70)
     ts = wt('SIRÈNE', 5)
@@ -552,7 +553,6 @@ def s_chat(c, lt, gt):
     plan(c, [(0.05, lambda c: ciel(c, 0.4 + 0.2 * lt / 2.5), None),
              (0.6, lambda c: (rue(c, gt, 0.6, 0.3, seed=21, y=1300), nuit_voile(c, 0.2)), dict(contour=2)),
              (1.0, lambda c: (c.drawRect(skia.Rect.MakeLTRB(-3000, 1500, 4000, 3000), P('#7A6E62')), DC.chat(c, 760, 1720, 0.9, gt, '#E0A243'),
-                              ombre_sol2(c, lambda cc: PS.perso(cc, 460, 1760, 520, 'tom', 'fier', mains=[(400, 1600), (lerp(560, 620, 0.5 + 0.5 * math.sin(gt * 2)), 1580)], t=gt, look=0.9, poids=1, ombre=False), 460, 1760),
                               PS.perso(c, 460, 1760, 520, 'tom', 'fier', mains=[(400, 1600), (lerp(560, 620, 0.5 + 0.5 * math.sin(gt * 2)), 1580)], t=gt, look=0.9, poids=1)), KW_PERSO)],
          cx, cy, z, r)
     nuit_voile(c, 0.2)
@@ -579,7 +579,8 @@ def s_verrouillee(c, lt, gt):
         nuit_voile(c, 0.3 * f)
     plan(c, [(0.8, decor, dict(contour=2, anim=True)),
              (1.0, lambda c: (ombre_mur(c, lambda cc: PS.perso(cc, 560, 2000, 760, 'tom', 'choc', t=gt, look=0.0, blink=False, ombre=False), a=int(120 * f)),
-                              contre_jour(c, lambda cc: PS.perso(cc, 560, 2000, 760, 'tom', 'choc', t=gt, look=0.0, blink=False), a=int(200 * f)), nuit_voile(c, 0.2 + 0.2 * f)), dict(contour=5, anim=True))], cx, cy, z, r)
+                              contre_jour(c, lambda cc: PS.perso(cc, 560, 2000, 760, 'tom', 'choc', t=gt, look=0.0, blink=False), a=int(200 * f), dessine=False)), None),
+             (1.0, lambda c: (PS.perso(c, 560, 2000, 760, 'tom', 'choc', t=gt, look=0.0, blink=False), nuit_voile(c, 0.2 + 0.2 * f)), dict(contour=5, anim=True))], cx, cy, z, r)
     brume(c, gt, 1800, int(60 * f))
     if lt > 0.25:
         text(c, 'CLAC', 820, 900, 120, '#FFFFFF', LINE, 10, rot=-6, scale=back_out(clamp((lt - 0.25) / 0.15)))
@@ -599,12 +600,11 @@ def s_peur(c, lt, gt):
     cx, cy, z, r = DC.camera(lt, 1.5, [(0, 0, 80, 1.0, 0), (1, -40, -20, 1.18, 0)], gt, 0.5)
     kk = (gt * 3) % 1
 
-    def tom(c):
-        sang = math.sin(gt * 18) * 4  # sanglots
-        f = lambda cc: PS.perso(cc, 200, 1760 + sang, 600, 'tom', 'triste', mains=[(150, 1600), (lerp(300, 330, abs(math.sin(gt * 9))), 1320)], t=gt, look=0.8, ombre=False)
-        ombre_mur(c, f)
-        contre_jour(c, f)
-    plan(c, [(0.8, lambda c: porche(c, gt), dict(contour=2)), (1.0, lambda c: (tom(c), nuit_voile(c, 0.2)), dict(contour=5, anim=True))], cx, cy, z, r)
+    sang = math.sin(gt * 18) * 4  # sanglots
+    f = lambda cc: PS.perso(cc, 200, 1760 + sang, 600, 'tom', 'triste', mains=[(150, 1600), (lerp(300, 330, abs(math.sin(gt * 9))), 1320)], t=gt, look=0.8, ombre=False)
+    plan(c, [(0.8, lambda c: porche(c, gt), dict(contour=2)),
+             (1.0, lambda c: (ombre_mur(c, f), contre_jour(c, f, dessine=False)), None),
+             (1.0, lambda c: (f(c), nuit_voile(c, 0.2)), dict(contour=5, anim=True))], cx, cy, z, r)
     brume(c, gt, 1750, 60)
     if kk < 0.22:
         text(c, 'TOC', 560, 1000, 90, '#CFE0FF', LINE, 9, rot=8)
