@@ -63,6 +63,19 @@ def _court_devant(x, hcy, r):
     return p
 
 
+def _plaque_devant(x, hcy, r):
+    """Cheveux plaqués en arrière avec raie sur le côté (fils de riche)."""
+    p = skia.Path()
+    p.moveTo(x - r * 0.95, hcy + r * 0.0)
+    p.cubicTo(x - r * 1.02, hcy - r * 0.7, x - r * 0.6, hcy - r * 1.25, x - r * 0.25, hcy - r * 1.22)
+    p.lineTo(x - r * 0.2, hcy - r * 1.1)  # raie
+    p.cubicTo(x + r * 0.35, hcy - r * 1.32, x + r * 1.02, hcy - r * 1.0, x + r * 0.97, hcy - r * 0.05)
+    p.cubicTo(x + r * 0.85, hcy - r * 0.45, x + r * 0.5, hcy - r * 0.72, x - r * 0.05, hcy - r * 0.68)
+    p.cubicTo(x - r * 0.5, hcy - r * 0.66, x - r * 0.78, hcy - r * 0.5, x - r * 0.95, hcy + r * 0.0)
+    p.close()
+    return p
+
+
 def _carre_derriere(x, hcy, r):
     p = skia.Path()
     p.moveTo(x - r * 1.08, hcy - r * 0.3)
@@ -108,7 +121,7 @@ def _reflet(c, x, hcy, r, a0=200, sweep=60, rr=0.85, dy=-0.15):
 def cheveux_derriere(c, x, hcy, r, coul, style, t, lw):
     if style == 'carre':
         cel(c, _carre_derriere(x, hcy, r), teinte(coul, -0.12), r * 0.08, lw)
-    elif style not in ('court',):
+    elif style not in ('court', 'plaque'):
         PS.cheveux_derriere(c, x, hcy, r, coul, style, t)
 
 
@@ -117,6 +130,10 @@ def cheveux_devant(c, x, hcy, r, coul, style, t, lw):
         cel(c, _court_devant(x, hcy, r), coul, r * 0.09, lw, 0.3, 0.22)
         _meches(c, x, hcy, r, coul, [((-0.5, -0.95), (-0.35, -0.55), (-0.5, -0.75)), ((0.0, -1.05), (0.1, -0.6), (0.02, -0.85)), ((0.5, -0.9), (0.42, -0.5), (0.55, -0.7))])
         _reflet(c, x, hcy, r, 205, 50, 0.82, -0.25)
+    elif style == 'plaque':
+        cel(c, _plaque_devant(x, hcy, r), coul, r * 0.09, lw, 0.28, 0.25)
+        _meches(c, x, hcy, r, coul, [((-0.15, -1.08), (0.7, -0.6), (0.3, -1.05)), ((0.0, -0.95), (0.8, -0.35), (0.55, -0.85)), ((-0.3, -1.0), (-0.85, -0.2), (-0.75, -0.8))])
+        _reflet(c, x, hcy, r, 220, 60, 0.85, -0.3)
     elif style == 'carre':
         cel(c, _carre_devant(x, hcy, r), coul, r * 0.09, lw, 0.3, 0.22)
         _meches(c, x, hcy, r, coul, [((0.3, -1.0), (-0.3, -0.48), (0.0, -0.8)), ((0.7, -0.8), (0.9, 0.6), (0.98, -0.1)), ((-0.75, -0.6), (-0.92, 0.6), (-0.98, 0.0))])
@@ -142,8 +159,8 @@ def visage_adulte(c, x, hcy, r, spec, emo, look, blink, coul_ch):
         c.drawCircle(x + s * r * 0.5, cy + r * 0.3, r * 0.18, p)
     ouv = {'choc': 1.3, 'peur': 1.25, 'triste': 0.9, 'colere': 0.8, 'decide': 0.8, 'fier': 0.85}.get(emo, 1.0)
     for s in (-1, 1):
-        ex, ey = x + s * r * 0.34, cy
-        rx, ry = r * 0.15, r * 0.115 * ouv
+        ex, ey = x + s * r * 0.36, cy
+        rx, ry = r * 0.21, r * 0.17 * ouv
         if blink:
             pth = skia.Path(); pth.moveTo(ex - rx, ey); pth.quadTo(ex, ey + ry * 0.5, ex + rx, ey)
             st = P(TRAIT, 'stroke', r * 0.04); st.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(pth, st)
@@ -153,7 +170,7 @@ def visage_adulte(c, x, hcy, r, spec, emo, look, blink, coul_ch):
             oeil.cubicTo(ex + rx * 0.5, ey + ry * 1.0, ex - rx * 0.5, ey + ry * 1.0, ex - rx, ey); oeil.close()
             c.drawPath(oeil, P('#FAF7F2'))
             c.save(); c.clipPath(oeil, doAntiAlias=True)
-            ir = r * 0.085
+            ir = r * 0.125
             g = skia.Paint(AntiAlias=True)
             g.setShader(skia.GradientShader.MakeLinear([(0, ey - ir), (0, ey + ir)], [col(teinte(iris, -0.45)), col(iris), col(teinte(iris, 0.3))], [0, 0.55, 1]))
             c.drawCircle(ex + lx, ey, ir, g)
@@ -174,7 +191,12 @@ def visage_adulte(c, x, hcy, r, spec, emo, look, blink, coul_ch):
                     c.drawLine(ex + s * rx * 1.15, ey + k * r * 0.05, ex + s * rx * 1.45, ey - r * 0.04 + k * r * 0.08, P(teinte(peau, -0.35), 'stroke', r * 0.015))
             if emo == 'triste' and spec.get('larmes', True):
                 c.drawPath(oval(ex + s * rx * 0.5, ey + ry * 1.6, r * 0.025, r * 0.045), P('#9FD0E8', a=230))
-    by = cy - r * 0.26
+    if spec.get('lunettes'):
+        for s in (-1, 1):
+            c.drawPath(oval(x + s * r * 0.36, cy, r * 0.25, r * 0.22), P(spec['lunettes'], 'stroke', r * 0.035))
+            c.drawPath(oval(x + s * r * 0.36 - r * 0.08, cy - r * 0.08, r * 0.05, r * 0.03), P('#FFFFFF', a=140))
+        c.drawLine(x - r * 0.11, cy - r * 0.02, x + r * 0.11, cy - r * 0.02, P(spec['lunettes'], 'stroke', r * 0.03))
+    by = cy - r * 0.3
     bc = teinte(coul_ch, -0.2)
     for s in (-1, 1):  # sourcils épais
         bx = x + s * r * 0.35
@@ -318,12 +340,13 @@ def tete(c, x, hcy, r, spec, emo, look, blink, t, back, lw):
     c.drawPath(head, p)
     c.save(); c.clipPath(head, doAntiAlias=True)
     c.drawPath(_op(head, _dec(head, -r * 0.12, -r * 0.04), skia.PathOp.kDifference_PathOp), P(teinte(peau, -0.16), a=160))
-    if style in ('court', 'carre') and not back:
-        c.drawPath(_dec(_court_devant(x, hcy, r) if style == 'court' else _carre_devant(x, hcy, r), r * 0.04, r * 0.08), P(teinte(peau, -0.22), a=140))  # ombre des cheveux sur le front
+    if style in ('court', 'carre', 'plaque') and not back:
+        f = {'court': _court_devant, 'carre': _carre_devant, 'plaque': _plaque_devant}[style]
+        c.drawPath(_dec(f(x, hcy, r), r * 0.04, r * 0.08), P(teinte(peau, -0.22), a=140))  # ombre des cheveux sur le front
     c.restore()
     c.drawPath(head, P(TRAIT, 'stroke', lw))
     if back:
-        if style == 'court':
+        if style in ('court', 'plaque'):
             pth = tete_forme(x, hcy - r * 0.05, r * 1.04)
             cel(c, _op(pth, oval(x, hcy + r * 1.1, r * 1.2, r * 0.55), skia.PathOp.kDifference_PathOp), coul_ch, r * 0.09, lw)
         elif style == 'carre':

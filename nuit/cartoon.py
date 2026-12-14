@@ -9,7 +9,8 @@ from persos import CAST, teinte, col, LW
 from dessin import P, shape, rrect, oval, poly, LINE
 
 LUM = (-1.0, -0.55)
-TK = 1.0  # échelle de la tête (style adulte : ~0.68)  # lumière venant d'en haut à gauche
+TK = 1.0  # échelle de la tête (style adulte : ~0.68)
+DROIT = False  # pose droite et naturelle (pas de déhanché)  # lumière venant d'en haut à gauche
 
 
 def _dec(path, dx, dy):
@@ -135,16 +136,19 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
     court = h_style in ('rayures', 'hawai')
     peau = spec['peau']
     # ---------- pose : poids sur une jambe, hanches décalées, épaules et tête inclinées (courbe en S)
-    pd = poids
+    pd = 0 if DROIT else poids
     xh = x + pd * h * 0.014
-    rot = 2.2 * pd + math.sin(t * 0.9) * 0.4
+    rot = 2.2 * pd + (0 if DROIT else math.sin(t * 0.9) * 0.4)
     # ---------- jambes
     sole = h * (0.06 if not enfant else 0.075)
     wl = [h * 0.105, h * 0.082, h * 0.07] if not enfant else [h * 0.12, h * 0.1, h * 0.088]
     for sg in (-1, 1):
         appui = sg == pd
         hx0, hy0 = _rot(xh + sg * tw * 0.42, hip_y - h * 0.02, xh, hip_y, -rot * 0.8)
-        if appui:
+        if pd == 0:  # debout, bien droit, pieds légèrement écartés
+            ax_, ay_ = x + sg * tw * 0.46, fy_b - sole * 0.75
+            kx, ky = (hx0 + ax_) / 2, (hy0 + ay_) / 2
+        elif appui:
             ax_, ay_ = x + sg * tw * 0.18, fy_b - sole * 0.75
             kx, ky = (hx0 + ax_) / 2 + sg * h * 0.004, (hy0 + ay_) / 2
         else:
@@ -217,6 +221,9 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
     # bras
     L = min((hip_y - sh_y) * 0.52 + h * 0.02, h * 0.165)  # bras proportionnés même quand la tête est petite
     wa = h * (0.07 if not enfant else 0.08)
+    mains_auto = mains is None
+    if mains is None and spec.get('poches'):
+        mains = [(X - tw * 0.72, hip_y - h * 0.01), (X + tw * 0.72, hip_y - h * 0.01)]
     if mains is None:
         sw = math.sin(t * 1.6) * h * 0.006
         mains = []
@@ -249,7 +256,12 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
             c.drawLine(ex - math.sin(ang) * wa * 0.2, ey + math.cos(ang) * wa * 0.2, ex + math.cos(ang) * wa * 0.3, ey + math.sin(ang) * wa * 0.3, P(teinte(haut, -0.3), 'stroke', lw * 0.45))
             cuff = tube([(wx - math.cos(ang) * wa * 0.3, wy - math.sin(ang) * wa * 0.3), (wx, wy)], [wa * 0.86, wa * 0.86])
             cel(c, cuff, teinte(haut, -0.15), d * 0.3, lw * 0.8)
-        main(c, hx, hy, ang, wa * 0.82, peau, sg, lw)
+        if spec.get('poches') and mains_auto:  # mains dans les poches : le poignet disparaît dans la poche
+            c.drawPath(oval(hx, hy - wa * 0.1, wa * 0.55, wa * 0.25), P(teinte(bas if not court else haut, -0.35)))
+        else:
+            main(c, hx, hy, ang, wa * 0.82, peau, sg, lw)
+        if spec.get('canne') and k == 1:
+            c.drawLine(hx + 4, hy, hx + h * 0.03, fy_b, P('#3A2418', 'stroke', h * 0.016)); c.drawLine(hx + 4, hy, hx + h * 0.03, fy_b, P(LINE, 'stroke', lw * 0.5))
         if spec.get('montre') and k == 0:  # la montre de papa, au poignet gauche
             mx_, my_ = wx - math.cos(ang) * wa * 0.15, wy - math.sin(ang) * wa * 0.15
             c.drawPath(tube([(mx_ - math.cos(ang) * wa * 0.12, my_ - math.sin(ang) * wa * 0.12), (mx_ + math.cos(ang) * wa * 0.12, my_ + math.sin(ang) * wa * 0.12)], [wa * 0.95, wa * 0.95]), P('#5A3A26'))
@@ -262,6 +274,21 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
     cel(c, nk, peau, d * 0.5, lw)
     c.drawPath(oval(X, hcy + r * 1.0, r * 0.22, r * 0.07), P(teinte(peau, -0.3)))
     VZ.tete(c, X, hcy, r, spec, emo, look, blink, t, back, LW * 0.85)
+    if spec.get('echarpe'):
+        ec = spec['echarpe']
+        band = skia.Path(); band.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(X - cou * 1.6, sh_y - h * 0.022, X + cou * 1.6, sh_y + h * 0.022), h * 0.02, h * 0.02))
+        cel(c, band, ec, d * 0.5, lw)
+        tail = tube([(X + cou * 0.8, sh_y), (X + cou * 1.0, sh_y + h * 0.09), (X + cou * 0.9, sh_y + h * 0.16)], [h * 0.04, h * 0.038, h * 0.036])
+        cel(c, tail, ec, d * 0.5, lw)
+        for k2 in range(3):
+            c.drawLine(X + cou * 0.9 - h * 0.016, sh_y + h * (0.155 + 0.008 * k2), X + cou * 0.9 + h * 0.016, sh_y + h * (0.155 + 0.008 * k2), P(teinte(ec, -0.3), 'stroke', lw * 0.4))
+    if spec.get('metre'):
+        for sg in (-1, 1):
+            m = skia.Path(); m.moveTo(X + sg * cou * 1.2, sh_y - h * 0.005)
+            m.cubicTo(X + sg * cou * 1.5, sh_y + h * 0.06, X + sg * cou * 1.3, sh_y + h * 0.14, X + sg * cou * 1.35, sh_y + h * 0.2)
+            c.drawPath(m, P('#F2C94A', 'stroke', h * 0.016)); c.drawPath(m, P('#8A6A1A', 'stroke', h * 0.004))
+    if spec.get('blason') and not back:
+        c.drawPath(poly([(X - tw * 0.5, sh_y + h * 0.05), (X - tw * 0.3, sh_y + h * 0.05), (X - tw * 0.3, sh_y + h * 0.085), (X - tw * 0.4, sh_y + h * 0.1), (X - tw * 0.5, sh_y + h * 0.085)]), P('#E0B850'))
     c.restore()
     c.restore()
     return dict(head=(X, hcy, r), hands=mains, sh=(sh_y, tw))
