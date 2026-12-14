@@ -6,6 +6,7 @@ from persos import teinte, col
 from dessin import P, oval, poly, LINE
 
 TRAIT = '#2B1C16'
+MAT = False  # style « adulte » : visage plus long, yeux plus petits, nez dessiné
 
 
 def _op(a, b, op):
@@ -26,6 +27,16 @@ def cel(c, path, base, d, lw, ombre=0.25, lum=0.2):
 
 
 def tete_forme(x, hcy, r):
+    if MAT:  # visage plus long, mâchoire et menton marqués
+        p = skia.Path()
+        p.moveTo(x, hcy - r * 1.05)
+        p.cubicTo(x + r * 0.62, hcy - r * 1.05, x + r * 0.93, hcy - r * 0.62, x + r * 0.9, hcy + r * 0.05)
+        p.cubicTo(x + r * 0.88, hcy + r * 0.5, x + r * 0.72, hcy + r * 0.86, x + r * 0.38, hcy + r * 1.12)
+        p.quadTo(x, hcy + r * 1.3, x - r * 0.38, hcy + r * 1.12)
+        p.cubicTo(x - r * 0.72, hcy + r * 0.86, x - r * 0.88, hcy + r * 0.5, x - r * 0.9, hcy + r * 0.05)
+        p.cubicTo(x - r * 0.93, hcy - r * 0.62, x - r * 0.62, hcy - r * 1.05, x, hcy - r * 1.05)
+        p.close()
+        return p
     p = skia.Path()
     p.moveTo(x, hcy - r * 1.05)
     p.cubicTo(x + r * 0.6, hcy - r * 1.05, x + r * 0.97, hcy - r * 0.6, x + r * 0.96, hcy + r * 0.05)
@@ -117,6 +128,91 @@ def cheveux_devant(c, x, hcy, r, coul, style, t, lw):
 
 
 # ------------------------------------------------------------------ visage
+def visage_adulte(c, x, hcy, r, spec, emo, look, blink, coul_ch):
+    """Visage plus adulte : yeux en amande plus petits, sourcils épais, nez avec narine, bouche fine, pommettes."""
+    peau = spec['peau']
+    cy = hcy + r * 0.12
+    iris = spec.get('iris', '#6B4226')
+    lx = (look or 0) * r * 0.05
+    for s in (-1, 1):  # pommettes
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(skia.GradientShader.MakeRadial((x + s * r * 0.55, cy + r * 0.35), r * 0.25, [col(teinte(peau, -0.25), 90), col(peau, 0)]))
+        c.drawCircle(x + s * r * 0.55, cy + r * 0.35, r * 0.25, p)
+        p.setShader(skia.GradientShader.MakeRadial((x + s * r * 0.5, cy + r * 0.3), r * 0.18, [col('#E8857A', 70), col('#E8857A', 0)]))
+        c.drawCircle(x + s * r * 0.5, cy + r * 0.3, r * 0.18, p)
+    ouv = {'choc': 1.3, 'peur': 1.25, 'triste': 0.9, 'colere': 0.8, 'decide': 0.8, 'fier': 0.85}.get(emo, 1.0)
+    for s in (-1, 1):
+        ex, ey = x + s * r * 0.34, cy
+        rx, ry = r * 0.15, r * 0.115 * ouv
+        if blink:
+            pth = skia.Path(); pth.moveTo(ex - rx, ey); pth.quadTo(ex, ey + ry * 0.5, ex + rx, ey)
+            st = P(TRAIT, 'stroke', r * 0.04); st.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(pth, st)
+        else:
+            oeil = skia.Path()  # amande
+            oeil.moveTo(ex - rx, ey); oeil.cubicTo(ex - rx * 0.5, ey - ry * 1.3, ex + rx * 0.5, ey - ry * 1.3, ex + rx, ey - ry * 0.1)
+            oeil.cubicTo(ex + rx * 0.5, ey + ry * 1.0, ex - rx * 0.5, ey + ry * 1.0, ex - rx, ey); oeil.close()
+            c.drawPath(oeil, P('#FAF7F2'))
+            c.save(); c.clipPath(oeil, doAntiAlias=True)
+            ir = r * 0.085
+            g = skia.Paint(AntiAlias=True)
+            g.setShader(skia.GradientShader.MakeLinear([(0, ey - ir), (0, ey + ir)], [col(teinte(iris, -0.45)), col(iris), col(teinte(iris, 0.3))], [0, 0.55, 1]))
+            c.drawCircle(ex + lx, ey, ir, g)
+            c.drawCircle(ex + lx, ey, ir * 0.45, P('#140C0A'))
+            c.drawCircle(ex + lx - ir * 0.35, ey - ir * 0.4, ir * 0.28, P('#FFFFFF'))
+            c.drawPath(oval(ex, ey - ry * 1.0, rx * 1.3, ry * 0.5), P(teinte(peau, -0.2), a=120))
+            if emo == 'triste':
+                c.drawPath(poly([(ex - rx * 1.3, ey - ry * 1.5), (ex + rx * 1.3, ey - ry * 1.5), (ex + s * rx * 1.3, ey - ry * 0.2), (ex - s * rx * 1.3, ey - ry * 0.7)]), P(peau))
+            elif emo in ('colere', 'decide'):
+                c.drawPath(poly([(ex - rx * 1.3, ey - ry * 1.5), (ex + rx * 1.3, ey - ry * 1.5), (ex + s * rx * 1.3, ey - ry * 0.6), (ex - s * rx * 1.3, ey - ry * (0.1 if emo == 'colere' else 0.4))]), P(peau))
+            c.restore()
+            pth = skia.Path(); pth.moveTo(ex - rx * 1.05, ey + ry * 0.05); pth.cubicTo(ex - rx * 0.5, ey - ry * 1.35, ex + rx * 0.5, ey - ry * 1.35, ex + rx * 1.08, ey - ry * 0.1)
+            st = P(TRAIT, 'stroke', r * 0.035); st.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(pth, st)
+            c.drawLine(ex + s * rx * 1.0, ey - ry * 0.1, ex + s * rx * 1.25, ey - ry * 0.4, st) if spec.get('cils') else None
+            c.drawPath(oval(ex, ey + ry * 1.1, rx * 0.7, r * 0.01), P(teinte(peau, -0.25)))  # pli sous l'œil
+            if spec.get('rides'):
+                for k in range(2):
+                    c.drawLine(ex + s * rx * 1.15, ey + k * r * 0.05, ex + s * rx * 1.45, ey - r * 0.04 + k * r * 0.08, P(teinte(peau, -0.35), 'stroke', r * 0.015))
+            if emo == 'triste' and spec.get('larmes', True):
+                c.drawPath(oval(ex + s * rx * 0.5, ey + ry * 1.6, r * 0.025, r * 0.045), P('#9FD0E8', a=230))
+    by = cy - r * 0.26
+    bc = teinte(coul_ch, -0.2)
+    for s in (-1, 1):  # sourcils épais
+        bx = x + s * r * 0.35
+        ang = {'triste': -14, 'peur': -14, 'choc': 2, 'colere': 18, 'decide': 12}.get(emo, -3)
+        dy = {'choc': -0.1, 'triste': -0.03}.get(emo, 0) * r
+        c.save(); c.translate(bx, by + dy); c.rotate(-s * ang)
+        b = skia.Path(); b.moveTo(-s * r * 0.2, r * 0.02); b.quadTo(0, -r * 0.06, s * r * 0.2, -r * 0.01); b.lineTo(s * r * 0.19, r * 0.03); b.quadTo(0, -r * 0.01, -s * r * 0.2, r * 0.05); b.close()
+        c.drawPath(b, P(bc))
+        c.restore()
+    # nez : arête + narine
+    n = skia.Path(); n.moveTo(x + r * 0.03, cy + r * 0.02); n.quadTo(x + r * 0.08, cy + r * 0.25, x + r * 0.07, cy + r * 0.38)
+    n.quadTo(x, cy + r * 0.44, x - r * 0.08, cy + r * 0.38)
+    st = P(teinte(peau, -0.38), 'stroke', r * 0.028); st.setStrokeCap(skia.Paint.kRound_Cap); c.drawPath(n, st)
+    c.drawPath(oval(x - r * 0.04, cy + r * 0.25, r * 0.03, r * 0.1), P('#FFFFFF', a=90))
+    my = cy + r * 0.62
+    st = P('#6A3030', 'stroke', r * 0.03); st.setStrokeCap(skia.Paint.kRound_Cap)
+    if emo in ('choc', 'peur'):
+        b = oval(x, my + r * 0.02, r * 0.08, r * 0.1); c.drawPath(b, P('#4A1A1A')); c.drawPath(b, st)
+    elif emo == 'fier':
+        b = skia.Path(); b.moveTo(x - r * 0.16, my - r * 0.02); b.quadTo(x, my + r * 0.14, x + r * 0.16, my - r * 0.02); b.quadTo(x, my + r * 0.03, x - r * 0.16, my - r * 0.02); b.close()
+        c.drawPath(b, P('#4A1A1A'))
+        c.save(); c.clipPath(b, doAntiAlias=True); c.drawRect(skia.Rect.MakeLTRB(x - r * 0.16, my - r * 0.03, x + r * 0.16, my + r * 0.03), P('#FFFFFF')); c.restore()
+    elif emo == 'triste':
+        b = skia.Path(); b.moveTo(x - r * 0.12, my + r * 0.04); b.quadTo(x, my - r * 0.04, x + r * 0.12, my + r * 0.04); c.drawPath(b, st)
+    elif emo in ('colere', 'decide'):
+        c.drawLine(x - r * 0.12, my, x + r * 0.12, my - r * 0.01, st)
+    else:
+        b = skia.Path(); b.moveTo(x - r * 0.12, my); b.quadTo(x, my + r * 0.04, x + r * 0.12, my); c.drawPath(b, st)
+    lv = spec.get('levres')
+    if lv and emo not in ('choc', 'peur', 'fier'):
+        c.drawPath(oval(x, my + r * 0.035, r * 0.08, r * 0.022), P(lv, a=150))
+    if spec.get('rides'):
+        for k in range(3):  # front et sillons
+            c.drawLine(x - r * 0.3, hcy - r * 0.55 + k * r * 0.1, x + r * 0.3, hcy - r * 0.56 + k * r * 0.1, P(teinte(peau, -0.3), 'stroke', r * 0.015))
+        for s in (-1, 1):
+            c.drawLine(x + s * r * 0.2, cy + r * 0.4, x + s * r * 0.26, cy + r * 0.6, P(teinte(peau, -0.3), 'stroke', r * 0.02))
+
+
 def visage(c, x, hcy, r, spec, emo, look, blink, coul_ch):
     peau = spec['peau']
     cy = hcy + r * 0.16
@@ -239,5 +335,5 @@ def tete(c, x, hcy, r, spec, emo, look, blink, t, back, lw):
                 shape(c, rrect(x - r * 1.0, hcy - r * 1.08, r * 2.0, r * (2.1 if style == 'longs' else 1.4), r * 0.9), coul_ch)
         _reflet(c, x, hcy, r, 200, 70, 0.85, -0.1)
     else:
-        visage(c, x, hcy, r, spec, emo, look, blink, coul_ch)
+        (visage_adulte if (MAT or spec.get('mature')) else visage)(c, x, hcy, r, spec, emo, look, blink, coul_ch)
         cheveux_devant(c, x, hcy, r, coul_ch, style, t, lw)

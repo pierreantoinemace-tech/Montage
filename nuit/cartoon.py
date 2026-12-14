@@ -8,7 +8,8 @@ import visage as VZ
 from persos import CAST, teinte, col, LW
 from dessin import P, shape, rrect, oval, poly, LINE
 
-LUM = (-1.0, -0.55)  # lumière venant d'en haut à gauche
+LUM = (-1.0, -0.55)
+TK = 1.0  # échelle de la tête (style adulte : ~0.68)  # lumière venant d'en haut à gauche
 
 
 def _dec(path, dx, dy):
@@ -116,7 +117,7 @@ def _rot(px, py, ox, oy, deg):
 def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=None, mouth=None, back=False, ombre=True, bob=True, casque=False, poids=-1):
     spec = CAST[qui]
     lw = LW * 0.8
-    r = h * spec.get('tete', 0.15)
+    r = h * spec.get('tete', 0.15) * spec.get('tk', TK)
     enfant = spec.get('tete', 0.15) >= 0.2
     if ombre:
         PS.ombre_sol(c, x, fy, h)
@@ -214,7 +215,7 @@ def perso(c, x, fy, h, qui, emo='neutre', mains=None, t=0.0, look=0.0, blink=Non
             c.drawPath(oval(X, sh_y + h * 0.004, cou * 1.05, h * 0.016), P(teinte(haut, -0.2), 'stroke', lw * 1.1))
     c.drawPath(tor, P(LINE, 'stroke', lw))
     # bras
-    L = (hip_y - sh_y) * 0.52 + h * 0.02
+    L = min((hip_y - sh_y) * 0.52 + h * 0.02, h * 0.165)  # bras proportionnés même quand la tête est petite
     wa = h * (0.07 if not enfant else 0.08)
     if mains is None:
         sw = math.sin(t * 1.6) * h * 0.006
