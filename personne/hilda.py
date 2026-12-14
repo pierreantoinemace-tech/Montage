@@ -97,10 +97,29 @@ CAST = {
                    haut='#2C2B36', haut2='#1F1E28', col_='#FFFFFF', bas='#2C2B36', jambes='#2C2B36', bottes='#1A1512',
                    manteau='long', canne=True, rides=True, blason=True, joues='#E8A8A0'),
     # figurants
-    'passant1': dict(adulte=True, femme=True, peau='#E8BC98', cheveux='#2A1C16', coiffure='chignon',
+    'passant1': dict(adulte=True, femme=True, peau='#E8BC98', cheveux='#5A3828', coiffure='chignon',
                      haut='#4E7A5E', haut2='#3E6450', bas='#4E7A5E', jambes='#3A3030', bottes='#3A2A22', manteau='long', joues='#E09A8A'),
-    'passant2': dict(adulte=True, peau='#C9906A', cheveux='#1E1410', coiffure='court',
+    'passant2': dict(adulte=True, peau='#C9906A', cheveux='#3E2A20', coiffure='court',
                      haut='#9C4A3A', haut2='#7E3A2E', bas='#3E3A48', jambes='#3E3A48', bottes='#2A1E1A', manteau='veste', joues='#C87A6A'),
+    # PERSONNE : seconds rôles
+    'inconnu': dict(adulte=True, peau='#E8BC98', cheveux='#E4E0D8', coiffure='raie_vieux', haut='#5E7A5A', haut2='#4A6448', col_='#F3E9D2',
+                    bas='#4A4652', jambes='#4A4652', bottes='#3A2A22', manteau='long', rides=True, joues='#D88C7A'),
+    'lea': dict(adulte=True, femme=True, peau='#F0C8A8', cheveux='#C8743A', coiffure='chignon', haut='#5E8C8A', haut2='#4A7472',
+                bas='#3E4A5C', jambes='#3B3030', bottes='#6E3B2A', manteau='court', joues='#E89A8A', taches=True),
+    'star': dict(adulte=True, femme=True, peau='#F6D9C2', cheveux='#F0CC60', coiffure='chignon', haut='#C8382E', haut2='#A82A22',
+                 bas='#C8382E', jambes='#F6D9C2', bottes='#E0B040', manteau='long', joues='#F0A0A0', piece=False),
+    'vieille': dict(adulte=True, femme=True, peau='#EAC8B0', cheveux='#EDE8DE', coiffure='chignon', haut='#9A88B0', haut2='#7E6E96', col_='#F3E9D2',
+                    bas='#5A5068', jambes='#5A5068', bottes='#4A3A3A', manteau='gilet', rides=True, lunettes=True, joues='#E0A0A0'),
+    'riche': dict(adulte=True, peau='#F2D2BC', cheveux='#2A1C16', coiffure='raie', haut='#2A2A3A', haut2='#1E1E2C', col_='#FFFFFF',
+                  bas='#2A2A3A', jambes='#2A2A3A', bottes='#1A1512', manteau='veste', blason=True, joues='#E8A8A0'),
+    'employe': dict(adulte=True, peau='#E2B898', cheveux='#6A5A4A', coiffure='court', haut='#7A7A6A', haut2='#626254', col_='#F3E9D2',
+                    bas='#4A4652', jambes='#4A4652', bottes='#2A1E1A', manteau='gilet', lunettes=True, joues='#D8907A'),
+    'kid1': dict(adulte=False, peau='#F2D2BC', cheveux='#2A1C16', coiffure='raie', haut='#253A66', haut2='#1C2D52', col_='#FFFFFF',
+                 bas='#C9B98E', jambes='#C9B98E', bottes='#2A1E1A', manteau='veste', blason=True, joues='#F0A8A0'),
+    'kid2': dict(adulte=False, peau='#D8A888', cheveux='#8A4A2A', coiffure='court', haut='#253A66', haut2='#1C2D52', col_='#FFFFFF',
+                 bas='#C9B98E', jambes='#C9B98E', bottes='#2A1E1A', manteau='veste', blason=True, joues='#E89A8A', taches=True),
+    'kid3': dict(adulte=False, femme=True, peau='#F0C8A8', cheveux='#3A2418', coiffure='natte', haut='#B85A4A', haut2='#9A4A3C',
+                 bas='#3E4A5C', jambes='#3B3030', bottes='#6E3B2A', manteau='court', joues='#E89A8A'),
 }
 
 
@@ -324,20 +343,36 @@ def cheveux_devant(c, x, cy, hw, hh, s, lw):
 
 
 def tete_dos(c, x, cy, hw, hh, s, lw):
-    """Tête vue de dos : oreilles + masse de cheveux (nuque visible si cheveux courts)."""
+    """Tête vue de dos : nuque, oreilles, masse de cheveux avec mèches, reflet et bas de coupe découpé."""
+    hc = s['cheveux']
     for sg in (-1, 1):
-        forme(c, ovale(x + sg * hw * 0.97, cy + hh * 0.08, hw * 0.16, hh * 0.17), s['peau'], lw)
-    forme(c, ovale(x, cy, hw, hh), s['peau'], lw)
+        forme(c, ovale(x + sg * hw * 0.97, cy + hh * 0.1, hw * 0.16, hh * 0.17), s['peau'], lw)
+    forme(c, courbe([(x - hw * 0.95, cy - hh * 0.1), (x, cy - hh), (x + hw * 0.95, cy - hh * 0.1), (x + hw * 0.6, cy + hh * 0.85), (x, cy + hh * 0.98),
+                     (x - hw * 0.6, cy + hh * 0.85)], tension=0.8), s['peau'], lw)
     st = s['coiffure']
-    bas = 0.55 if st in ('court', 'raie', 'raie_vieux', 'chignon', 'boucles', 'boucles_vieux') else 1.0
-    pts = [(x - hw * 1.03, cy + hh * bas), (x - hw * 1.05, cy - hh * 0.4), (x - hw * 0.6, cy - hh * 1.02), (x, cy - hh * 1.08),
-           (x + hw * 0.6, cy - hh * 1.02), (x + hw * 1.05, cy - hh * 0.4), (x + hw * 1.03, cy + hh * bas), (x, cy + hh * (bas + 0.12))]
-    forme(c, courbe(pts, tension=0.8), s['cheveux'], lw)
+    court = st in ('court', 'raie', 'raie_vieux', 'chignon', 'boucles', 'boucles_vieux')
+    bas = 0.45 if court else 1.05
+    # bas de la coupe en dents arrondies (mèches)
+    pts = [(x - hw * 1.04, cy + hh * bas * 0.9), (x - hw * 1.06, cy - hh * 0.4), (x - hw * 0.62, cy - hh * 1.03), (x, cy - hh * 1.1),
+           (x + hw * 0.62, cy - hh * 1.03), (x + hw * 1.06, cy - hh * 0.4), (x + hw * 1.04, cy + hh * bas * 0.9)]
+    n = 5
+    for k in range(n):
+        xa = x + hw * (1.0 - 2.0 * (k + 0.5) / n)
+        pts.append((xa, cy + hh * (bas + (0.12 if k % 2 == 0 else 0.02))))
+    forme(c, courbe(pts, tension=0.7), hc, lw)
+    clair = mix(hc, '#FFFFFF', 0.28)
+    for k in range(3):   # mèches
+        xx = x + hw * (-0.5 + 0.5 * k)
+        p = skia.Path(); p.moveTo(x + hw * (-0.15 + 0.15 * k), cy - hh * 0.95); p.quadTo(xx, cy - hh * 0.2, xx * 0.9 + x * 0.1, cy + hh * bas * 0.85)
+        c.drawPath(p, trait(lw * 0.8, mix(hc, LINE, 0.4)))
+    p = skia.Path(); p.addArc(skia.Rect.MakeLTRB(x - hw * 0.8, cy - hh * 0.92, x + hw * 0.5, cy + hh * 0.2), 200, 60)
+    c.drawPath(p, trait(lw * 1.6, clair))
     if st == 'chignon':
-        forme(c, ovale(x, cy - hh * 0.1, hw * 0.42, hh * 0.36), s['cheveux'], lw)
+        forme(c, ovale(x, cy - hh * 0.55, hw * 0.4, hh * 0.32), hc, lw)
+        c.drawPath(ovale(x, cy - hh * 0.25, hw * 0.3, hh * 0.07), fill('#C8382E')); c.drawPath(ovale(x, cy - hh * 0.25, hw * 0.3, hh * 0.07), trait(lw * 0.7))
     if st == 'natte':
         for k in range(5):
-            forme(c, ovale(x, cy + hh * (1.1 + k * 0.32), hw * 0.24, hh * 0.2), s['cheveux'], lw)
+            forme(c, ovale(x, cy + hh * (1.1 + k * 0.32), hw * 0.24, hh * 0.2), hc, lw)
 
 
 # ------------------------------------------------------------------ corps
