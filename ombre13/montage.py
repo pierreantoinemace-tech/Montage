@@ -50,6 +50,8 @@ def _fix(words):
             out[-1]['e'] = w['e']; continue
         if w['t'] == "N'A" and 85.9 < w['s'] < 86.3:
             w['t'] = 'A'
+        if w['t'].strip(' «»"') == '':
+            continue  # guillemets et ponctuation isolés : pas de mot vide dans les sous-titres
         out.append(w)
     words[:] = out
 
