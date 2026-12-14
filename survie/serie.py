@@ -258,7 +258,7 @@ class Episode:
                                 '-movflags', '+faststart', out4], stdin=subprocess.PIPE)
         global _EP
         _EP = self
-        with Pool(4) as pool:
+        with Pool(int(os.environ.get('RENDU_PROCS', 4)), maxtasksperchild=int(os.environ.get('RENDU_RECYCLE', 0)) or None) as pool:
             for k, b in enumerate(pool.imap(_raw_global, [(k / FPS, 2) for k in range(n)], chunksize=4)):
                 enc.stdin.write(b)
                 if k % 60 == 0:
