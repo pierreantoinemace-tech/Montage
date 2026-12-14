@@ -754,7 +754,7 @@ def build():
                key_y={'OMBRE', 'DRAGON', 'DRAGONS', 'SAMI', 'LÉA', 'ENZO', 'CHAUSSETTE', 'COINS', 'FINALE', 'FEU', 'S'},
                key_r={'MALADE', 'AUCUN', 'RIGOLÉ', 'MUR', 'SORS', 'NOIR', 'TOMBE'})
     cu = ep.cuts
-    ep.no_cap = [(0, cu[1] - 0.05), (cu[-1] - 0.05, END + 1)]
+    ep.no_cap = [(0, cu[1] - 0.05), (cu[len(PLAN) - 1] - 0.05, END + 1)]
     return ep
 
 
