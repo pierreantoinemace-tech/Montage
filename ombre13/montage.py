@@ -331,7 +331,19 @@ def s_maternelle(c, lt, gt):
     cx, cy, z, r = DC.camera(lt, 2.0, [(0, 0, 0, 1.0, 0), (1, 0, -30, 1.12, 0)], gt, 0.3)
 
     def scene(c):
-        plan(c, [(0.6, lambda c: (ciel_jour(c, gt), mur_brique(c, -400, 700, 1500, 1500, '#E0B48A', 3), c.drawRect(skia.Rect.MakeLTRB(-3000, 1500, 4000, 3000), P('#C9B08A'))), dict(contour=2)),
+        def cour(c):
+            ciel_jour(c, gt)
+            mur_brique(c, -400, 700, 1500, 1500, '#E0B48A', 3)
+            shape(c, rrect(220, 760, 640, 130, 14), '#3D6FA8', 7); text(c, 'ÉCOLE MATERNELLE', 540, 850, 56, '#FFFFFF')
+            for k, colr in enumerate(('#E8553E', '#FFC94A', '#7AC25A', '#3D8BFF')):
+                DC.affiche_mur(c, 120 + k * 230, 1020, 150, 180, colr, (-6, 4, -3, 5)[k], k % 2)
+            c.drawRect(skia.Rect.MakeLTRB(-3000, 1500, 4000, 3000), P('#C9B08A'))
+            shape(c, poly([(820, 1500), (1100, 1180), (1160, 1180), (1160, 1500)]), '#E8553E', 6)  # toboggan
+            c.drawLine(1160, 1180, 1160, 1600, P(LINE, 'stroke', 10)); c.drawLine(1260, 1180, 1260, 1600, P(LINE, 'stroke', 10))
+            for k in range(4):
+                c.drawLine(1160, 1260 + k * 90, 1260, 1260 + k * 90, P(LINE, 'stroke', 8))
+            shape(c, oval(560, 1720, 40, 40), '#E8553E', 5)  # ballon
+        plan(c, [(0.6, cour, dict(contour=2)),
                  (1.0, lambda c: (PS.perso(c, 300, 1800, 460, 'enzo', 'fier', mains=[(430, 1480), (200, 1600)], t=gt * 2, look=0.8),
                                   PS.perso(c, 760, 1810, 440, 'sami', 'triste', t=gt, look=-0.6)), KW_PERSO)], cx, cy, z, r)
     souvenir(c, scene)
@@ -430,7 +442,7 @@ def s_fiche(c, lt, gt):
     tp = clamp((gt - wt('AUCUN', 38.2) + 0.15) / 0.25)
     plan(c, [(1.0, lambda c: (c.drawRect(skia.Rect.MakeLTRB(-800, -800, W + 800, H + 800), P('#6E4A34')),
                               [c.drawLine(-800, y, W + 800, y + 60, P('#5E3E2A', 'stroke', 8)) for y in range(-800, H + 800, 90)],
-                              fiche(c, 540, 1000, 'RANG : AUCUN', tampon=tp)), dict(contour=0, anim=True))], cx, cy, z, r)
+                              fiche(c, 540, 780, 'RANG : AUCUN', tampon=tp)), dict(contour=0, anim=True))], cx, cy, z, r)
 
 
 def s_entrainement(c, lt, gt):
@@ -553,21 +565,29 @@ def s_sors(c, lt, gt):
 
 
 def s_glisse(c, lt, gt):
-    """Les ombres des gradins, des piliers, de la foule se décollent et glissent sur le sable vers Sami."""
-    cx, cy, z, r = DC.camera(lt, 3.54, [(0, 0, -80, 1.0, 0), (1, 0, 40, 1.08, 0)], gt, 0.6)
+    """Les ombres des gradins, des piliers, de la foule se décollent et rampent sur le sable vers Sami (yeux de braise)."""
+    cx, cy, z, r = DC.camera(lt, 3.54, [(0, 0, 120, 1.0, 0), (1, 0, 60, 1.06, 0)], gt, 0.6)
     u = ease(clamp(lt / 3.3))
+    src = ((-120, 1520), (360, 1520), (820, 1520), (1300, 1520), (100, 1560), (1000, 1560), (560, 1540))
+    tx, ty = 540, 1840
 
     def ombres(c):
-        for k, (x0, y0) in enumerate(((-120, 1600), (360, 1650), (820, 1620), (1300, 1600), (0, 1520), (1080, 1520))):
-            x = lerp(x0 - 300, 540, u * (0.7 + 0.05 * k)); y = lerp(y0 + 300, 1900, u)
-            p = skia.Path(); p.addOval(skia.Rect.MakeLTRB(x - 260, y - 50, x + 260, y + 50))
-            B._fill(c, p, 220, flou=12)
+        for k, (x0, y0) in enumerate(src):
+            v = clamp(u * 1.3 - k * 0.06)
+            x = lerp(x0, tx, v); y = lerp(y0, ty, v)
+            L = lerp(260, 120, v)
+            ang = math.atan2(ty - y0, tx - x0)
+            c.save(); c.translate(x, y); c.rotate(math.degrees(ang)); c.scale(1, 0.32)
+            p = skia.Path(); p.addOval(skia.Rect.MakeLTRB(-L * 1.6, -L * 0.7, L * 0.6, L * 0.7))
+            B._fill(c, p, 225, flou=10)
+            c.restore()
             if k % 2 == 0:
-                B.yeux(c, [(x + 30, y - 10)], 5, '#FF6A3C', int(200 * u))
+                B.yeux(c, [(x + 20, y - 6)], 6, '#FF6A3C', int(220 * v))
     plan(c, [(0.6, lambda c: arene(c, gt, ombres_a=1 - u), dict(contour=2, anim=True)),
              (1.0, ombres, None),
-             (1.0, lambda c: PS.perso(c, 540, 2000, 500, 'sami', 'triste', mains=[(380, 1850), (700, 1860)], t=gt, look=0.0, ombre=False), KW_PERSO)], cx, cy, z, r)
-    sh = skia.Paint(); sh.setColor(skia.Color(20, 10, 40, int(90 * u))); c.drawRect(skia.Rect.MakeWH(W, H), sh)
+             (1.0, lambda c: PS.perso(c, 540, 1860, 420, 'sami', 'triste', mains=[(420, 1760), (660, 1770)], t=gt, look=0.0, ombre=False), KW_PERSO)], cx, cy, z, r)
+    sh = skia.Paint(); sh.setColor(skia.Color(20, 10, 40, int(80 * u))); c.drawRect(skia.Rect.MakeWH(W, H), sh)
+
 
 
 def s_aerien(c, lt, gt):
@@ -609,21 +629,28 @@ def s_tous(c, lt, gt):
 
 
 def s_leve(c, lt, gt):
-    """Le dragon noir se lève : contre-plongée extrême, il monte, déploie les ailes sur tout le ciel, yeux de feu."""
-    u = ease(clamp(lt / 2.0))
-    ail = ease(clamp((lt - 1.2) / 1.4))
-    cx, cy, z, r = DC.camera(lt, 5.74, [(0, 0, 400, 1.0, 0), (0.5, 0, 0, 1.0, -2), (1, 0, -100, 0.92, 2)], gt, 0.8)
+    """Le dragon noir se lève, silhouette sur un ciel de feu : il monte, déploie les ailes, ouvre des yeux de braise. Braises qui montent."""
+    u = ease(clamp(lt / 2.2))
+    ail = ease(clamp((lt - 1.3) / 1.5))
+    cx, cy, z, r = DC.camera(lt, 5.74, [(0, 0, 200, 1.05, 0), (0.45, 0, 0, 1.0, -2), (1, 0, -40, 0.95, 2)], gt, 0.8)
 
-    def ciel_noir(c):
-        vgrad(c, skia.Rect.MakeLTRB(-3000, -3000, 4000, 3000), ['#2A1840', '#7A3A4A', '#E08A50'])
-        halo(c, 860, 200, 400, '#FFB060', 120)
-    plan(c, [(0.3, ciel_noir, None),
-             (0.6, lambda c: (arene(c, gt, ombres_a=0), NT.nuit_voile(c, 0.6)), dict(contour=2)),
-             (1.0, lambda c: B.dragon(c, 380, lerp(3600, 2300, u), 3.2, gt, 250, ail, '#FF6A20', '#FF8A20', gueule=ail * 0.6), None),
-             (1.2, lambda c: PS.perso(c, 540, 2400, 700, 'sami', 'decide', t=gt, back=True, ombre=False), KW_PERSO)], cx, cy, z, r)
+    def ciel_feu(c):
+        vgrad(c, skia.Rect.MakeLTRB(-3000, -3000, 4000, 3000), ['#3A1030', '#C2402A', '#FF9A3C', '#FFD27A'])
+        halo(c, 600, 900, 900, '#FFE0A0', 200)
+    s_ = 2.1
+    plan(c, [(0.3, ciel_feu, None),
+             (1.0, lambda c: B.dragon(c, 240, lerp(3300, 1780, u), s_, gt, 250, ail, '#FF8A20', '#FFB020', gueule=ail * 0.7), None),
+             (0.9, lambda c: (arene(c, gt, ombres_a=0, soleil=False), NT.nuit_voile(c, 0.55)) if False else None, None),
+             (1.2, lambda c: (PS.perso(c, 560, 2300, 640, 'sami', 'decide', t=gt, back=True, ombre=False)), KW_PERSO)], cx, cy, z, r)
+    rnd = random.Random(3)
+    for k in range(36):  # braises
+        x = rnd.uniform(-100, W + 100); sp = rnd.uniform(150, 400)
+        y = H + 50 - ((gt * sp + rnd.uniform(0, H)) % (H + 100))
+        c.drawCircle(x + math.sin(gt * 2 + k) * 20, y, rnd.uniform(3, 7), P(rnd.choice(('#FFB020', '#FF6A20', '#FFE07A')), a=int(220 * u)))
     tf = wt('FEU', 79.6)
     if gt > tf - 0.2:
-        titre(c, 'DES YEUX DE FEU', 330, 100, ORANGE, tf - 0.1, gt)
+        titre(c, 'DES YEUX DE FEU', 300, 100, '#FFFFFF', tf - 0.1, gt)
+
 
 
 def s_couche(c, lt, gt):
@@ -657,9 +684,9 @@ def s_fiche2(c, lt, gt):
     e = clamp((gt - wt('ÉCRIT', 87.4)) / 1.4)
     plan(c, [(1.0, lambda c: (c.drawRect(skia.Rect.MakeLTRB(-800, -800, W + 800, H + 800), P('#6E4A34')),
                               [c.drawLine(-800, y, W + 800, y + 60, P('#5E3E2A', 'stroke', 8)) for y in range(-800, H + 800, 90)],
-                              fiche(c, 540, 1000, 'RANG : AUCUN', barre=b, ecrit=e)), dict(contour=0, anim=True))], cx, cy, z, r)
+                              fiche(c, 540, 780, 'RANG : AUCUN', barre=b, ecrit=e)), dict(contour=0, anim=True))], cx, cy, z, r)
     if e >= 1:
-        halo(c, 540, 1280, 500, '#FFC23A', int(120 * clamp((gt - wt('ÉCRIT', 87.4) - 1.4) / 0.4)))
+        halo(c, 540, 1060, 500, '#FFC23A', int(120 * clamp((gt - wt('ÉCRIT', 87.4) - 1.4) / 0.4)))
 
 
 def s_fin(c, lt, gt):

@@ -10,8 +10,8 @@ NOIR = '#140E22'
 def _fill(c, pth, a=235, coul=NOIR, flou=1.5, lueur=None):
     if lueur:  # halo coloré autour de l'ombre
         p = skia.Paint(AntiAlias=True)
-        p.setColorFilter(skia.ColorFilters.Blend(K.col(lueur, 150), skia.BlendMode.kSrcIn))
-        p.setImageFilter(skia.ImageFilters.Blur(18, 18))
+        p.setColorFilter(skia.ColorFilters.Blend(K.col(lueur, 210), skia.BlendMode.kSrcIn))
+        p.setImageFilter(skia.ImageFilters.Blur(24, 24))
         c.saveLayer(None, p); c.drawPath(pth, P('#000000')); c.restore()
     p = skia.Paint(AntiAlias=True); p.setColor(K.col(coul, a))
     if flou:
