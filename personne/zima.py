@@ -4,7 +4,16 @@ dans son ton sombre (SrcATop) → un liseré lumineux net côté lumière, le re
 perso(c, x, fy, h, qui, emo, pose, lumiere=(-1, -0.3), dos=False, a=255)"""
 import math
 import skia
-from hilda import courbe, ovale, col, mix
+from hilda import courbe as _courbe, ovale, col, mix
+
+TK = 1.0            # 1 = courbes douces ; ~0.1 = formes anguleuses (Primal)
+CONTOUR = 0.0       # épaisseur du contour noir de silhouette (fraction de h)
+OMBRE = None        # None = liseré Zima ; sinon (décalage en fraction de h, mélange vers le noir) : grosses ombres Primal
+VISAGE = 'zima'
+
+
+def courbe(pts, ferme=True, tension=1.0):
+    return _courbe(pts, ferme, tension * TK)
 
 NUIT = '#0B1E2C'
 
@@ -145,23 +154,36 @@ def perso(c, x, fy, h, qui, emo='neutre', pose='bas', lumiere=(-1.0, -0.35), dos
 
     # --------- rendu : aplats + ombre décalée (liseré côté lumière)
     lx, ly = lumiere
-    d = min(h * 0.009, 16)
     lay = skia.Paint(); lay.setAlphaf(a / 255)
     c.saveLayer(None, lay if a < 255 else None)
     peau = s['peau']
-    for p, colr in parts:   # liseré : ton éclairé, froid (lumière de l'horizon)
-        c.drawPath(p, P(mix(colr, '#D8F8FF', 0.5)))
-    sp = P('#000000'); sp.setBlendMode(skia.BlendMode.kSrcATop)
-    for p, colr in parts:   # masse : ton sombre, décalé vers la lumière → il ne reste qu'un filet lumineux
-        c.save(); c.clipPath(p, doAntiAlias=True)
-        c.translate(-lx * d, -ly * d)
-        c.drawPath(p, P(mix(colr, NUIT, 0.22 if colr == peau else 0.38)))
-        c.restore()
+    if CONTOUR:
+        for p, colr in parts:
+            pc = P('#0B0A0E'); pc.setStyle(skia.Paint.kStroke_Style); pc.setStrokeWidth(h * CONTOUR); pc.setStrokeJoin(skia.Paint.kMiter_Join)
+            c.drawPath(p, pc)
+    # chaque pièce est finie (aplat + ombre) avant la suivante : une pièce arrière ne salit jamais une pièce avant
+    for p, colr in parts:
+        if OMBRE is None:
+            d = min(h * 0.009, 16)
+            c.drawPath(p, P(mix(colr, '#D8F8FF', 0.5)))          # liseré éclairé, froid
+            c.save(); c.clipPath(p, doAntiAlias=True)
+            c.translate(-lx * d, -ly * d)
+            c.drawPath(p, P(mix(colr, NUIT, 0.22 if colr == peau else 0.38)))
+            c.restore()
+        else:
+            d = h * OMBRE[0] * (0.35 if colr == peau else 1.0)
+            c.drawPath(p, P(mix(colr, '#FFE6C0', 0.08)))
+            c.save(); c.clipPath(p, doAntiAlias=True)
+            c.translate(lx * d, ly * d)
+            c.clipPath(p, skia.ClipOp.kDifference, True)
+            c.translate(-lx * d, -ly * d)
+            c.drawPath(p, P(mix(colr, '#0B0A12', OMBRE[1])))
+            c.restore()
     if liseré:
         # contre-jour : fin filet de lumière colorée sur la silhouette entière côté lumière
         pass
     if visage and not dos:
-        visage_z(c, x, hc, hw, hd, s, emo, lx)
+        (visage_primal if VISAGE == 'primal' else visage_z)(c, x, hc, hw, hd, s, emo, lx)
     c.restore()
 
 
@@ -182,7 +204,7 @@ def cheveux_derriere(add, x, cy, hw, hd, s, dos):
 def cheveux_devant(add, x, cy, hw, hd, s, dos):
     st, hc = s['coiffure'], s['cheveux']
     if dos:
-        bas = 0.32 if st in ('court', 'raie', 'chauve', 'chignon', 'boucles') else 0.45
+        bas = 0.42
         if st == 'chauve':
             for sg in (-1, 1):
                 add(courbe([(x + sg * hw * 0.3, cy - hd * 0.1), (x + sg * hw * 1.05, cy - hd * 0.2), (x + sg * hw * 1.02, cy + hd * 0.2), (x + sg * hw * 0.2, cy + hd * 0.25)], tension=0.6), hc)
@@ -190,7 +212,7 @@ def cheveux_devant(add, x, cy, hw, hd, s, dos):
         add(courbe([(x - hw * 1.02, cy + hd * bas), (x - hw * 1.04, cy - hd * 0.25), (x, cy - hd * 0.56), (x + hw * 1.04, cy - hd * 0.25),
                     (x + hw * 1.02, cy + hd * bas), (x, cy + hd * (bas + 0.06))], tension=0.75), hc)
         if st == 'chignon':
-            add(ovale(x, cy - hd * 0.15, hw * 0.4, hd * 0.18), hc)
+            add(ovale(x, cy - hd * 0.42, hw * 0.42, hd * 0.17), hc)
         return
     if st == 'natte':
         for sg in (-1, 1):
@@ -267,3 +289,51 @@ def visage_z(c, x, cy, hw, hd, s, emo, lx):
         for sg in (-1, 1):
             c.drawCircle(x + sg * ex, ey, hw * 0.26, pt)
         p = skia.Path(); p.moveTo(x - ex + hw * 0.26, ey); p.lineTo(x + ex - hw * 0.26, ey); c.drawPath(p, pt)
+
+
+def visage_primal(c, x, cy, hw, hd, s, emo, lx):
+    """Primal : arcade sourcilière lourde qui jette une ombre noire sur les yeux, yeux = petites fentes brillantes,
+    pommettes et nez taillés à la serpe."""
+    noir = '#0B0A12'
+    ey = cy + hd * 0.02
+    ex = hw * 0.4
+    sgl = -1 if lx < 0 else 1           # côté lumière
+    # orbites dans l'ombre
+    for sg in (-1, 1):
+        cx = x + sg * ex
+        inner = {'triste': 0.04, 'pleure': 0.04, 'choc': 0.03, 'determine': -0.04, 'mepris': -0.03, 'colere': -0.05}.get(emo, -0.01) * hd
+        orb = poly([(cx - sg * hw * 0.2, ey - hd * 0.09 - inner), (cx + sg * hw * 0.3, ey - hd * 0.08), (cx + sg * hw * 0.24, ey + hd * 0.06),
+                    (cx - sg * hw * 0.16, ey + hd * 0.05)])
+        c.drawPath(orb, P(mix(s['peau'], noir, 0.8)))
+        ouv = 0.03 if emo != 'choc' else 0.055
+        if emo in ('triste', 'pleure'):
+            ouv = 0.022
+        c.drawPath(poly([(cx - hw * 0.15, ey + hd * 0.005), (cx, ey - hd * ouv), (cx + hw * 0.15, ey + hd * 0.005), (cx, ey + hd * ouv * 0.8)]), P('#EDE4D4'))
+        c.drawCircle(cx + lx * -hw * 0.02, ey, hd * min(ouv, 0.03), P('#120E0E'))
+        c.drawCircle(cx - hw * 0.03, ey - hd * 0.01, hd * 0.008, P('#FFFFFF'))
+        # sourcil épais en coin
+        c.drawPath(poly([(cx - sg * hw * 0.26, ey - hd * 0.1 - inner * 1.4), (cx + sg * hw * 0.34, ey - hd * 0.12), (cx + sg * hw * 0.3, ey - hd * 0.16),
+                         (cx - sg * hw * 0.26, ey - hd * 0.14 - inner * 1.4)]), P(mix(s['cheveux'] if not s.get('vieux') else '#B0A8A0', noir, 0.55)))
+        if emo == 'pleure':
+            c.drawPath(membre([(cx + sg * hw * 0.05, ey + hd * 0.04), (cx + sg * hw * 0.1, ey + hd * 0.24)], hw * 0.05, hw * 0.02), P('#9AD8F0', 230))
+    # nez : grand plan d'ombre côté opposé à la lumière
+    c.drawPath(poly([(x, ey - hd * 0.04), (x - sgl * hw * 0.2, ey + hd * 0.19), (x, ey + hd * 0.2)]), P(mix(s['peau'], noir, 0.75)))
+    # pommette dans l'ombre côté opposé
+    c.drawPath(poly([(x - sgl * hw * 0.95, ey + hd * 0.05), (x - sgl * hw * 0.5, ey + hd * 0.14), (x - sgl * hw * 0.62, ey + hd * 0.36), (x - sgl * hw * 0.86, ey + hd * 0.3)]),
+               P(mix(s['peau'], noir, 0.55)))
+    my = cy + hd * 0.31
+    mw = hw * 0.26
+    if emo == 'choc':
+        c.drawPath(poly([(x - mw * 0.4, my - hd * 0.02), (x + mw * 0.4, my - hd * 0.02), (x + mw * 0.3, my + hd * 0.05), (x - mw * 0.3, my + hd * 0.05)]), P('#1A0E0E'))
+    else:
+        k = {'content': 0.025, 'triste': -0.025, 'pleure': -0.025, 'mepris': 0.015}.get(emo, 0.0) * hd
+        c.drawPath(poly([(x - mw, my - k), (x, my + k * 0.5), (x + mw * (1 if emo != 'mepris' else 0.8), my - k * (1 if emo != 'mepris' else 2.5)),
+                         (x, my + k * 0.5 + hd * 0.02)]), P(mix(s['peau'], noir, 0.8)))
+    if s.get('vieux'):
+        for sg in (-1, 1):
+            c.drawPath(poly([(x + sg * hw * 0.3, ey + hd * 0.16), (x + sg * hw * 0.42, ey + hd * 0.3), (x + sg * hw * 0.39, ey + hd * 0.36), (x + sg * hw * 0.32, ey + hd * 0.22)]),
+                       P(mix(s['peau'], noir, 0.6)))
+    if s.get('lunettes'):
+        pt = P('#0B0A0E'); pt.setStyle(skia.Paint.kStroke_Style); pt.setStrokeWidth(hd * 0.02)
+        for sg in (-1, 1):
+            c.drawCircle(x + sg * ex, ey, hw * 0.27, pt)

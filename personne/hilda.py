@@ -6,6 +6,9 @@ import skia
 
 LINE = '#2B211C'
 CREME = '#F3E9D2'
+LW_K = 1.0        # épaisseur du trait
+YEUX = 'ronds'    # 'ronds' (Hilda) ou 'points' (Over the Garden Wall)
+NEZ = 'court'     # 'court' ou 'long'
 
 
 def col(h, a=255):
@@ -23,7 +26,8 @@ def fill(colr, a=255):
     return skia.Paint(AntiAlias=True, Color=col(colr, a))
 
 
-def trait(w, colr=LINE, a=255):
+def trait(w, colr=None, a=255):
+    colr = colr or LINE
     p = skia.Paint(AntiAlias=True, Color=col(colr, a), Style=skia.Paint.kStroke_Style, StrokeWidth=w)
     p.setStrokeCap(skia.Paint.kRound_Cap); p.setStrokeJoin(skia.Paint.kRound_Join)
     return p
@@ -142,6 +146,9 @@ def visage(c, x, cy, hw, hh, s, emo, look, lw, blink):
     if vieux:
         ry *= 0.85
     lt = 0.9 * lw
+    if YEUX == 'points' and emo != 'choc':
+        visage_points(c, x, cy, hw, hh, s, emo, look, lw, blink)
+        return
     for sg in (-1, 1):
         cx = x + sg * ex
         if blink:
@@ -213,6 +220,50 @@ def visage(c, x, cy, hw, hh, s, emo, look, lw, blink):
         for sg in (-1, 1):
             p = skia.Path(); p.moveTo(x + sg * hw * 0.3, cy + hh * 0.4); p.quadTo(x + sg * hw * 0.42, cy + hh * 0.55, x + sg * hw * 0.36, cy + hh * 0.7)
             c.drawPath(p, trait(lw * 0.6))
+
+
+def nez(c, x, cy, hw, hh, s, lw):
+    ny = cy + hh * 0.36
+    if NEZ == 'long':
+        p = courbe([(x - hw * 0.03, cy + hh * 0.02), (x + hw * 0.07, cy + hh * 0.14), (x + hw * 0.17, ny + hh * 0.02), (x + hw * 0.1, ny + hh * 0.13),
+                    (x - hw * 0.04, ny + hh * 0.1), (x - hw * 0.07, ny - hh * 0.02)], ferme=True, tension=0.9)
+        c.drawPath(p, fill(mix(s['peau'], '#C0604A', 0.18))); c.drawPath(p, trait(lw * 0.9))
+    else:
+        p = skia.Path(); p.moveTo(x - hw * 0.02, ny - hh * 0.14); p.quadTo(x + hw * 0.14, ny + hh * 0.02, x - hw * 0.04, ny + hh * 0.04)
+        c.drawPath(p, trait(0.9 * lw))
+
+
+def visage_points(c, x, cy, hw, hh, s, emo, look, lw, blink):
+    """Over the Garden Wall : petits yeux noirs ovales, sourcils fins très mobiles, long nez, bouche minuscule."""
+    ey = cy + hh * 0.0
+    for sg in (-1, 1):
+        cx = x + sg * hw * 0.34 + look * hw * 0.06
+        if blink or emo == 'dort':
+            p = skia.Path(); p.moveTo(cx - hw * 0.08, ey); p.quadTo(cx, ey + hh * 0.05, cx + hw * 0.08, ey); c.drawPath(p, trait(lw)); 
+        else:
+            c.drawPath(ovale(cx, ey, hw * 0.075, hh * 0.1), fill(LINE))
+            c.drawCircle(cx - hw * 0.025, ey - hh * 0.035, hw * 0.022, fill('#FFFFFF'))
+        by = ey - hh * 0.27
+        tilt = {'triste': 0.07, 'pleure': 0.08, 'determine': -0.06, 'mepris': -0.05, 'colere': -0.08}.get(emo, 0.0) * hh
+        p = skia.Path(); p.moveTo(cx - sg * hw * 0.12, by - tilt); p.quadTo(cx, by - hh * 0.06, cx + sg * hw * 0.13, by + tilt * 0.4)
+        c.drawPath(p, trait(lw * 1.0, mix(s['cheveux'], LINE, 0.5) if not s.get('rides') else '#8A8078'))
+        if emo == 'pleure':
+            c.drawPath(courbe([(cx, ey + hh * 0.12), (cx + sg * hw * 0.03, ey + hh * 0.3), (cx, ey + hh * 0.45)], ferme=False), trait(lw * 1.2, '#8EC8E8'))
+        if s.get('rides'):
+            p = skia.Path(); p.moveTo(cx + sg * hw * 0.12, ey + hh * 0.04); p.lineTo(cx + sg * hw * 0.24, ey + hh * 0.0); c.drawPath(p, trait(lw * 0.6))
+    nez(c, x, cy, hw, hh, s, lw)
+    my = cy + hh * 0.62
+    mw = hw * 0.14
+    p = skia.Path()
+    if emo in ('content', 'sourire'):
+        p.moveTo(x - mw, my - hh * 0.02); p.quadTo(x, my + hh * 0.09, x + mw, my - hh * 0.02)
+    elif emo in ('triste', 'pleure'):
+        p.moveTo(x - mw, my + hh * 0.04); p.quadTo(x, my - hh * 0.04, x + mw, my + hh * 0.04)
+    elif emo == 'mepris':
+        p.moveTo(x - mw, my + hh * 0.02); p.quadTo(x + mw * 0.2, my + hh * 0.02, x + mw * 1.1, my - hh * 0.05)
+    else:
+        p.moveTo(x - mw * 0.6, my); p.lineTo(x + mw * 0.6, my)
+    c.drawPath(p, trait(lw * 0.9))
 
 
 def cheveux_derriere(c, x, cy, hw, hh, s, lw):
@@ -303,7 +354,7 @@ POSES = {
 def perso(c, x, fy, h, qui, emo='neutre', pose='bas', look=0.0, t=0.0, blink=False, a=255, objet=None, dos=False):
     s = CAST[qui] if isinstance(qui, str) else qui
     ad = s.get('adulte', True)
-    lw = max(2.5, h * 0.0055)
+    lw = max(2.0, h * 0.0055 * LW_K)
     hh = h * (0.098 if ad else 0.125)           # demi-hauteur de tête
     hw = hh * (0.88 if ad else 0.95)
     breath = math.sin(t * 1.6) * h * 0.003
