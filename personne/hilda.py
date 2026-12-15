@@ -375,6 +375,10 @@ def tete_dos(c, x, cy, hw, hh, s, lw):
             forme(c, ovale(x, cy + hh * (1.1 + k * 0.32), hw * 0.24, hh * 0.2), hc, lw)
 
 
+def D_rr(x, y, w, h, r):
+    p = skia.Path(); p.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, w, h), r, r)); return p
+
+
 # ------------------------------------------------------------------ corps
 POSES = {
     #          coude (dx, dy) et poignet (dx, dy) en fraction de h, pour le bras côté +x ; le côté -x est symétrique
@@ -431,6 +435,9 @@ def perso(c, x, fy, h, qui, emo='neutre', pose='bas', look=0.0, t=0.0, blink=Fal
         forme(c, courbe([(x - ww * 0.95, hip - h * 0.05), (x + ww * 0.95, hip - h * 0.05), (x + ww * 0.92, hip + h * 0.06), (x, hip + h * 0.07),
                          (x - ww * 0.92, hip + h * 0.06)]), s['bas'], lw)
     # torse / manteau
+    sac = s.get('sac')
+    if sac and not dos:   # cartable vu de face : il dépasse derrière les épaules
+        forme(c, D_rr(x - sw * 1.15, sh + h * 0.0, sw * 2.3, h * 0.2, h * 0.03), sac, lw)
     torse = courbe([(x - sw * 0.55, sh - h * 0.012), (x + sw * 0.55, sh - h * 0.012), (x + sw, sh + h * 0.03), (x + ww, hip - h * 0.08),
                     (x + hwid, hem), (x, hem + h * 0.008), (x - hwid, hem), (x - ww, hip - h * 0.08), (x - sw, sh + h * 0.03)], tension=0.7)
     forme(c, torse, s['haut'], lw)
@@ -490,6 +497,12 @@ def perso(c, x, fy, h, qui, emo='neutre', pose='bas', look=0.0, t=0.0, blink=Fal
     if objet:
         objet(c, x, sh + h * 0.13, h)
     # écharpe
+    if sac and not dos:   # bretelles
+        for sg in (-1, 1):
+            tube(c, [(x + sg * sw * 0.55, sh - h * 0.005), (x + sg * sw * 0.62, sh + h * 0.08), (x + sg * sw * 0.66, sh + h * 0.17)], h * 0.014, mix(sac, LINE, 0.25), lw * 0.7)
+    if sac and dos:
+        forme(c, D_rr(x - sw * 0.85, sh + h * 0.02, sw * 1.7, h * 0.22, h * 0.04), sac, lw)
+        forme(c, D_rr(x - sw * 0.6, sh + h * 0.13, sw * 1.2, h * 0.08, h * 0.02), mix(sac, '#FFFFFF', 0.25), lw * 0.8)
     if s.get('echarpe'):
         e = s['echarpe']
         forme(c, courbe([(x - sw * 0.55, sh - h * 0.03), (x + sw * 0.55, sh - h * 0.03), (x + sw * 0.6, sh + h * 0.02), (x - sw * 0.6, sh + h * 0.02)], tension=0.6), e, lw)
